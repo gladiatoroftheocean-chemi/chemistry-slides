@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>化学反応の進む向き</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a chemistry lesson deck projected in a classroom, calm but lively
+   IDEA the teacher's own slides (white ground, yellow highlighter titles), now with matter that actually moves
+   PICTURE live particle scenes and arrows on every page; one moving lead per page
+   COLOUR white slide, ink #1f1f1f, highlighter #FFE45C, red #E8423F, blue #2F6FD6, purple #8E5BD6, navy cover
+   TYPE Zen Maru Gothic (rounded, like the teacher's decks) + Noto Sans JP fallback
+   LAYOUT fixed 16:9 stage (1280x720 = pptx inches x 96) scaled to the window, slim control bar below */
+:root{color-scheme:light dark;--bg:light-dark(#e6e8ec,#121418);--ink:light-dark(#1f1f1f,#e9ebef);--bar:light-dark(#ffffff,#1c1f25);--line:light-dark(#d5d8de,#2c3038)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Maru Gothic","Noto Sans JP",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#vp{flex:1;position:relative;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff;color:#1f1f1f;transform-origin:50% 50%;box-shadow:0 2px 18px rgba(0,0,0,.18);overflow:hidden;cursor:pointer;user-select:none}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+.slide.cur{opacity:1;visibility:visible}
+.t{position:absolute;left:0;right:0;top:26px;text-align:center;font-weight:900;font-size:46px;line-height:1.2;letter-spacing:.02em}
+.t span{position:relative;z-index:0;padding:0 20px}
+.t span::before{content:"";position:absolute;left:0;right:0;bottom:2px;height:24px;background:#FFE45C;z-index:-1;transform:scaleX(0);transform-origin:left;transition:transform .8s cubic-bezier(.6,0,.2,1) .2s}
+.slide.cur .t span::before{transform:scaleX(1)}
+.a{position:absolute}
+[data-s]{opacity:0;transform:translateY(26px) scale(.98);transition:opacity .55s ease,transform .75s cubic-bezier(.2,.8,.2,1)}
+[data-s].fromL{transform:translateX(-50px)}
+[data-s].stamp{transform:scale(1.9) rotate(-8deg);transition:opacity .25s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+[data-s].pop{transform:scale(.4);transition:opacity .3s,transform .55s cubic-bezier(.3,1.7,.5,1)}
+[data-s].in{opacity:1;transform:none}
+canvas.cv{position:absolute;display:block}
+.red{color:#E8423F}.blue{color:#2F6FD6}.pur{color:#8E5BD6}.grn{color:#2E9E5B}.mut{color:#7A838E}
+.h{font-weight:900;font-size:30px;text-align:center}
+.eq{font-weight:700;font-size:30px;text-align:center;left:0;right:0}
+.q{font-weight:900;font-size:36px;text-align:center;left:0;right:0}
+.txt{font-weight:700;font-size:30px;line-height:1.45}
+.lab{font-weight:900;font-size:28px;text-align:center}
+.card{background:#FFF6E5;border:3px solid #F0B45A;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:900;text-align:center}
+.formula{font-size:46px}
+.formula b{display:inline-block;padding:0 6px;border-radius:10px;transition:background .25s,transform .25s}
+.formula b.hl{background:#FFE45C;transform:scale(1.12)}
+.foot{left:0;right:0;text-align:center;font-size:24px;font-weight:500;color:#7A838E}
+sub{font-size:.62em;vertical-align:-.25em}
+.slider{position:absolute;cursor:default}
+.slider input{width:100%;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.slider input::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,#7FC4F2,#FFE0A3 50%,#F5866F)}
+.slider input::-moz-range-track{height:14px;border-radius:7px;background:linear-gradient(90deg,#7FC4F2,#FFE0A3 50%,#F5866F)}
+.slider input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-11px;border-radius:50%;background:#fff;border:5px solid #1f1f1f;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.slider input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:5px solid #1f1f1f}
+.slider input:focus-visible{outline:3px solid #2F6FD6;outline-offset:4px;border-radius:8px}
+.ticks{display:flex;justify-content:space-between;font-size:22px;font-weight:700;color:#5d6570;margin-top:2px}
+.dg{font-size:40px}
+.state{font-weight:900;font-size:30px}
+/* 表紙 */
+.cover{background:#0B1A38}
+.subj{left:67px;top:53px;padding:4px 22px;border:2px solid #fff;border-radius:10px;color:#fff;font-weight:900;font-size:24px;background:#0E1E40}
+.ctitle{left:67px;top:186px;width:860px;color:#fff;font-weight:900;font-size:68px;line-height:1.3}
+.ctitle span{display:inline-block;opacity:0}
+.slide.cur .ctitle span{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.cbar{left:67px;top:388px;width:134px;height:9px;background:#FFE45C;transform:scaleX(0);transform-origin:left;transition:transform .8s ease 1.3s}
+.slide.cur .cbar{transform:scaleX(1)}
+.csub{left:67px;top:410px;color:#9EEBFF;font-weight:700;font-size:30px;opacity:0;transition:opacity .8s ease 1.6s}
+.slide.cur .csub{opacity:1}
+/* 1 */
+.dbl{display:inline-flex;flex-direction:column;gap:6px;margin:0 34px;vertical-align:middle}
+.dbl i{display:block;width:96px;height:14px;position:relative}
+.dbl i::before{content:"";position:absolute;top:5px;left:8px;right:8px;height:5px;background:#1f1f1f;border-radius:3px}
+.dbl i::after{content:"";position:absolute;top:0;border:7px solid transparent}
+.dbl i:first-child::after{right:-4px;border-left:14px solid #1f1f1f}
+.dbl i:last-child::after{left:-4px;border-right:14px solid #1f1f1f}
+.slide.cur .dbl i:first-child{animation:sw 2.4s ease-in-out infinite}
+.slide.cur .dbl i:last-child{animation:sw 2.4s ease-in-out infinite reverse}
+@keyframes sw{0%,100%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+/* 4・5 */
+.bubble{background:#FFE45C;border-radius:18px;font-weight:900;font-size:30px;color:#E8423F;display:flex;align-items:center;justify-content:center}
+.bubble::after{content:"";position:absolute;left:-22px;top:34px;border:12px solid transparent;border-right:14px solid #FFE45C}
+.qm{position:absolute;right:-18px;top:-26px;width:62px;height:62px;border-radius:50%;background:#E8423F;color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center}
+.slide.cur .qm{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(6deg)}}
+.glow.in{animation:glow 2s ease-in-out .6s 2}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,228,92,0)}50%{box-shadow:0 0 0 18px rgba(255,228,92,.55)}}
+/* 7 */
+.sbar{height:62px;background:linear-gradient(90deg,#9cc0f7,#2F6FD6);clip-path:polygon(0 18%,95% 18%,95% 0,100% 50%,95% 100%,95% 82%,0 82%);color:#fff;font-weight:900;font-size:28px;display:flex;align-items:center;justify-content:center;transform-origin:left}
+[data-s].sbar{transform:scaleX(0);transition:opacity .2s,transform 1.1s cubic-bezier(.6,0,.2,1)}
+[data-s].sbar.in{transform:none}
+/* 15 */
+table.t4{border-collapse:collapse;width:1037px;font-weight:900;font-size:30px;text-align:center}
+table.t4 th{background:#FFE45C;font-size:27px;height:76px}
+table.t4 td{height:84px;border-top:2px solid #eceef1}
+table.t4 tr:nth-child(odd) td{background:#F6F7F9}
+table.t4 td span{display:inline-block}
+/* 16 */
+.num{width:76px;height:76px;border-radius:50%;background:#7FE3EE;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:36px}
+/* bar */
+#bar{display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-left,0px));background:var(--bar);border-top:1px solid var(--line);flex-wrap:wrap}
+#bar button{font:700 16px "Zen Maru Gothic","Noto Sans JP",sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+#bar button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#bar button:focus-visible{outline:3px solid #2F6FD6;outline-offset:2px}
+#bar button[aria-pressed=true]{background:#FFE45C;color:#1f1f1f;border-color:#e0c540}
+#pg{font-weight:900;font-size:18px;white-space:nowrap}
+#dots{display:flex;gap:6px}
+#dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+#dots i.on{background:#E8423F}
+.sp{flex:1}
+#hint{font-size:14px;opacity:.7}
+#notes{display:none;max-height:32%;overflow:auto;padding:12px max(16px,5vw);background:var(--bar);border-top:1px solid var(--line);font-size:16px;line-height:1.7;white-space:pre-wrap}
+#notes.open{display:block}
+@media(max-width:600px){#hint{display:none}#bar{gap:6px}#bar button{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){[data-s],.slide,.t span::before,.cbar,.csub{transition:none}.slide.cur .ctitle span,.slide.cur .dbl i,.slide.cur .qm,.glow.in{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+
+<!-- 0 表紙 -->
+<section class="slide cover">
+  <canvas class="cv" id="c0" data-w="1280" data-h="720" style="left:0;top:0"></canvas>
+  <div class="a subj">化学</div>
+  <div class="a ctitle"><div class="chars">化学反応は、</div><div class="chars">どちら向きに進む？</div></div>
+  <div class="a cbar"></div>
+  <div class="a csub">エンタルピー・エントロピー・ギブズエネルギー</div>
+</section>
+
+<!-- 1 -->
+<section class="slide">
+  <div class="t"><span>化学反応は、どちら向きに進む？</span></div>
+  <div class="a card" data-s="1" style="left:256px;top:192px;width:768px;height:192px;font-size:64px">反応物<span class="dbl"><i></i><i></i></span>生成物</div>
+  <div class="a q" data-s="2" style="top:437px">発熱・吸熱が分かれば、反応が進む向きは<span class="red">分かる？</span></div>
+  <div class="a q mut" data-s="2" style="top:520px;font-size:28px;font-weight:500">まず、自分の予想を書いてみよう</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="t"><span>変化には、自然に進む向きがある</span></div>
+  <canvas class="cv" id="c2" data-s="1" data-w="605" data-h="403" style="left:67px;top:168px"></canvas>
+  <div class="a txt" data-s="2" style="left:715px;top:175px;width:500px">仕切りを外すと、<br>気体は全体に広がる<br><br>ひとりでに片側へ<br>集まることはない</div>
+  <div class="a txt" data-s="3" style="left:715px;top:445px;width:500px">決めた条件では、<br>自然に進む向きがある<br>＝ <span class="red">自発的な変化</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="t"><span>発熱反応では、エンタルピーが下がる</span></div>
+  <canvas class="cv" id="c3" data-s="1" data-w="660" data-h="520" style="left:40px;top:140px"></canvas>
+  <div class="a lab" data-s="1" style="left:150px;top:205px;width:290px">CH<sub>4</sub> ＋ 2O<sub>2</sub></div>
+  <div class="a lab" data-s="1" style="left:150px;top:572px;width:290px;transition-delay:.5s">CO<sub>2</sub> ＋ 2H<sub>2</sub>O</div>
+  <div class="a txt" data-s="2" style="left:730px;top:178px;width:490px;text-align:center;font-size:34px">ΔH ＝<br>生成物のH − 反応物のH</div>
+  <div class="a card" data-s="3" style="left:730px;top:365px;width:490px;height:96px;font-size:36px">発熱：ΔH&nbsp;<span class="red">&lt; 0</span></div>
+  <div class="a card" data-s="3" style="left:730px;top:485px;width:490px;height:96px;font-size:36px;transition-delay:.25s">吸熱：ΔH&nbsp;<span class="blue">&gt; 0</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="t"><span>では、吸熱する変化は進まない？</span></div>
+  <canvas class="cv" id="c4" data-s="1" data-w="620" data-h="480" style="left:300px;top:112px"></canvas>
+  <div class="a lab" data-s="1" data-o="2" style="left:300px;top:600px;width:620px">溶ける前：NH<sub>4</sub>NO<sub>3</sub> と水</div>
+  <div class="a lab" data-s="2" style="left:300px;top:600px;width:620px">溶けた後：温度が<span class="blue">下がる</span></div>
+  <div class="a bubble pop" data-s="3" style="left:950px;top:200px;width:290px;height:96px">吸熱なのに進む！</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="t"><span>ΔHだけでは、向きは決まらない</span></div>
+  <div class="a card" data-s="1" style="left:144px;top:211px;width:432px;height:192px;flex-direction:column;font-size:30px">熱の出入り<span style="font-size:52px">ΔH</span><span class="qm">？</span></div>
+  <div class="a q" data-s="1" style="top:470px">発熱か吸熱かだけでは、進む向きを判定できない</div>
+  <div class="a q mut" data-s="2" style="left:590px;right:auto;top:262px;width:100px;font-size:64px">＋</div>
+  <div class="a card glow" data-s="2" style="left:704px;top:211px;width:432px;height:192px;flex-direction:column;font-size:28px;background:#FFF7C2;border-color:#FFE45C">もう一つの判断材料<span style="font-size:46px">エントロピー <span class="red">S</span></span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="t"><span>エントロピーとは、何を表す量？</span></div>
+  <canvas class="cv" id="c6a" data-s="1" data-w="432" data-h="288" style="left:115px;top:163px"></canvas>
+  <div class="a lab" data-s="1" style="left:115px;top:461px;width:432px">配置が限られる：S <span class="blue">小</span></div>
+  <canvas class="cv" id="c6b" data-s="2" data-w="432" data-h="288" style="left:733px;top:163px"></canvas>
+  <div class="a lab" data-s="2" style="left:733px;top:461px;width:432px">多様な配置をとれる：S <span class="red">大</span></div>
+  <div class="a q" data-s="3" style="top:535px;font-size:30px;line-height:1.6">入り口は「乱雑さ」<br>粒子の配置やエネルギーの分け方が、どれだけ多様かを表す量</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="t"><span>どちらのエントロピーが大きい？</span></div>
+  <canvas class="cv" id="c7a" data-s="1" data-w="288" data-h="230" style="left:115px;top:154px"></canvas>
+  <canvas class="cv" id="c7b" data-s="1" data-w="288" data-h="230" style="left:496px;top:154px;transition-delay:.15s"></canvas>
+  <canvas class="cv" id="c7c" data-s="1" data-w="288" data-h="230" style="left:876px;top:154px;transition-delay:.3s"></canvas>
+  <div class="a lab" data-s="1" style="left:115px;top:390px;width:288px">固体</div>
+  <div class="a lab" data-s="1" style="left:496px;top:390px;width:288px;transition-delay:.15s">液体</div>
+  <div class="a lab" data-s="1" style="left:876px;top:390px;width:288px;transition-delay:.3s">気体</div>
+  <div class="a sbar" data-s="2" style="left:115px;top:448px;width:1050px">エントロピー S：小 → 大</div>
+  <canvas class="cv" id="c7d" data-s="3" data-w="346" data-h="134" style="left:115px;top:533px"></canvas>
+  <div class="a txt" data-s="3" style="left:495px;top:545px;width:680px">気体が膨張しても S は増大<br><span style="font-size:24px">（粒子の数は同じ）</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="t"><span>吸熱でも進む理由が見えてきた</span></div>
+  <canvas class="cv" id="c8" data-s="1" data-w="605" data-h="403" style="left:67px;top:168px"></canvas>
+  <div class="a txt" data-s="2" style="left:715px;top:180px;width:500px;font-size:40px;line-height:1.5">ΔH <span class="red">&gt; 0</span>（吸熱）<br>ΔS <span class="red">&gt; 0</span>（増大）</div>
+  <div class="a txt" data-s="3" style="left:715px;top:370px;width:500px">イオンが水中に広がる<br>→ エントロピーが増大<br><br>吸熱でも、<br><span class="red">溶解が進みやすくなる</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="t"><span>氷は、いつでも水になる？</span></div>
+  <div class="a h" data-s="1" style="left:60px;top:118px;width:560px"><span class="red">＋20℃</span>：氷が融ける</div>
+  <canvas class="cv" id="c9a" data-s="1" data-w="560" data-h="300" style="left:60px;top:170px"></canvas>
+  <div class="a h" data-s="2" style="left:660px;top:118px;width:560px"><span class="blue">−10℃</span>：水が凍る</div>
+  <canvas class="cv" id="c9b" data-s="2" data-w="560" data-h="300" style="left:660px;top:170px"></canvas>
+  <div class="a eq" style="top:500px">H<sub>2</sub>O(s) → H<sub>2</sub>O(l)　　ΔH &gt; 0，ΔS &gt; 0　　（約1気圧）</div>
+  <div class="a q" data-s="3" style="top:572px">同じ変化なのに、温度で向きが<span class="red">変わる？</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="t"><span>温度は、エントロピーの寄与を変える</span></div>
+  <canvas class="cv" id="c10" data-s="1" data-w="700" data-h="460" style="left:50px;top:112px"></canvas>
+  <div class="slider" data-s="1" style="left:110px;top:582px;width:520px">
+    <input id="r10" type="range" min="0" max="1000" value="0" aria-label="温度 T">
+    <div class="ticks"><span>低温</span><span>温度 T</span><span>高温</span></div>
+  </div>
+  <div class="a txt" data-s="2" style="left:800px;top:170px;width:430px">比べるのは<br><span class="red">ΔH</span> と <span class="blue">TΔS</span></div>
+  <div class="a txt" data-s="3" style="left:800px;top:340px;width:430px">高温ほど、<br><span class="red">エントロピーの影響</span>が<br>大きくなる</div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-steps="3">
+  <div class="t"><span>２つの寄与を合わせて判断する</span></div>
+  <canvas class="cv" id="c11" data-w="680" data-h="540" style="left:30px;top:112px"></canvas>
+  <div class="a card formula" data-s="3" style="left:730px;top:170px;width:500px;height:130px"><span><b id="f0" class="pur">ΔG</b> ＝ <b id="f1" class="red">ΔH</b> − <b id="f2" class="blue">TΔS</b></span></div>
+  <div class="a txt" data-s="3" style="left:740px;top:340px;width:490px;font-size:28px">一定温度のとき<br>G：ギブズ自由エネルギー<br><span style="font-size:24px">（「ギブズエネルギー」とも呼ぶ）</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-steps="3">
+  <div class="t"><span>ΔGが、進む向きを教える</span></div>
+  <div class="a card dg" data-s="1" style="left:70px;top:138px;width:250px;height:120px">ΔG <span class="red">&nbsp;&lt; 0</span></div>
+  <div class="a card dg" data-s="2" style="left:70px;top:298px;width:250px;height:120px">ΔG <span class="blue">&nbsp;&gt; 0</span></div>
+  <div class="a card dg" data-s="3" style="left:70px;top:458px;width:250px;height:120px">ΔG <span class="grn">&nbsp;= 0</span></div>
+  <canvas class="cv" id="c12" data-w="480" data-h="480" style="left:350px;top:118px"></canvas>
+  <div class="a txt" data-s="1" style="left:860px;top:168px;width:390px">考えている向きが<br><span class="red">自発的</span></div>
+  <div class="a txt" data-s="2" style="left:860px;top:340px;width:390px"><span class="blue">逆向き</span>が有利</div>
+  <div class="a txt" data-s="3" style="left:860px;top:497px;width:390px"><span class="grn">平衡</span></div>
+  <div class="a foot" style="top:640px">一定温度・一定圧力のもとで考える</div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-steps="3">
+  <div class="t"><span>氷が融ける向きを説明しよう</span></div>
+  <canvas class="cv" id="c13" data-w="640" data-h="400" style="left:50px;top:118px"></canvas>
+  <div class="slider" style="left:70px;top:532px;width:600px">
+    <input id="r13" type="range" min="0" max="1000" value="150" aria-label="温度">
+    <div class="ticks"><span>低温</span><span>融点</span><span>高温</span></div>
+  </div>
+  <canvas class="cv" id="c13b" data-s="1" data-w="500" data-h="300" style="left:730px;top:118px"></canvas>
+  <div class="a card" data-s="1" style="left:740px;top:432px;width:480px;height:150px;flex-direction:column;gap:2px">
+    <div id="dg13" class="dg">ΔG &gt; 0</div><div id="mean13" class="state">凍る向きが有利</div>
+  </div>
+  <div class="a foot" style="top:640px">ΔG は 融解 H<sub>2</sub>O(s) → H<sub>2</sub>O(l) について</div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="t"><span>化学反応でも、同じ考え方が使える</span></div>
+  <div class="a eq" data-s="1" style="top:148px;font-size:38px">CaCO<sub>3</sub>(s) → CaO(s) ＋ CO<sub>2</sub>(g)</div>
+  <canvas class="cv" id="c14" data-s="1" data-w="518" data-h="400" style="left:86px;top:225px"></canvas>
+  <div class="a card" data-s="2" style="left:662px;top:240px;width:547px;height:100px;flex-direction:column;font-size:30px">吸熱　ΔH &gt; 0<span style="font-size:26px">→ 分解に<span class="blue">不利</span></span></div>
+  <div class="a card" data-s="2" style="left:662px;top:352px;width:547px;height:100px;flex-direction:column;font-size:30px;transition-delay:.2s">気体が生じる　ΔS &gt; 0<span style="font-size:26px">→ 分解に<span class="red">有利</span></span></div>
+  <canvas class="cv" id="c14b" data-s="2" data-w="547" data-h="96" style="left:662px;top:468px;transition-delay:.4s"></canvas>
+  <div class="a q" data-s="3" style="left:662px;right:auto;top:585px;width:547px;font-size:38px">高温ほど、分解が<span class="red">有利</span></div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <div class="t"><span>４つの場合を、自分で判断する</span></div>
+  <div class="a" style="left:122px;top:158px">
+    <table class="t4">
+      <tr><th style="width:250px">ΔH</th><th style="width:250px">ΔS</th><th>考えている向きが自発的になる条件</th></tr>
+      <tr><td>負：発熱</td><td>正：増大</td><td><span class="red stamp" data-s="1">温度によらず有利</span></td></tr>
+      <tr><td>正：吸熱</td><td>負：減少</td><td><span class="blue stamp" data-s="2">温度によらず不利</span></td></tr>
+      <tr><td>負：発熱</td><td>負：減少</td><td><span class="pur stamp" data-s="3">低温で有利</span></td></tr>
+      <tr><td>正：吸熱</td><td>正：増大</td><td><span class="pur stamp" data-s="4">高温で有利</span></td></tr>
+    </table>
+  </div>
+  <div class="a foot" style="top:610px">ΔG ＝ ΔH − TΔS の符号から考えよう</div>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <div class="t"><span>最初の問いに、答えよう</span></div>
+  <div class="a num fromL" data-s="1" style="left:115px;top:175px">1</div>
+  <div class="a q fromL" data-s="1" style="left:216px;right:auto;top:186px;text-align:left">吸熱反応でも進むのはなぜ？</div>
+  <div class="a num fromL" data-s="2" style="left:115px;top:290px">2</div>
+  <div class="a q fromL" data-s="2" style="left:216px;right:auto;top:301px;text-align:left">発熱なら、必ず進む？</div>
+  <div class="a num fromL" data-s="3" style="left:115px;top:405px">3</div>
+  <div class="a q fromL" data-s="3" style="left:216px;right:auto;top:416px;text-align:left">温度は、何に影響する？</div>
+  <div class="a card" data-s="4" style="left:115px;top:530px;width:1056px;height:112px;font-size:32px">ΔG &lt; 0 は「進む向き」。反応の<span class="red">速さ</span>とは別の話</div>
+</section>
+
+</div></div>
+<div id="notes" aria-live="polite"></div>
+<div id="bar">
+  <button id="bp" aria-label="前へ">‹</button>
+  <button id="bn" aria-label="次へ">›</button>
+  <span id="pg">表紙</span><span id="dots"></span>
+  <span id="hint">→キー・スペース・クリックで進む／←で戻る</span>
+  <span class="sp"></span>
+  <button id="bt" aria-pressed="false">台本</button>
+  <button id="bf">全画面</button>
+</div>
+
+<script>
+{
+const W = 1280, H = 720;
+const RED = "#E8423F", BLUE = "#2F6FD6", PUR = "#8E5BD6", GRN = "#2E9E5B", GREY = "#8A939E", INK = "#1f1f1f";
+const FONT = '"Zen Maru Gothic","Noto Sans JP",sans-serif';
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NOTES = ["今日は「化学反応は、どちら向きに進むのか」を考えます。発熱か吸熱か、という見方だけで決まるのかどうか、一緒に確かめていきましょう。", "【クリック 1】反応物から生成物へ進むのか、それとも逆向きに進むのか。今日はこの「向き」を考えます。\n【クリック 2】発熱か吸熱かが分かれば、反応が進む向きは分かるでしょうか。まず自分の予想をノートに書いてください。ここではまだ答えは出しません。", "【クリック 1】容器の片側に気体が集まっています。仕切りを外すと……気体は容器全体に広がりました。\n【クリック 2】では、広がった気体が、ひとりでにまた片側へ集まることはあるでしょうか。ありませんね。\n【クリック 3】このように、決めた条件のもとで自然に進む向きをもつ変化を「自発的な変化」といいます。", "前に学んだエンタルピー図を思い出しましょう。\n【クリック 1】メタンが燃焼すると、生成物のエンタルピーは反応物より低くなります。下向きの矢印がΔHで、値は負です。\n【クリック 2】ΔHは、生成物のエンタルピーから反応物のエンタルピーを引いたものでした。\n【クリック 3】発熱反応ではΔHが負、吸熱反応ではΔHが正。ここまでは復習です。", "【クリック 1】硝酸アンモニウムを水に入れます。温度計の位置をよく見てください。\n【クリック 2】溶けると、温度が下がりました。周囲から熱を吸収している、つまり吸熱です。\n【クリック 3】吸熱なのに、溶解はちゃんと進んでいます。さっきの「発熱なら進む」という考えだけでは説明できませんね。", "【クリック 1】ここまでの考えを修正します。熱の出入り、つまりΔHだけでは、変化の向きは判定できません。\n【クリック 2】そこで、もう一つの判断材料を加えます。それが「エントロピー」、記号はSです。", "【クリック 1】同じ数の粒子が、すみに固まっていて、とれる配置が限られている状態です。\n【クリック 2】こちらは、容器全体に散らばり、いろいろな配置をとれる状態です。\n【クリック 3】エントロピーは、入り口としては「乱雑さ」と考えてよいです。もう少し正確には、粒子の配置やエネルギーの分け方が、どれだけ多様かを表す量です。", "【クリック 1】同じ物質の固体・液体・気体です。粒子の数と色はそろえてあります。どれのエントロピーが大きいか予想してください。\n【クリック 2】固体より液体、液体より気体の方が、とれる配置が多様なので、エントロピーは大きくなります。\n【クリック 3】気体が膨張する場合も、粒子の数は同じですが、動ける範囲が広がるのでエントロピーは増大します。粒子が増えたから大きくなる、という意味ではないことに注意しましょう。", "4枚目の硝酸アンモニウムに戻ります。\n【クリック 1】結晶の中で規則正しく並んでいたイオンが、溶けると水中に広がっていきます。\n【クリック 2】この溶解は、ΔHが正、つまり吸熱です。一方で、ΔSも正、エントロピーは増大します。\n【クリック 3】この例では、溶解にともなうエントロピーの増大が、溶解の進行を有利にしています。", "氷が融けて水になる変化を考えます。この変化は、ΔHが正、ΔSも正です。圧力は約1気圧とします。\n【クリック 1】室温、たとえば＋20℃では、氷は融けて水になります。\n【クリック 2】ところが−10℃では、逆に水が凍って氷になります。\n【クリック 3】ΔHもΔSも同じ符号なのに、温度によって進む向きが変わりました。なぜでしょうか。", "融解について考えます。\n【クリック 1】赤い矢印がΔH、青い矢印がマイナスTΔSです。ΔHは温度が変わってもほぼ一定ですが、温度Tが上がると、TΔSの矢印は長くなっていきます。\n【クリック 2】比べるのは、ΔHと、ΔSに温度を掛けたTΔSです。\n【クリック 3】つまり、高温ほどエントロピーの項の影響が大きくなります。", "【クリック 1】さっきの矢印です。上向きのΔHと、下向きのマイナスTΔS。\n【クリック 2】この2つを合わせたものがΔGです。この図では、マイナスTΔSの方が大きいので、ΔGは下向き、つまり負になります。\n【クリック 3】一定温度では、ΔGはΔHマイナスTΔSで表されます。Gをギブズ自由エネルギーといい、「ギブズエネルギー」とも呼びます。", "一定温度・一定圧力のもとで考えます。\n【クリック 1】ΔGが負なら、考えている向きの変化が自発的に進みます。\n【クリック 2】ΔGが正なら、逆向きの方が有利です。\n【クリック 3】そして、反応のΔGが0のとき、その反応は平衡にあります。", "9枚目の疑問を回収しましょう。ここでのΔGは、氷が融ける変化についての値です。\n【クリック 1】低温では、融解のΔGは正です。融ける向きは不利で、逆向き、つまり凍る向きが有利になります。\n【クリック 2】融点では、ΔGが0になり、氷と水が共存します。\n【クリック 3】融点より高温では、TΔSの寄与が大きくなってΔGが負になり、融ける向きが自発的になります。", "【クリック 1】炭酸カルシウムの熱分解です。固体の炭酸カルシウムから、固体の酸化カルシウムと、気体の二酸化炭素ができます。\n【クリック 2】この反応は吸熱で、ΔHは正なので、その点では不利です。一方で、気体が生じるのでエントロピーが増大し、ΔSは正。こちらは有利にはたらきます。2つの寄与がせめぎ合っています。\n【クリック 3】温度が高いほどTΔSの寄与が大きくなるので、高温ほど分解が有利になります。なお、実際には二酸化炭素の圧力にも左右されます。", "ΔHとΔSの符号の組み合わせは4通りあります。ΔG＝ΔH−TΔSの式を使って、それぞれ自分で判断してみましょう。右の列は空欄です。予想を書いてから答えを確かめます。\n【クリック 1】ΔHが負、ΔSが正。どちらも有利にはたらくので、温度によらず有利です。\n【クリック 2】ΔHが正、ΔSが負。どちらも不利なので、温度によらず不利です。\n【クリック 3】ΔHが負、ΔSが負。マイナスTΔSは正になり、高温ほど大きくなるので、低温で有利です。\n【クリック 4】ΔHが正、ΔSが正。氷の融解や炭酸カルシウムの分解と同じで、高温で有利です。", "最後に、最初の問いに答えましょう。隣の人に、短く説明してみてください。\n【クリック 1】吸熱反応でも進むのはなぜでしょうか。エントロピーという言葉を使って説明してください。\n【クリック 2】発熱なら、必ず進むと言えるでしょうか。ΔSが負の場合を考えてみましょう。\n【クリック 3】温度は何に影響するでしょうか。ΔG＝ΔH−TΔSの式を見ながら考えてください。\n【クリック 4】最後に注意です。ΔGが負というのは、自発的に進む「向き」を表すだけで、反応がどれだけ速く進むかとは別の話です。"];
+
+const stage = document.getElementById("stage"), vp = document.getElementById("vp");
+const slides = [...document.querySelectorAll(".slide")];
+let k = 1, cur = 0, step = 0, times = [0];
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const since = i => step >= i ? (RM ? 99 : (performance.now() - times[i]) / 1000) : -1;
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+// 表紙タイトルを1文字ずつ
+document.querySelectorAll(".chars").forEach((el, li) => {
+  el.innerHTML = [...el.textContent].map((c, i) => `<span style="animation-delay:${.25 + li * .35 + i * .05}s">${c}</span>`).join("");
+});
+
+/* ---------- 描画の道具 ---------- */
+const cvs = [...document.querySelectorAll("canvas.cv")];
+function fitCanvas(c) {
+  const w = +c.dataset.w, h = +c.dataset.h, d = Math.min(window.devicePixelRatio || 1, 2);
+  c.style.width = w + "px"; c.style.height = h + "px";
+  c.width = Math.round(w * k * d); c.height = Math.round(h * k * d);
+  c.getContext("2d").setTransform(k * d, 0, 0, k * d, 0, 0);
+}
+const ctxOf = id => document.getElementById(id).getContext("2d");
+function ball(ctx, x, y, r, col, a = 1) {
+  const g = ctx.createRadialGradient(x - r * .4, y - r * .45, r * .15, x, y, r);
+  g.addColorStop(0, `rgba(${col.map(v => Math.round(v + (255 - v) * .6)).join(",")},${a})`);
+  g.addColorStop(1, `rgba(${col.join(",")},${a})`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = `rgba(${col.map(v => v * .55 | 0).join(",")},${.8 * a})`; ctx.lineWidth = 1.5; ctx.stroke();
+}
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); return `rgb(${(n >> 16) * f | 0},${(n >> 8 & 255) * f | 0},${(n & 255) * f | 0})`; }
+function arrowV(ctx, x, y0, len, col, up, o = {}) {
+  if (len < 2) return;
+  const w = o.w || 44, hw = w * 1.15, hl = Math.min(o.hl || 52, len), s = up ? -1 : 1;
+  const yb = y0 + s * (len - hl), yt = y0 + s * len;
+  ctx.save(); ctx.globalAlpha = o.alpha ?? 1;
+  if (o.glow) { ctx.shadowColor = col; ctx.shadowBlur = 30 * o.glow; }
+  else { ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3; }
+  const g = ctx.createLinearGradient(x - hw, 0, x + hw, 0);
+  g.addColorStop(0, col); g.addColorStop(.45, col); g.addColorStop(1, shade(col, .78));
+  ctx.fillStyle = g; ctx.beginPath();
+  ctx.moveTo(x - w / 2, y0); ctx.lineTo(x + w / 2, y0); ctx.lineTo(x + w / 2, yb); ctx.lineTo(x + hw, yb);
+  ctx.lineTo(x, yt); ctx.lineTo(x - hw, yb); ctx.lineTo(x - w / 2, yb); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function label(ctx, t, x, y, col, size = 28, alpha = 1, align = "center") {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.font = `900 ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = "middle";
+  ctx.lineWidth = 6; ctx.strokeStyle = "#fff"; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); ctx.restore();
+}
+function rbox(ctx, x, y, w, h, r, fill, stroke, lw = 3) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function therm(ctx, x, top, bot, lv) {
+  rbox(ctx, x - 16, top, 32, bot - top, 16, "#fff", "#7A838E");
+  const y = bot - 16 - (bot - top - 34) * lv;
+  ctx.fillStyle = RED; ctx.fillRect(x - 8, y, 16, bot - y);
+  ctx.beginPath(); ctx.arc(x, bot + 14, 28, 0, 7); ctx.fill(); ctx.strokeStyle = "#7A838E"; ctx.lineWidth = 3; ctx.stroke();
+}
+function beaker(ctx, x1, y1, x2, y2, wt) {
+  ctx.fillStyle = "#DCF1FC"; ctx.fillRect(x1, wt, x2 - x1, y2 - wt);
+  ctx.strokeStyle = "#6B7480"; ctx.lineWidth = 6; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(x1 - 14, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, y2); ctx.lineTo(x2, y2); ctx.lineTo(x2, y1); ctx.stroke();
+}
+const PART = [91, 141, 239], GASC = [242, 92, 84], CAT = [79, 142, 247], AN = [242, 153, 74];
+
+/* ---------- 気体（ぶつかり合う粒） ---------- */
+class Gas {
+  constructor(n, b, r, speed, col) { this.n = n; this.b = b; this.r = r; this.speed = speed; this.col = col; this.p = []; }
+  reset(pos) {
+    this.p = [];
+    for (let i = 0; i < this.n; i++) {
+      const [x, y] = pos(i), a = rnd(0, 6.283), v = this.speed * rnd(.7, 1.3);
+      this.p.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v });
+    }
+  }
+  update(dt, wall) {
+    const r = this.r, b = this.b;
+    for (const p of this.p) {
+      const ox = p.x; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.x < b.l + r) { p.x = b.l + r; p.vx = Math.abs(p.vx); } if (p.x > b.r - r) { p.x = b.r - r; p.vx = -Math.abs(p.vx); }
+      if (p.y < b.t + r) { p.y = b.t + r; p.vy = Math.abs(p.vy); } if (p.y > b.b - r) { p.y = b.b - r; p.vy = -Math.abs(p.vy); }
+      if (wall) wall(p, ox);
+    }
+    const ps = this.p;
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+      const a = ps[i], c = ps[j], dx = c.x - a.x, dy = c.y - a.y, dd = dx * dx + dy * dy;
+      if (dd < 4 * r * r && dd > 1e-6) {
+        const d = Math.sqrt(dd), nx = dx / d, ny = dy / d, rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+        if (rv < 0) { a.vx += rv * nx; a.vy += rv * ny; c.vx -= rv * nx; c.vy -= rv * ny; }
+        const ov = (2 * r - d) / 2; a.x -= nx * ov; a.y -= ny * ov; c.x += nx * ov; c.y += ny * ov;
+      }
+    }
+  }
+  draw(ctx) { for (const p of this.p) ball(ctx, p.x, p.y, this.r, this.col); }
+}
+
+/* ---------- 氷と水（格子⇄自由） ---------- */
+const ICE = [159, 216, 245], WAT = [96, 176, 232];
+class Sim {
+  constructor(w, h, cols, rows, r, col) {
+    this.w = w; this.h = h; this.r = r; this.m = 14; this.col = col;
+    const s = 2 * r + 3, bw = (cols - 1) * s, bh = (rows - 1) * s * .87;
+    this.cx = w / 2; this.cy = h - this.m - r - 6 - bh / 2; this.hw = bw / 2 + s / 2; this.hh = bh / 2;
+    this.p = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const hx = this.cx - bw / 2 + i * s + (j % 2 ? s / 2 : 0) - s / 4, hy = this.cy + bh / 2 - j * s * .87;
+      this.p.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, o: 1, tg: 1, at: 0, ph: Math.random() * 7 });
+    }
+  }
+  edge(p) { return Math.max(Math.abs(p.hx - this.cx) / this.hw, Math.abs(p.hy - this.cy) / (this.hh + this.r)); }
+  setOrdered() { for (const p of this.p) { p.o = p.tg = 1; p.x = p.hx; p.y = p.hy; p.vx = p.vy = 0; } }
+  setLiquid() { for (const p of this.p) { p.o = p.tg = 0; p.x = lerp(this.m + 30, this.w - this.m - 30, Math.random()); p.y = this.h * .5 + Math.random() * this.h * .4; } for (let i = 0; i < 240; i++) this.update(1 / 60, 0, .8); }
+  target(fn, delay, now) { for (const p of this.p) { const t = fn(p); if (t !== p.tg) { p.tg = t; p.at = now + delay(p) * 1000; } } }
+  melt(now) { this.target(() => 0, p => (1 - this.edge(p)) * 1.6 + Math.random() * .35, now); }
+  freeze(now) { this.target(() => 1, p => this.edge(p) * 1.3 + Math.random() * .35, now); }
+  disp(p, t, amp) {
+    const e = ease(clamp(p.o)), vx = amp * Math.sin(t * 9 + p.ph), vy = amp * Math.cos(t * 11 + p.ph * 1.3);
+    return [lerp(p.x, p.hx + vx, e), lerp(p.y, p.hy + vy, e)];
+  }
+  update(dt, now, heat) {
+    const r = this.r, L = this.m + r, R = this.w - this.m - r, T = this.m + r, B = this.h - this.m - r;
+    for (const p of this.p) {
+      if (now >= p.at) p.o += clamp(p.tg - p.o, -dt * 1.4, dt * 1.4);
+      if (p.o >= .999 && p.tg === 1) { p.x = p.hx; p.y = p.hy; p.vx = p.vy = 0; continue; }
+      p.vy += 900 * dt;
+      p.vx += (Math.random() - .5) * 9000 * heat * dt; p.vy += (Math.random() - .5) * 9000 * heat * dt;
+      p.vx *= .965; p.vy *= .965; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.x < L) { p.x = L; p.vx = Math.abs(p.vx) * .5; } if (p.x > R) { p.x = R; p.vx = -Math.abs(p.vx) * .5; }
+      if (p.y < T) { p.y = T; p.vy = Math.abs(p.vy) * .5; } if (p.y > B) { p.y = B; p.vy = -Math.abs(p.vy) * .4; }
+    }
+    const ps = this.p, d2 = (2 * r) ** 2;
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+      const a = ps[i], b = ps[j], fa = a.o < .999 || a.tg === 0, fb = b.o < .999 || b.tg === 0;
+      if (!fa && !fb) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, dd = dx * dx + dy * dy;
+      if (dd < d2 && dd > 1e-6) {
+        const dist = Math.sqrt(dd), push = (2 * r - dist) / dist * .5;
+        const wa = fa ? (fb ? 1 : 2) : 0, wb = fb ? (fa ? 1 : 2) : 0;
+        a.x -= dx * push * wa; a.y -= dy * push * wa; b.x += dx * push * wb; b.y += dy * push * wb;
+      }
+    }
+  }
+  draw(ctx, t, amp, bg) {
+    rbox(ctx, 4, 4, this.w - 8, this.h - 8, 22, bg, "#9aa3ae");
+    for (const p of this.p) {
+      const [x, y] = this.disp(p, t, amp), e = clamp(p.o);
+      ball(ctx, x, y, this.r, this.col || ICE.map((v, i) => Math.round(lerp(WAT[i], v, e))));
+    }
+  }
+}
+
+/* ---------- シーン ---------- */
+const scenes = [];
+// 0 表紙：漂う分子
+{
+  const pts = [];
+  const cols = [[95, 211, 255], [127, 168, 255], [255, 122, 122], [255, 211, 107]];
+  for (let i = 0; i < 30; i++) pts.push({ x: rnd(700, 1260), y: rnd(30, 690), r: rnd(7, 22), c: cols[i % 4], vx: rnd(-14, 14), vy: rnd(-14, 14) });
+  scenes[0] = {
+    frame(dt, now) {
+      const x = ctxOf("c0");
+      const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#081631"); g.addColorStop(1, "#163A6E");
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      for (const p of pts) {
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.x < 640 || p.x > 1270) p.vx *= -1; if (p.y < 20 || p.y > 700) p.vy *= -1;
+      }
+      x.lineWidth = 2;
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+        const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 150) { x.strokeStyle = `rgba(130,180,240,${(1 - d / 150) * .7})`; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
+      }
+      for (const p of pts) {
+        const gl = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
+        gl.addColorStop(0, `rgba(${p.c.join(",")},.45)`); gl.addColorStop(1, `rgba(${p.c.join(",")},0)`);
+        x.fillStyle = gl; x.beginPath(); x.arc(p.x, p.y, p.r * 3.2, 0, 7); x.fill();
+        ball(x, p.x, p.y, p.r, p.c);
+      }
+    }
+  };
+}
+// 1
+scenes[1] = { frame() {} };
+// 2 拡散
+{
+  const g = new Gas(36, { l: 18, t: 18, r: 587, b: 385 }, 13, 170, GASC), mid = 302.5;
+  let lift = 0;
+  scenes[2] = {
+    enter() { lift = 0; g.reset(() => [rnd(35, mid - 20), rnd(35, 368)]); },
+    frame(dt) {
+      const t1 = since(1); lift = t1 < 0 ? 0 : ease(clamp((t1 - .9) / 1));
+      const wb = lerp(385, 18, lift);
+      g.update(dt, (p, ox) => { if ((ox < mid) !== (p.x < mid) && p.y < wb + g.r) { p.x = ox; p.vx = -p.vx; } });
+      const x = ctxOf("c2"); x.clearRect(0, 0, 605, 403);
+      rbox(x, 6, 6, 593, 391, 22, "#fff", "#9aa3ae");
+      g.draw(x);
+      if (wb > 22) { x.fillStyle = "#6B7480"; x.fillRect(mid - 5, 10, 10, wb - 10); }
+    }
+  };
+}
+// 3 エンタルピー図
+{
+  let heat = [];
+  scenes[3] = {
+    enter() { heat = []; },
+    frame(dt, now) {
+      const x = ctxOf("c3"); x.clearRect(0, 0, 660, 520);
+      const t1 = since(1); if (t1 < 0) return;
+      const a = ease(clamp(t1 / .5));
+      x.strokeStyle = GREY; x.lineWidth = 4; x.beginPath(); x.moveTo(60, 500); x.lineTo(60, lerp(500, 30, a)); x.stroke();
+      if (a > .95) { x.fillStyle = GREY; x.beginPath(); x.moveTo(60, 14); x.lineTo(49, 36); x.lineTo(71, 36); x.fill(); label(x, "H", 30, 26, GREY, 28); }
+      const l1 = ease(clamp((t1 - .2) / .6)), l2 = ease(clamp((t1 - .7) / .6));
+      x.strokeStyle = INK; x.lineWidth = 5;
+      x.beginPath(); x.moveTo(110, 130); x.lineTo(lerp(110, 400, l1), 130); x.stroke();
+      x.beginPath(); x.moveTo(110, 420); x.lineTo(lerp(110, 400, l2), 420); x.stroke();
+      const dl = ease(clamp((t1 - 1.3) / .9));
+      arrowV(x, 455, 134, 282 * dl, RED, false);
+      label(x, "ΔH < 0", 515, 190, RED, 34, clamp((t1 - 2) / .5), "left");
+      if (t1 > 1.6) {
+        if (Math.random() < dt * 9 && heat.length < 40) heat.push({ x: 505, y: rnd(270, 410), vx: rnd(50, 120), vy: rnd(-40, 40), a: 1 });
+        for (const h of heat) { h.x += h.vx * dt; h.y += h.vy * dt; h.a -= dt * .45; }
+        heat = heat.filter(h => h.a > 0 && h.x < 650);
+        for (const h of heat) {
+          x.save(); x.globalAlpha = clamp(h.a); x.strokeStyle = "#FF9F43"; x.lineWidth = 4; x.lineCap = "round"; x.beginPath();
+          for (let i = 0; i <= 12; i++) { const xx = h.x - 24 + i * 4, yy = h.y + Math.sin(i * 1.1 + now / 120) * 5; i ? x.lineTo(xx, yy) : x.moveTo(xx, yy); }
+          x.stroke(); x.restore();
+        }
+      }
+    }
+  };
+}
+// 4 溶解で温度が下がる
+{
+  let cubes = [], ions = [], inflow = [];
+  scenes[4] = {
+    enter() {
+      cubes = []; ions = []; inflow = [];
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 5; i++) cubes.push({ x: 175 + i * 30, y: 418 - j * 30, s: 1, at: rnd(0, 2.2) });
+    },
+    frame(dt, now) {
+      const x = ctxOf("c4"); x.clearRect(0, 0, 620, 480);
+      const t2 = since(2), d = t2 < 0 ? 0 : clamp((t2 - .4) / 3.2);
+      beaker(x, 110, 70, 450, 440, 160);
+      for (const c of cubes) {
+        if (t2 > 0 && t2 - .4 > c.at && c.s === 1) { c.s = .99; for (let q = 0; q < 2; q++) ions.push({ x: c.x, y: c.y, vx: rnd(-60, 60), vy: rnd(-90, -20), col: q ? CAT : AN }); }
+        if (c.s < 1) c.s = Math.max(0, c.s - dt * 1.6);
+        if (c.s > 0) { const h = 13 * c.s; x.fillStyle = "#fafafa"; x.strokeStyle = "#6B7480"; x.lineWidth = 3; x.fillRect(c.x - h, c.y - h, 2 * h, 2 * h); x.strokeRect(c.x - h, c.y - h, 2 * h, 2 * h); }
+      }
+      for (const p of ions) {
+        p.vx += rnd(-1, 1) * 600 * dt; p.vy += rnd(-1, 1) * 600 * dt; p.vx *= .97; p.vy *= .97;
+        p.x = clamp(p.x + p.vx * dt, 125, 360); p.y = clamp(p.y + p.vy * dt, 175, 428);
+        ball(x, p.x, p.y, 9, p.col);
+      }
+      therm(x, 400, 30, 410, lerp(.78, .3, ease(d)));
+      if (t2 > .4 && t2 < 5) {
+        if (Math.random() < dt * 6) inflow.push({ s: 0, side: Math.random() < .5 ? -1 : 1, y: rnd(190, 420) });
+      }
+      for (const f of inflow) f.s += dt * .7;
+      inflow = inflow.filter(f => f.s < 1);
+      for (const f of inflow) {
+        const xx = f.side < 0 ? lerp(20, 100, f.s) : lerp(600, 462, f.s);
+        x.save(); x.globalAlpha = Math.sin(f.s * Math.PI); x.strokeStyle = "#FF9F43"; x.lineWidth = 4; x.lineCap = "round"; x.beginPath();
+        for (let i = 0; i <= 8; i++) { const px = xx - f.side * (i * 4), py = f.y + Math.sin(i * 1.2 + now / 110) * 4; i ? x.lineTo(px, py) : x.moveTo(px, py); }
+        x.stroke(); x.restore();
+      }
+    }
+  };
+}
+// 5
+scenes[5] = { frame() {} };
+// 6 配置の多様さ
+{
+  const a = new Sim(432, 288, 4, 3, 16, PART), g = new Gas(12, { l: 14, t: 14, r: 418, b: 274 }, 16, 110, PART);
+  scenes[6] = {
+    enter() { a.setOrdered(); g.reset(i => [40 + (i % 4) * 100, 50 + Math.floor(i / 4) * 80]); },
+    frame(dt, now) {
+      const xa = ctxOf("c6a"), xb = ctxOf("c6b"); xa.clearRect(0, 0, 432, 288); xb.clearRect(0, 0, 432, 288);
+      a.draw(xa, now / 1000, 1.4, "#fff");
+      g.update(dt); rbox(xb, 4, 4, 424, 280, 22, "#fff", "#9aa3ae"); g.draw(xb);
+    }
+  };
+}
+// 7 固体・液体・気体・膨張
+{
+  const s = new Sim(288, 230, 4, 3, 15, PART), l = new Sim(288, 230, 4, 3, 15, PART);
+  const g = new Gas(12, { l: 14, t: 14, r: 274, b: 216 }, 15, 150, PART);
+  const e = new Gas(6, { l: 12, t: 12, r: 140, b: 122 }, 12, 120, PART);
+  scenes[7] = {
+    enter() { s.setOrdered(); l.setLiquid(); g.reset(i => [40 + (i % 4) * 65, 40 + Math.floor(i / 4) * 60]); e.reset(i => [30 + (i % 3) * 40, 40 + Math.floor(i / 3) * 50]); e.b.r = 140; },
+    frame(dt, now) {
+      const t = now / 1000;
+      l.update(dt, now, .55); g.update(dt);
+      const xa = ctxOf("c7a"), xb = ctxOf("c7b"), xc = ctxOf("c7c"), xd = ctxOf("c7d");
+      [xa, xb, xc].forEach(c => c.clearRect(0, 0, 288, 230));
+      s.draw(xa, t, 1.6, "#fff"); l.draw(xb, t, 0, "#fff");
+      rbox(xc, 4, 4, 280, 222, 22, "#fff", "#9aa3ae"); g.draw(xc);
+      const t3 = since(3); e.b.r = lerp(140, 334, ease(clamp((t3 - .6) / 1.6)));
+      e.update(dt);
+      xd.clearRect(0, 0, 346, 134);
+      rbox(xd, 4, 4, e.b.r + 8 - 4, 126, 16, "#fff", "#9aa3ae");
+      xd.fillStyle = "#6B7480"; xd.fillRect(e.b.r, 8, 8, 118);
+      e.draw(xd);
+    }
+  };
+}
+// 8 イオンが広がる
+{
+  let ions = [];
+  scenes[8] = {
+    enter() {
+      ions = [];
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) {
+        const x0 = 227 + i * 30, y0 = 362 - j * 30, ed = Math.max(Math.abs(i - 2.5) / 2.5, (2 - j) / 2);
+        ions.push({ x0, y0, x: x0, y: y0, vx: 0, vy: 0, at: (1 - ed) * 2.2 + rnd(0, .5), free: false, col: (i + j) % 2 ? CAT : AN, ph: rnd(0, 7) });
+      }
+    },
+    frame(dt, now) {
+      const x = ctxOf("c8"); x.clearRect(0, 0, 605, 403);
+      beaker(x, 150, 30, 455, 392, 100);
+      const t1 = since(1);
+      for (const p of ions) {
+        if (!p.free && t1 > .8 + p.at) { p.free = true; p.vy = rnd(-140, -60); p.vx = rnd(-80, 80); }
+        if (p.free) {
+          p.vx += rnd(-1, 1) * 700 * dt; p.vy += rnd(-1, 1) * 700 * dt; p.vx *= .975; p.vy *= .975;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.x < 168) { p.x = 168; p.vx *= -1; } if (p.x > 437) { p.x = 437; p.vx *= -1; }
+          if (p.y < 116) { p.y = 116; p.vy *= -1; } if (p.y > 375) { p.y = 375; p.vy *= -1; }
+        } else { p.x = p.x0 + Math.sin(now / 90 + p.ph) * 1.2; p.y = p.y0; }
+        ball(x, p.x, p.y, 13, p.col);
+      }
+    }
+  };
+}
+// 9 氷と温度
+{
+  const a = new Sim(560, 300, 9, 5, 13), b = new Sim(560, 300, 9, 5, 13);
+  let ma = false, fb = false;
+  scenes[9] = {
+    enter() { a.setOrdered(); b.setLiquid(); ma = fb = false; },
+    onStep(s, now) {
+      if (s >= 1 && !ma) { ma = true; a.melt(now + 500); } if (s < 1 && ma) { ma = false; a.setOrdered(); }
+      if (s >= 2 && !fb) { fb = true; b.freeze(now + 500); } if (s < 2 && fb) { fb = false; b.setLiquid(); }
+    },
+    frame(dt, now) {
+      const t = now / 1000;
+      a.update(dt, now, 1); b.update(dt, now, fb ? .25 : .6);
+      const xa = ctxOf("c9a"), xb = ctxOf("c9b");
+      xa.clearRect(0, 0, 560, 300); xb.clearRect(0, 0, 560, 300);
+      a.draw(xa, t, 1.6, "#FFF3EA"); b.draw(xb, t, .8, "#EAF5FD");
+    }
+  };
+}
+// 10 TΔS
+{
+  const r = document.getElementById("r10");
+  let tau = 0, manual = false;
+  r.addEventListener("input", () => { manual = true; tau = r.value / 1000; });
+  scenes[10] = {
+    enter() { tau = 0; manual = false; r.value = 0; },
+    frame(dt, now) {
+      const t1 = since(1);
+      if (!manual && t1 >= 0) { tau = ease(clamp((t1 - .6) / 2.8)); r.value = Math.round(tau * 1000); }
+      const x = ctxOf("c10"), base = 210; x.clearRect(0, 0, 700, 460);
+      x.strokeStyle = GREY; x.lineWidth = 4; x.beginPath(); x.moveTo(40, base); x.lineTo(520, base); x.stroke();
+      arrowV(x, 150, base, 130, RED, true); label(x, "ΔH", 150, base - 160, RED, 32);
+      const L = 40 + 190 * tau; arrowV(x, 340, base, L, BLUE, false); label(x, "−TΔS", 450, base + Math.max(L - 30, 28), BLUE, 32);
+      therm(x, 615, 40, 390, .08 + .92 * tau);
+    }
+  };
+}
+// 11 ΔG の合成
+{
+  const f = [0, 1, 2].map(i => document.getElementById("f" + i));
+  scenes[11] = {
+    frame(dt, now) {
+      const x = ctxOf("c11"), base = 250, HL = 150, TL = 230, GL = TL - HL; x.clearRect(0, 0, 680, 540);
+      x.strokeStyle = GREY; x.lineWidth = 4; x.beginPath(); x.moveTo(30, base); x.lineTo(660, base); x.stroke();
+      const t1 = since(1), t2 = since(2), t3 = since(3);
+      const pulse = i => t3 < 0 ? 0 : clamp(1 - Math.abs(t3 - (.7 + .9 * i)) / .45);
+      if (t1 >= 0) {
+        const h = HL * ease(clamp(t1 / .7)), d = TL * ease(clamp((t1 - .6) / .8));
+        arrowV(x, 120, base, h, RED, true, { glow: pulse(1) }); label(x, "ΔH", 120, base - h - 28, RED, 30, clamp(t1 / .7));
+        arrowV(x, 300, base, d, BLUE, false, { glow: pulse(2) }); label(x, "−TΔS", 300, base + d + 30, BLUE, 30, clamp((t1 - .8) / .6));
+      }
+      if (t2 >= 0) {
+        const pa = ease(clamp(t2 / .7)), pb = ease(clamp((t2 - .8) / .8)), pc = ease(clamp((t2 - 1.7) / .7));
+        const fade = 1 - .6 * pc;
+        arrowV(x, lerp(120, 470, pa), base, HL, RED, true, { alpha: .45 * fade, w: 34 });
+        if (t2 > .8) arrowV(x, lerp(300, 470, pb), lerp(base, base - HL, pb), TL, BLUE, false, { alpha: .45 * fade, w: 34 });
+        if (pc > 0) {
+          x.save(); x.setLineDash([8, 8]); x.strokeStyle = PUR; x.lineWidth = 3; x.globalAlpha = pc;
+          x.beginPath(); x.moveTo(470, base + GL); x.lineTo(600, base + GL); x.stroke(); x.restore();
+          arrowV(x, 600, base, GL * pc, PUR, false, { glow: pulse(0), hl: 40 }); label(x, "ΔG", 600, base + GL + 40, PUR, 32, pc);
+        }
+      }
+      f.forEach((e, i) => e.classList.toggle("hl", pulse(i) > .25));
+    }
+  };
+}
+// 12 ΔG の符号と流れ
+{
+  const lanes = [{ y: 80, f: 5, b: 1, col: [232, 66, 63] }, { y: 240, f: 1, b: 5, col: [47, 111, 214] }, { y: 400, f: 3, b: 3, col: [46, 158, 91] }];
+  for (const l of lanes) { l.dots = []; l.acc = [0, 0]; }
+  scenes[12] = {
+    enter() { for (const l of lanes) l.dots = []; },
+    frame(dt, now) {
+      const x = ctxOf("c12"); x.clearRect(0, 0, 480, 480);
+      lanes.forEach((l, i) => {
+        const ts = since(i + 1); if (ts < 0) return;
+        const al = clamp(ts / .5), css = `rgb(${l.col.join(",")})`;
+        x.save(); x.globalAlpha = al;
+        rbox(x, 4, l.y - 50, 110, 100, 16, `rgba(${l.col.join(",")},.10)`, css);
+        rbox(x, 366, l.y - 50, 110, 100, 16, `rgba(${l.col.join(",")},.10)`, css);
+        label(x, "反応物", 59, l.y, INK, 22); label(x, "生成物", 421, l.y, INK, 22);
+        [[l.f, -16, 1], [l.b, 16, -1]].forEach(([rate, oy, dir]) => {
+          const lw = 2 + rate * 1.4, y = l.y + oy, x0 = dir > 0 ? 126 : 354, x1 = dir > 0 ? 350 : 130;
+          x.strokeStyle = `rgba(${l.col.join(",")},.35)`; x.lineWidth = lw; x.beginPath(); x.moveTo(x0, y); x.lineTo(x1, y); x.stroke();
+          x.fillStyle = `rgba(${l.col.join(",")},.55)`; x.beginPath(); x.moveTo(x1 + dir * 14, y); x.lineTo(x1 - dir * 4, y - 9 - lw / 2); x.lineTo(x1 - dir * 4, y + 9 + lw / 2); x.fill();
+        });
+        l.acc[0] += l.f * dt; l.acc[1] += l.b * dt;
+        while (l.acc[0] >= 1) { l.acc[0]--; l.dots.push({ s: 0, d: 1 }); }
+        while (l.acc[1] >= 1) { l.acc[1]--; l.dots.push({ s: 0, d: -1 }); }
+        l.dots = l.dots.filter(d => (d.s += dt * .75) < 1);
+        for (const d of l.dots) ball(x, d.d > 0 ? lerp(130, 346, d.s) : lerp(350, 134, d.s), l.y + (d.d > 0 ? -16 : 16), 8, l.col);
+        x.restore();
+      });
+    }
+  };
+}
+// 13 氷が融ける向き
+{
+  const s = new Sim(640, 400, 11, 6, 15);
+  const r = document.getElementById("r13"), dgE = document.getElementById("dg13"), mE = document.getElementById("mean13");
+  let T = .15, from = .15, goal = .15, gt = 0, manual = false, phase = "";
+  const STEP_T = [.15, .15, .5, .85];
+  r.addEventListener("input", () => { manual = true; T = r.value / 1000; });
+  function setPhase(now) {
+    const p = T < .46 ? "low" : T > .54 ? "high" : "mp";
+    if (p === phase) return; phase = p;
+    if (p === "low") { s.freeze(now); dgE.innerHTML = 'ΔG <span class="blue">&gt; 0</span>'; mE.textContent = "凍る向きが有利"; }
+    if (p === "high") { s.melt(now); dgE.innerHTML = 'ΔG <span class="red">&lt; 0</span>'; mE.textContent = "融ける向きが有利"; }
+    if (p === "mp") { s.target(q => q.hx < s.cx ? 1 : 0, () => Math.random() * .8, now); dgE.innerHTML = 'ΔG <span class="grn">= 0</span>'; mE.textContent = "氷と水が共存"; }
+  }
+  scenes[13] = {
+    enter() { s.setOrdered(); T = from = goal = .15; manual = false; phase = ""; r.value = 150; },
+    onStep(st, now) { if (!manual) { from = T; goal = STEP_T[st]; gt = now; } },
+    frame(dt, now) {
+      if (!manual) { T = lerp(from, goal, ease(clamp((now - gt) / (RM ? 1 : 1400)))); r.value = Math.round(T * 1000); }
+      setPhase(now);
+      s.update(dt, now, .25 + .9 * T);
+      const x = ctxOf("c13"); x.clearRect(0, 0, 640, 400);
+      const bg = T < .5 ? `rgb(${Math.round(lerp(228, 255, T * 2))},${Math.round(lerp(242, 248, T * 2))},${Math.round(lerp(253, 236, T * 2))})` : `rgb(255,${Math.round(lerp(248, 236, (T - .5) * 2))},${Math.round(lerp(236, 226, (T - .5) * 2))})`;
+      s.draw(x, now / 1000, .6 + 1.6 * T, bg);
+      const y = ctxOf("c13b"), base = 120, HL = 75, TL = 150 * T, G = HL - TL; y.clearRect(0, 0, 500, 300);
+      y.strokeStyle = GREY; y.lineWidth = 3; y.beginPath(); y.moveTo(20, base); y.lineTo(480, base); y.stroke();
+      arrowV(y, 90, base, HL, RED, true, { w: 34, hl: 40 }); label(y, "ΔH", 90, base - HL - 22, RED, 24);
+      arrowV(y, 240, base, TL, BLUE, false, { w: 34, hl: 40 }); label(y, "−TΔS", 315, base + Math.max(TL - 20, 22), BLUE, 24);
+      if (Math.abs(G) > 3) { arrowV(y, 400, base, Math.abs(G), PUR, G > 0, { w: 34, hl: 40 }); label(y, "ΔG", 400, G > 0 ? base - G - 22 : base - G + 24, PUR, 24); }
+      else label(y, "ΔG＝0", 400, base - 26, PUR, 24);
+    }
+  };
+}
+// 14 CaCO3 の熱分解とせめぎ合い
+{
+  let mols = [], made = 0, m = 0;
+  const grid = [];
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) grid.push({ x: 169 + i * 36, y: 300 - j * 34, a: rnd(0, 1) });
+  scenes[14] = {
+    enter() { mols = []; made = 0; m = 0; },
+    frame(dt, now) {
+      const x = ctxOf("c14"); x.clearRect(0, 0, 518, 400);
+      const t1 = since(1), prog = t1 < 0 ? 0 : clamp((t1 - 1) / 5);
+      for (const g of grid) {
+        const c = prog > g.a ? [241, 243, 245] : [205, 211, 219];
+        ball(x, g.x, g.y, 16, c);
+      }
+      // 炎
+      for (let i = 0; i < 5; i++) {
+        const fx = 175 + i * 42, fh = 46 + Math.sin(now / 90 + i * 1.7) * 10 + Math.sin(now / 53 + i) * 6;
+        const gr = x.createLinearGradient(0, 380, 0, 380 - fh); gr.addColorStop(0, "#FF7A1A"); gr.addColorStop(1, "rgba(255,210,80,.15)");
+        x.fillStyle = gr; x.beginPath(); x.moveTo(fx - 18, 380); x.quadraticCurveTo(fx - 14, 380 - fh * .6, fx, 380 - fh); x.quadraticCurveTo(fx + 14, 380 - fh * .6, fx + 18, 380); x.fill();
+      }
+      x.fillStyle = "#6B7480"; x.fillRect(140, 326, 238, 8);
+      if (t1 > 1 && Math.random() < dt * 1.8) { made++; mols.push({ x: rnd(190, 330), y: 195, vx: rnd(-45, 45), vy: rnd(-95, -60), a: rnd(0, 3), w: rnd(-1.5, 1.5) }); }
+      mols = mols.filter(q => q.y > -40 && q.x > -40 && q.x < 560);
+      for (const q of mols) {
+        q.x += q.vx * dt + Math.sin(now / 400 + q.a) * .4; q.y += q.vy * dt; q.a += q.w * dt;
+        
+        
+        const cx = Math.cos(q.a) * 22, cy = Math.sin(q.a) * 22;
+        ball(x, q.x - cx, q.y - cy, 11, GASC); ball(x, q.x + cx, q.y + cy, 11, GASC); ball(x, q.x, q.y, 13, [85, 91, 99]);
+      }
+      // せめぎ合いのメーター
+      const y = ctxOf("c14b"); y.clearRect(0, 0, 547, 96);
+      const t2 = since(2), t3 = since(3);
+      if (t2 < 0) return;
+      const target = t3 >= 0 ? 190 * ease(clamp(t3 / 1.4)) : 0;
+      m = target + (t3 >= 0 ? 0 : Math.sin(t2 * 3.2) * 46 * clamp(t2));
+      const gr = y.createLinearGradient(60, 0, 487, 0); gr.addColorStop(0, "#c9d9f6"); gr.addColorStop(.5, "#eee"); gr.addColorStop(1, "#f8cfcc");
+      rbox(y, 60, 40, 427, 18, 9, gr, null);
+      y.fillStyle = "#9aa3ae"; y.fillRect(272, 30, 3, 38);
+      label(y, "不利", 30, 49, BLUE, 26); label(y, "有利", 517, 49, RED, 26);
+      ball(y, 273.5 + m, 49, 20, [142, 91, 214]);
+      if (t3 >= 0) label(y, "高温", 273.5 + m, 14, PUR, 22, clamp(t3 / .8));
+    }
+  };
+}
+scenes[15] = { frame() {} };
+scenes[16] = { frame() {} };
+
+/* ---------- 進行 ---------- */
+const maxStep = i => Math.max(+(slides[i].dataset.steps || 0), 0, ...[...slides[i].querySelectorAll("[data-s]")].map(e => +e.dataset.s));
+const pg = document.getElementById("pg"), dots = document.getElementById("dots"), notes = document.getElementById("notes");
+function apply() {
+  const now = performance.now();
+  slides.forEach((s, i) => s.classList.toggle("cur", i === cur));
+  slides[cur].querySelectorAll("[data-s]").forEach(e => e.classList.toggle("in", +e.dataset.s <= step && (!e.dataset.o || step < +e.dataset.o)));
+  pg.textContent = cur === 0 ? "表紙" : `${cur} / ${slides.length - 1}`;
+  dots.innerHTML = Array.from({ length: maxStep(cur) }, (_, i) => `<i class="${i < step ? "on" : ""}"></i>`).join("");
+  notes.textContent = NOTES[cur] || "";
+  scenes[cur].onStep?.(step, now);
+}
+function go(i, atEnd) {
+  cur = clamp(i, 0, slides.length - 1); step = 0; times = [performance.now()];
+  scenes[cur].enter?.();
+  if (atEnd) { const m = maxStep(cur); for (let s = 1; s <= m; s++) times[s] = performance.now() - 1e5; step = m; }
+  apply();
+  if (location.hash !== "#p" + cur) history.replaceState(null, "", "#p" + cur);
+}
+function next() { if (step < maxStep(cur)) { step++; times[step] = performance.now(); apply(); } else if (cur < slides.length - 1) go(cur + 1); }
+function prev() { if (step > 0) { step--; times.length = step + 1; apply(); } else if (cur > 0) go(cur - 1, true); }
+document.getElementById("bn").onclick = next; document.getElementById("bp").onclick = prev;
+stage.addEventListener("click", e => { if (!e.target.closest(".slider")) next(); });
+addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
+  if (["ArrowRight", " ", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); next(); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); prev(); }
+  if (e.key === "n" || e.key === "N") toggleNotes();
+});
+const bt = document.getElementById("bt");
+function toggleNotes() { const o = notes.classList.toggle("open"); bt.setAttribute("aria-pressed", o); fit(); }
+bt.onclick = toggleNotes;
+document.getElementById("bf").onclick = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); p?.catch?.(() => {}); } catch (e) {} };
+
+function fit() {
+  const b = vp.getBoundingClientRect();
+  k = Math.max(.1, Math.min(b.width / W, b.height / H) * .98);
+  stage.style.transform = `translate(-50%,-50%) scale(${k})`;
+  cvs.forEach(fitCanvas);
+}
+const ro = new ResizeObserver(fit); ro.observe(vp);
+fit();
+const start = parseInt((location.hash.match(/^#p(\d+)$/) || [])[1] || "0", 10);
+go(isNaN(start) ? 0 : start);
+let last = performance.now();
+function loop(now) { const dt = Math.min(.033, (now - last) / 1000); last = now; scenes[cur].frame(dt, now); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
