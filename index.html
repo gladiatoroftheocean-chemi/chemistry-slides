@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アボガドロ定数の計算</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 教室で先生が話しながら1クリックずつ見せる、やさしく大きな授業スライド
+   IDEA: 実験プリントの A〜E をなぞる「計算のすごろく」。式が1段ずつ組み上がる
+   PICTURE: 各ページに主役の動き1つ（滴が落ちる・円が塗られる・タイルが敷きつまる・指数が合体）
+   COLOUR and TYPE: 白地＋紫→水色のマーカー見出し、答えはピンク、既知は青。Zen Maru Gothic＋Noto Sans JP
+   LAYOUT: 1280×720 固定ステージを画面に合わせて拡大縮小 */
+:root{--pink:#E8457F;--blue:#3A6FD8;--cyan:#4FC3D9;--ink:#222;--text:#333;--gray:#8A94A0;--card:#F5FAFC;--line:#D5E3EA;
+--ypale:#FFF8D6;--ppale:#FDEBF2;--bpale:#EAF2FD;--navy:#1F3A8A;--g1:#C9B8F7;--g2:#A8E6EF;
+--s1:#F27BB0;--s2:#4FC3D9;--s3:#5B8DEF;--s4:#9B7BE8;--s5:#F2A93B}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1b1d26;overflow:hidden}
+body{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;background:#fff;overflow:hidden;user-select:none}
+.slide{position:absolute;inset:0;display:none;padding:0}
+.slide.cur{display:block}
+.num,.mono{font-family:"Noto Sans JP",sans-serif}
+/* 見出し */
+.hd{position:absolute;left:53px;top:36px;display:flex;gap:14px;align-items:stretch;height:82px}
+.pill{border-radius:14px;color:#fff;font-weight:900;font-size:30px;padding:0 22px;display:flex;align-items:center;font-family:"Noto Sans JP"}
+.ttl{position:relative;font-size:40px;font-weight:900;padding:0 28px;display:flex;align-items:center;white-space:nowrap}
+.ttl::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--g1),var(--g2));transform-origin:left;transform:scaleX(0);transition:transform .7s cubic-bezier(.2,.8,.2,1);z-index:-1;border-radius:4px}
+.slide.cur .ttl::before{transform:scaleX(1)}
+.ttl{z-index:1;isolation:isolate}
+.foot{position:absolute;right:48px;bottom:16px;font-size:16px;color:var(--gray)}
+/* 出現 */
+[data-s]{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+[data-s].on{opacity:1;transform:none}
+.abs{position:absolute}
+.box{border-radius:22px;background:var(--card);border:2px solid var(--line)}
+.ex{background:var(--ypale);border:none}
+.ans{background:var(--ppale);border:none}
+.p{color:var(--pink)}.b{color:var(--blue)}.g{color:var(--gray)}
+.big{font-size:64px;font-weight:900}
+.mid{font-size:40px;font-weight:700}
+.body{font-size:34px;font-weight:700}
+.sm{font-size:26px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em}
+.frac>span{padding:0 .2em;line-height:1.15}
+.frac>span:first-child{border-bottom:.07em solid currentColor}
+sup,sub{font-size:.6em}sup{vertical-align:.75em}sub{vertical-align:-.2em}
+.row{display:flex;align-items:center;justify-content:center;gap:.25em;white-space:nowrap}
+.kari{font-size:20px;color:var(--gray)}
+.tag{display:inline-block;background:var(--pink);color:#fff;border-radius:10px;padding:2px 14px;font-size:26px;font-weight:900}
+canvas{display:block}
+/* スタンプ */
+.stamp.on{animation:stamp .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes stamp{0%{opacity:0;transform:scale(1.8) rotate(-6deg)}100%{opacity:1;transform:none}}
+/* p1 */
+.cover{background:var(--navy)}
+.cover .band{position:absolute;left:0;right:0;bottom:0;height:53px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+.dot{position:absolute;width:96px;height:96px;border-radius:50%;color:#fff;font:900 44px "Noto Sans JP";display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.3)}
+.slide.cur .dot{animation:pop .6s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+/* p3 */
+.sbox{position:absolute;border-radius:20px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:900;line-height:1.2}
+.sbox small{font-size:22px;font-weight:700}
+.sbox b{font-size:34px}
+.flow{position:absolute;height:22px;border-radius:11px;background:repeating-linear-gradient(90deg,#c4cbd3 0 18px,transparent 18px 34px);background-size:34px 100%;animation:flow .8s linear infinite}
+.flow::after{content:"";position:absolute;right:-20px;top:-13px;border:24px solid transparent;border-left:26px solid #c4cbd3;border-right:0}
+@keyframes flow{to{background-position:34px 0}}
+/* p7 slider */
+input[type=range]{display:block;width:100%;height:44px;accent-color:var(--pink)}
+.bar{height:30px;border-radius:15px;background:#e7eef2;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:15px;transition:width .15s}
+/* p8 arcs */
+.arc path{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600;transition:stroke-dashoffset 1.2s ease}
+.arc.on path{stroke-dashoffset:0}
+/* p10/p12 hi */
+.hl{border-radius:10px;padding:0 .1em;transition:background .5s,box-shadow .5s}
+.split .hl.n{background:#dbe7fb;box-shadow:0 0 0 4px #dbe7fb}
+.split .hl.e{background:#fbe0ea;box-shadow:0 0 0 4px #fbe0ea}
+/* p11 chips */
+.chip{display:inline-block;background:#fff;border:2px solid var(--s4);border-radius:12px;padding:0 10px;font-weight:900}
+.merge.on .c1{animation:m1 1.2s .3s both}.merge.on .c2{animation:m2 1.2s .3s both}.merge.on .c3{animation:m3 .6s 1.4s both}
+@keyframes m1{50%{transform:translateX(14px)}100%{transform:none}}
+@keyframes m2{50%{transform:translateX(-14px)}100%{transform:none}}
+@keyframes m3{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
+.merge .c3{opacity:0}
+/* p14 */
+.tr{position:absolute;left:58px;width:1162px;height:76px;display:grid;grid-template-columns:182px 269px 413px 298px;align-items:center;text-align:center;font-size:29px;font-weight:700}
+.tr.h{background:var(--navy);color:#fff;height:58px;font-size:26px}
+.tr>div:first-child{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+/* p15 meter */
+.meter{position:relative;height:56px;border-radius:28px;background:linear-gradient(90deg,#eef1f4 0 50%,#fff5c9 50% 66.6%,#eef1f4 66.6%)}
+.mk{position:absolute;top:-10px;width:6px;height:76px;border-radius:3px;transform:translateX(-3px);transition:left .4s cubic-bezier(.2,.8,.2,1)}
+.mk span{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:22px;font-weight:900}
+.tick{position:absolute;top:64px;transform:translateX(-50%);font:700 20px "Noto Sans JP";color:var(--gray)}
+.ctl input,.ctl select{font:900 30px "Noto Sans JP";width:120px;padding:4px 8px;border:3px solid var(--cyan);border-radius:12px;text-align:center;background:#fff;color:var(--ink)}
+.ctl select{width:110px}
+/* UI */
+#ui{position:fixed;left:14px;bottom:12px;opacity:.35;transition:opacity .2s;display:flex;gap:8px;align-items:center;z-index:5;font:14px "Noto Sans JP";color:#cfd5e0}
+#ui:hover,#ui:focus-within{opacity:1}
+#ui button{font:700 14px "Noto Sans JP";background:#2e3242;color:#e8ecf4;border:1px solid #454b60;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer}
+#ui button:focus-visible{outline:3px solid var(--cyan)}
+#notes{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);width:min(900px,92vw);max-height:40vh;overflow:auto;background:rgba(20,22,32,.95);color:#f2f4f8;border:1px solid #454b60;border-radius:14px;padding:16px 20px;font:17px/1.7 "Noto Sans JP";white-space:pre-wrap;display:none;z-index:6}
+#notes.show{display:block}
+.ripple{position:fixed;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid var(--pink);pointer-events:none;animation:rp .5s ease-out forwards;z-index:9}
+@keyframes rp{to{transform:scale(2.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.dot{opacity:1;transform:none}.merge .c3{opacity:1}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- p1 -->
+<section class="slide cover" data-max="0">
+  <div class="abs" style="left:86px;top:92px;font-size:34px;font-weight:700;color:var(--g2)">単分子膜の実験　結果・考察 A〜E</div>
+  <div class="abs" style="left:86px;top:176px;font-size:66px;font-weight:900;color:#fff;line-height:1.3">アボガドロ定数を<br>5つのステップで計算しよう</div>
+  <div class="dot" style="left:86px;top:470px;background:var(--s1);animation-delay:.2s">1</div>
+  <div class="dot" style="left:206px;top:470px;background:var(--s2);animation-delay:.35s">2</div>
+  <div class="dot" style="left:326px;top:470px;background:var(--s3);animation-delay:.5s">3</div>
+  <div class="dot" style="left:446px;top:470px;background:var(--s4);animation-delay:.65s">4</div>
+  <div class="dot" style="left:566px;top:470px;background:var(--s5);animation-delay:.8s">5</div>
+  <div class="abs" style="left:700px;top:496px;font-size:28px;color:#dde6ff;font-weight:700">1滴の体積 → 面積 → 個数 → mol → N<sub>A</sub></div>
+  <div class="band"></div>
+</section>
+
+<!-- p2 -->
+<section class="slide" data-max="2">
+  <div class="hd"><div class="ttl">ゴールは「1 molあたりの個数」</div></div>
+  <div class="abs body" style="left:115px;top:165px">アボガドロ定数 N<sub>A</sub>〔個/mol〕＝ <span class="p">1 molあたりの粒子の数</span></div>
+  <div class="abs" data-s="1" style="left:154px;top:262px;width:970px;height:245px;border:6px solid var(--cyan);border-radius:26px;display:flex;align-items:center;justify-content:center">
+    <div class="row big">N<sub>A</sub> ＝ <span class="frac"><span class="b">個数 N〔個〕</span><span class="b">物質量 n〔mol〕</span></span></div>
+  </div>
+  <div class="abs box ex" data-s="2" style="left:115px;top:545px;width:1056px;height:86px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900">つまり、ステアリン酸の<span class="p">「個数」</span>と<span class="p">「mol」</span>が分かればゴール！</div>
+  <div class="foot">2 / 15</div>
+</section>
+
+<!-- p3 -->
+<section class="slide" data-max="5">
+  <div class="hd"><div class="ttl">5つのステップで進む</div></div>
+  <div class="abs" style="left:53px;top:178px;width:150px;height:149px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--pink);font-size:32px;font-weight:900;line-height:1.2">molの<br>道</div>
+  <div class="abs" style="left:53px;top:432px;width:150px;height:149px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--blue);font-size:32px;font-weight:900;line-height:1.2">個数の<br>道</div>
+  <div class="sbox" data-s="1" style="left:226px;top:178px;width:288px;height:149px;background:var(--s1)"><small>STEP 1</small><b>1滴の体積 v</b><small>プリント A</small></div>
+  <div class="sbox" data-s="2" style="left:226px;top:432px;width:288px;height:149px;background:var(--s2)"><small>STEP 2</small><b>膜の面積 S</b><small>プリント B・C</small></div>
+  <div class="flow" data-s="3" style="left:530px;top:496px;width:44px"></div>
+  <div class="sbox" data-s="3" style="left:600px;top:432px;width:288px;height:149px;background:var(--s3)"><small>STEP 3</small><b>個数 N</b><small>プリント D</small></div>
+  <div class="flow" data-s="4" style="left:530px;top:242px;width:44px"></div>
+  <div class="sbox" data-s="4" style="left:600px;top:178px;width:288px;height:149px;background:var(--s4)"><small>STEP 4</small><b>物質量 n</b><small>プリント E①</small></div>
+  <div class="flow" data-s="5" style="left:904px;top:242px;width:40px"></div>
+  <div class="flow" data-s="5" style="left:904px;top:496px;width:40px"></div>
+  <div class="sbox" data-s="5" style="left:970px;top:245px;width:262px;height:270px;background:var(--s5)"><small>STEP 5</small><b>N<sub>A</sub> = N ÷ n</b><small>プリント E②</small></div>
+  <div class="foot">3 / 15</div>
+</section>
+
+<!-- p4 -->
+<section class="slide" data-max="2" data-anim="drops">
+  <div class="hd"><div class="pill" style="background:var(--s1)">STEP 1</div><div class="ttl">1滴の体積 v を求める（A）</div></div>
+  <canvas class="abs" id="cv4" width="360" height="470" style="left:60px;top:150px;width:360px;height:470px"></canvas>
+  <div class="abs sm" style="left:440px;top:160px;font-weight:700">1 mL になるまでに落とした滴数を数えた（3回の平均）</div>
+  <div class="abs" style="left:440px;top:208px;font-size:30px;font-weight:900">滴数：<span id="cnt4" class="num p">0</span> 滴</div>
+  <div class="abs row big" data-s="1" style="left:440px;top:280px;width:780px">v〔mL〕＝ <span class="frac"><span>1 mL</span><span class="p">平均の滴数</span></span></div>
+  <div class="abs box" data-s="2" style="left:440px;top:500px;width:790px;height:100px;border:3px solid var(--cyan);display:flex;align-items:center;gap:18px;padding:0 22px;font-size:31px;font-weight:900;white-space:nowrap"><span class="tag">例</span>平均 50 滴 → v ＝ 1 mL ÷ 50 ＝ <span class="p">0.020 mL</span></div>
+  <div class="abs kari" data-s="2" style="right:50px;top:612px">※ 50滴は説明用の仮の値です</div>
+  <div class="foot">4 / 15</div>
+</section>
+
+<!-- p5 -->
+<section class="slide" data-max="3">
+  <div class="hd"><div class="pill" style="background:var(--s1)">STEP 1</div><div class="ttl">mL を L に直しておく（A）</div></div>
+  <div class="abs box" data-s="1" style="left:58px;top:155px;width:557px;height:430px;background:var(--bpale);border:none;display:flex;flex-direction:column;justify-content:space-around;align-items:center;font-weight:900">
+    <div style="font-size:46px">1 L ＝ 1000 mL</div>
+    <div style="font-size:40px">mL → L は <span class="p">÷ 1000</span></div>
+    <div style="font-size:38px;text-align:center;line-height:1.35">÷ 1000 は<br><span class="p">× 10<sup>−3</sup></span> と同じ</div>
+  </div>
+  <div class="abs" data-s="2" style="left:665px;top:160px;width:570px">
+    <div style="font-size:34px;font-weight:900">STEP1 の例：0.020 mL</div>
+    <div id="shift5" class="num" style="margin-top:22px;font-size:58px;font-weight:900;letter-spacing:.02em;height:80px"></div>
+    <div id="hops5" style="font-size:26px;color:var(--pink);font-weight:900;height:40px"></div>
+    <div style="font-size:42px;font-weight:900;margin-top:6px">＝ <span class="p">2.0 × 10<sup>−5</sup> L</span></div>
+  </div>
+  <div class="abs box ex" data-s="3" style="left:665px;top:470px;width:560px;height:110px;padding:14px 22px;font-size:28px;line-height:1.45">なぜ L？ → STEP4 のモル濃度が<br><span class="p">mol/L</span> だから（単位をそろえる）</div>
+  <div class="abs kari" data-s="2" style="right:50px;top:612px">※ 50滴は説明用の仮の値です</div>
+  <div class="foot">5 / 15</div>
+</section>
+
+<!-- p6 -->
+<section class="slide" data-max="3" data-anim="circle">
+  <div class="hd"><div class="pill" style="background:var(--s2)">STEP 2</div><div class="ttl">ろ紙全体の面積 S<sub>total</sub> は円の面積（B）</div></div>
+  <canvas class="abs" id="cv6" width="520" height="470" style="left:60px;top:160px;width:520px;height:470px"></canvas>
+  <div class="abs" data-s="1" style="left:640px;top:180px;font-size:36px;font-weight:900">円の面積 ＝ 半径 × 半径 × 3.14</div>
+  <div class="abs" data-s="2" style="left:640px;top:275px;font-size:44px;font-weight:900">＝ 4.5 × 4.5 × 3.14</div>
+  <div class="abs stamp" data-s="3" style="left:640px;top:370px;font-size:70px;font-weight:900">≒ <span class="p">63.6 cm<sup>2</sup></span></div>
+  <div class="abs box ex" data-s="3" style="left:640px;top:505px;width:590px;height:84px;display:flex;align-items:center;padding:0 24px;font-size:30px">これが S<sub>total</sub>（ろ紙全体の面積）</div>
+  <div class="foot">6 / 15</div>
+</section>
+
+<!-- p7 -->
+<section class="slide" data-max="3">
+  <div class="hd"><div class="pill" style="background:var(--s2)">STEP 2</div><div class="ttl">同じ紙なら、重さと面積は比例する（C）</div></div>
+  <div class="abs box" data-s="1" style="left:58px;top:148px;width:566px;height:405px;text-align:center;padding-top:18px">
+    <svg width="190" height="190" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#7EC8E3" stroke="#9AA5B1" stroke-width="3"/><path id="blob" d="M60 70 C80 45 130 50 145 75 C160 100 140 115 132 135 C120 160 80 150 65 130 C50 110 45 88 60 70Z" fill="#fff" stroke="#5B6B7B" stroke-width="3"/></svg>
+    <div style="font-size:30px;font-weight:900;margin-top:4px">ろ紙全体</div>
+    <div style="font-size:32px;font-weight:900;line-height:1.45;margin-top:6px">W<sub>total</sub> ＝ 0.77 g<br>S<sub>total</sub> ＝ 63.6 cm<sup>2</sup></div>
+  </div>
+  <div class="abs box" data-s="2" style="left:654px;top:148px;width:566px;height:405px;padding:18px 34px 0">
+    <div style="display:flex;align-items:center;gap:16px">
+      <svg width="130" height="130" viewBox="0 0 200 200"><path d="M50 60 C80 25 150 30 168 70 C186 110 158 128 148 150 C132 182 70 170 50 140 C30 112 30 84 50 60Z" fill="#fff" stroke="#5B6B7B" stroke-width="5"/></svg>
+      <div style="font-size:28px;font-weight:900;line-height:1.35">単分子膜の部分<br>（切り抜き）</div>
+    </div>
+    <div class="ctl" style="font-size:30px;font-weight:900;margin-top:6px">W<sub>cut</sub> ＝ <span id="w7" class="num">0.30</span> g
+      <input id="r7" type="range" min="0.05" max="0.77" step="0.01" value="0.30" aria-label="切り抜きの重さ"></div>
+    <div style="font-size:22px;color:var(--gray);margin-top:-2px">↑ 動かしてみよう：重さの割合 ＝ 面積の割合</div>
+    <div class="bar" style="margin-top:8px"><i id="b7" style="background:var(--pink)"></i></div>
+    <div style="font-size:32px;font-weight:900;margin-top:8px">S ≒ <span id="s7" class="num p">24.8</span> cm<sup>2</sup></div>
+  </div>
+  <div class="abs box ex" data-s="3" style="left:58px;top:575px;width:1162px;height:80px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900">重さが半分なら面積も半分 → <span class="p">重さの比 ＝ 面積の比</span></div>
+  <div class="foot">7 / 15</div>
+</section>
+
+<!-- p8 -->
+<section class="slide" data-max="3">
+  <div class="hd"><div class="pill" style="background:var(--s2)">STEP 2</div><div class="ttl">比の式から面積 S を出す（C）</div></div>
+  <div class="abs box" data-s="1" style="left:58px;top:150px;width:1162px;height:150px;border:none;display:flex;align-items:center">
+    <div style="width:290px;padding-left:26px;font-size:30px;font-weight:900;color:var(--s2)">① 比の式を立てる</div>
+    <div class="num" style="position:relative;font-size:46px;font-weight:900;white-space:nowrap">
+      <span id="o1">S<sub>total</sub></span> ： <span id="i1" class="p">S</span> ＝ <span id="i2">W<sub>total</sub></span> ： <span id="o2">W<sub>cut</sub></span>
+    </div>
+  </div>
+  <div class="abs box" data-s="2" style="left:58px;top:320px;width:1162px;height:150px;border:none;display:flex;align-items:center">
+    <div style="width:290px;padding-left:26px;font-size:30px;font-weight:900;color:var(--s2)">② S について解く</div>
+    <div class="row num" style="font-size:46px;font-weight:900"><span class="p">S</span> ＝ S<sub>total</sub> × <span class="frac"><span>W<sub>cut</sub></span><span>W<sub>total</sub></span></span></div>
+    <div style="margin-left:auto;margin-right:20px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-size:22px;line-height:1.5">外側の積 ＝ 内側の積<br>S<sub>total</sub>×W<sub>cut</sub> ＝ S×W<sub>total</sub></div>
+  </div>
+  <div class="abs box ans" data-s="3" style="left:58px;top:490px;width:1162px;height:150px;display:flex;align-items:center">
+    <div style="width:290px;padding-left:26px;font-size:30px;font-weight:900;color:var(--pink)">③ 数字を入れる</div>
+    <div class="row num" style="font-size:46px;font-weight:900"><span class="p">S</span> ＝ 63.6 × <span class="frac"><span>0.30</span><span>0.77</span></span> <span class="stamp" data-s="3">≒ <span class="p">24.8 cm<sup>2</sup></span></span></div>
+  </div>
+  <svg class="abs arc" data-s="2" id="arc8" style="left:0;top:0;width:1280px;height:720px;pointer-events:none;overflow:visible"></svg>
+  <div class="foot">8 / 15</div>
+</section>
+
+<!-- p9 -->
+<section class="slide" data-max="3" data-anim="tiles">
+  <div class="hd"><div class="pill" style="background:var(--s3)">STEP 3</div><div class="ttl">分子1個 ＝ タイル1枚 と考える（D）</div></div>
+  <canvas class="abs" id="cv9" width="600" height="460" data-s="1" style="left:50px;top:160px;width:600px;height:460px"></canvas>
+  <div class="abs" data-s="1" style="left:690px;top:170px;width:540px;font-size:34px;font-weight:900;line-height:1.45">単分子膜 ＝ 分子がすき間なく<br>1層に並んだ「床」</div>
+  <div class="abs box" data-s="2" style="left:690px;top:310px;width:540px;height:140px;background:var(--bpale);border:none;padding:16px 22px;font-size:30px;font-weight:900;line-height:1.45">タイル1枚（分子1個）の面積<br>Y ＝ <span class="b">2.2 × 10<sup>−15</sup> cm<sup>2</sup></span> <span style="font-size:22px">（文献値）</span></div>
+  <div class="abs box ans" data-s="3" style="left:690px;top:475px;width:540px;height:130px;padding:16px 22px;font-size:30px;font-weight:900;line-height:1.5">床の面積 ÷ タイル1枚の面積<br>＝ <span class="p">タイルの枚数（個数 N）</span></div>
+  <div class="foot">9 / 15</div>
+</section>
+
+<!-- p10 -->
+<section class="slide" data-max="3">
+  <div class="hd"><div class="pill" style="background:var(--s3)">STEP 3</div><div class="ttl">個数 N ＝ S ÷ Y（D）</div></div>
+  <div class="abs row big num" id="f10" style="left:0;width:1280px;top:170px">N ＝ <span class="frac"><span>S</span><span>Y</span></span>
+    <span data-s="1" style="display:inline-flex;align-items:center;gap:.25em">＝ <span class="frac"><span><span class="hl n">24.8</span></span><span><span class="hl n">2.2</span> × <span class="hl e">10<sup>−15</sup></span></span></span></span></div>
+  <div class="abs box" data-s="2" style="left:86px;top:410px;width:540px;height:110px;text-align:center;font-size:32px;font-weight:900;padding-top:10px;line-height:1.45">数字の部分<br>24.8 ÷ 2.2 ≒ <span class="b">11.3</span></div>
+  <div class="abs box" data-s="2" style="left:654px;top:410px;width:540px;height:110px;text-align:center;font-size:32px;font-weight:900;padding-top:10px;line-height:1.45">10の何乗の部分<br>1 ÷ 10<sup>−15</sup> ＝ <span class="b">10<sup>15</sup></span></div>
+  <div class="abs box ans stamp" data-s="3" style="left:86px;top:545px;width:1108px;height:90px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900">N ≒ 11.3 × 10<sup>15</sup> ＝ <span class="p">&nbsp;1.1 × 10<sup>16</sup> 個</span></div>
+  <div class="foot">10 / 15</div>
+</section>
+
+<!-- p11 -->
+<section class="slide" data-max="3">
+  <div class="hd"><div class="pill" style="background:var(--s4)">STEP 4</div><div class="ttl">1滴に入っている mol を求める（E①）</div></div>
+  <div class="abs box" style="left:58px;top:150px;width:576px;height:480px;border:none">
+    <div style="margin:16px 24px;font-size:30px;font-weight:900;color:var(--s4)">モル濃度の式</div>
+    <div class="row" style="font-size:34px;font-weight:900">モル濃度 ＝ <span class="frac"><span>物質量〔mol〕</span><span>体積〔L〕</span></span></div>
+    <div data-s="1" style="text-align:center;font-size:40px;color:var(--gray);margin:10px 0">▼ 変形</div>
+    <div data-s="1" style="text-align:center;font-size:58px;font-weight:900"><span class="p">n</span> ＝ C × v</div>
+    <div data-s="1" style="text-align:center;font-size:28px;font-weight:700;margin-top:6px">物質量 ＝ モル濃度 × 体積</div>
+  </div>
+  <div class="abs" data-s="2" style="left:672px;top:160px;font-size:34px;font-weight:900;line-height:1.55">C ＝ 1.1 × 10<sup>−3</sup> mol/L<br>v ＝ 2.0 × 10<sup>−5</sup> L<span style="font-size:24px">（STEP1）</span></div>
+  <div class="abs box ans" data-s="3" style="left:672px;top:310px;width:560px;height:150px;padding:14px 22px;font-size:34px;font-weight:900;line-height:1.55">n ＝ 1.1×10<sup>−3</sup> × 2.0×10<sup>−5</sup><br>＝ <span class="p">2.2 × 10<sup>−8</sup> mol</span></div>
+  <div class="abs box ex merge" data-s="3" style="left:672px;top:480px;width:560px;height:150px;padding:14px 22px;font-size:30px;font-weight:900;line-height:1.6">
+    1.1 × 2.0 ＝ 2.2<br>指数：(<span class="chip c1">−3</span>) ＋ (<span class="chip c2">−5</span>) ＝ <span class="chip c3 p">−8</span>
+  </div>
+  <div class="foot">11 / 15</div>
+</section>
+
+<!-- p12 -->
+<section class="slide" data-max="3" data-anim="burst">
+  <div class="hd"><div class="pill" style="background:var(--s5)">STEP 5</div><div class="ttl">N<sub>A</sub> ＝ N ÷ n で完成！（E②）</div></div>
+  <div class="abs row big num" style="left:0;width:1280px;top:170px">N<sub>A</sub> ＝ <span class="frac"><span>N</span><span>n</span></span>
+    <span data-s="1" style="display:inline-flex;align-items:center;gap:.25em">＝ <span class="frac"><span><span class="hl n">1.1</span> × <span class="hl e">10<sup>16</sup></span></span><span><span class="hl n">2.2</span> × <span class="hl e">10<sup>−8</sup></span></span></span></span></div>
+  <div class="abs box" data-s="2" style="left:86px;top:410px;width:460px;height:110px;text-align:center;font-size:32px;font-weight:900;padding-top:10px;line-height:1.45">数字の部分<br>1.1 ÷ 2.2 ＝ <span class="b">0.5</span></div>
+  <div class="abs box" data-s="2" style="left:574px;top:410px;width:620px;height:110px;text-align:center;font-size:32px;font-weight:900;padding-top:10px;line-height:1.45">10の何乗の部分<br>10<sup>16</sup> ÷ 10<sup>−8</sup> ＝ 10<sup>16−(−8)</sup> ＝ <span class="b">10<sup>24</sup></span></div>
+  <div class="abs box ans stamp" data-s="3" style="left:86px;top:545px;width:1108px;height:90px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900">N<sub>A</sub> ＝ 0.5 × 10<sup>24</sup> ＝ <span class="p">&nbsp;5.0 × 10<sup>23</sup> /mol</span></div>
+  <div class="abs kari" data-s="3" style="right:86px;top:645px">※ 仮の値（50滴）で計算した例です</div>
+  <canvas class="abs" id="cv12" width="1280" height="720" style="left:0;top:0;width:1280px;height:720px;pointer-events:none"></canvas>
+  <div class="foot">12 / 15</div>
+</section>
+
+<!-- p13 -->
+<section class="slide" data-max="3">
+  <div class="hd"><div class="ttl">指数の計算は、この3つを押さえればOK</div></div>
+  <div class="abs box" data-s="1" style="left:58px;top:150px;width:374px;height:480px;text-align:center;padding:20px 12px">
+    <div style="font-size:32px;font-weight:900">① かけ算は「足し算」</div>
+    <div class="b num" style="font-size:32px;font-weight:900;margin:30px 0">10<sup>a</sup> × 10<sup>b</sup> ＝ 10<sup>a+b</sup></div>
+    <div class="num" style="font-size:36px;font-weight:900;line-height:1.5">10<sup>−3</sup> × 10<sup>−5</sup><br>＝ <span class="p">10<sup>−8</sup></span></div>
+    <div style="margin-top:40px"><span style="background:var(--gray);color:#fff;border-radius:10px;padding:4px 16px;font-size:22px;font-weight:900">使う所：STEP4</span></div>
+  </div>
+  <div class="abs box" data-s="2" style="left:453px;top:150px;width:374px;height:480px;text-align:center;padding:20px 12px">
+    <div style="font-size:32px;font-weight:900">② 割り算は「引き算」</div>
+    <div class="b num" style="font-size:32px;font-weight:900;margin:30px 0">10<sup>a</sup> ÷ 10<sup>b</sup> ＝ 10<sup>a−b</sup></div>
+    <div class="num" style="font-size:36px;font-weight:900;line-height:1.5">10<sup>16</sup> ÷ 10<sup>−8</sup><br>＝ <span class="p">10<sup>24</sup></span></div>
+    <div style="margin-top:40px"><span style="background:var(--gray);color:#fff;border-radius:10px;padding:4px 16px;font-size:22px;font-weight:900">使う所：STEP3・5</span></div>
+  </div>
+  <div class="abs box" data-s="3" style="left:848px;top:150px;width:374px;height:480px;text-align:center;padding:20px 12px">
+    <div style="font-size:32px;font-weight:900">③ 最後に形を整える</div>
+    <div class="b" style="font-size:26px;font-weight:900;margin:22px 0;line-height:1.4">小数点を動かしたら<br>指数で帳尻を合わせる</div>
+    <div class="num" style="font-size:36px;font-weight:900;line-height:1.5">0.5 × 10<sup>24</sup><br>＝ <span class="p">5.0 × 10<sup>23</sup></span></div>
+    <div style="margin-top:40px"><span style="background:var(--gray);color:#fff;border-radius:10px;padding:4px 16px;font-size:22px;font-weight:900">使う所：STEP3・5</span></div>
+  </div>
+  <div class="foot">13 / 15</div>
+</section>
+
+<!-- p14 -->
+<section class="slide" data-max="5">
+  <div class="hd"><div class="ttl">5つのステップのまとめ（プリントA〜E）</div></div>
+  <div class="tr h" style="top:146px"><div style="color:#fff">STEP</div><div>求めるもの</div><div>式</div><div>計算例</div></div>
+  <div class="tr" data-s="1" style="top:206px;background:var(--card)"><div style="background:var(--s1)">1｜A</div><div>1滴の体積 v</div><div class="num" style="font-weight:400">1 mL ÷ 滴数 → ÷1000</div><div class="num stamp" data-s="1">2.0×10<sup>−5</sup> L</div></div>
+  <div class="tr" data-s="2" style="top:288px"><div style="background:var(--s2)">2｜B・C</div><div>膜の面積 S</div><div class="num" style="font-weight:400">S<sub>total</sub> × W<sub>cut</sub> ÷ W<sub>total</sub></div><div class="num stamp" data-s="2">24.8 cm<sup>2</sup></div></div>
+  <div class="tr" data-s="3" style="top:370px;background:var(--card)"><div style="background:var(--s3)">3｜D</div><div>個数 N</div><div class="num" style="font-weight:400">S ÷ Y</div><div class="num stamp" data-s="3">1.1×10<sup>16</sup> 個</div></div>
+  <div class="tr" data-s="4" style="top:452px"><div style="background:var(--s4)">4｜E①</div><div>物質量 n</div><div class="num" style="font-weight:400">C × v</div><div class="num stamp" data-s="4">2.2×10<sup>−8</sup> mol</div></div>
+  <div class="tr" data-s="5" style="top:534px;background:var(--card)"><div style="background:var(--s5)">5｜E②</div><div>N<sub>A</sub></div><div class="num" style="font-weight:400">N ÷ n</div><div class="num stamp p" data-s="5">5.0×10<sup>23</sup> /mol</div></div>
+  <div class="abs kari" style="right:60px;top:625px">※ 計算例は仮の値（50滴）です</div>
+  <div class="foot">14 / 15</div>
+</section>
+
+<!-- p15 -->
+<section class="slide" data-max="2">
+  <div class="hd"><div class="ttl">6.0 × 10<sup>23</sup> に近づいたか確かめよう</div></div>
+  <div class="abs ctl" style="left:86px;top:150px;width:1108px;display:flex;align-items:center;gap:16px;font-size:34px;font-weight:900">
+    あなたの班の N<sub>A</sub>：<input id="m15" type="number" step="0.1" min="1" max="9.9" value="5.0" aria-label="仮数"> × 10 の <select id="e15" aria-label="指数"></select> 乗
+  </div>
+  <div class="abs" style="left:120px;top:330px;width:1040px">
+    <div class="meter" id="meter15">
+      <div class="mk" id="mt15" style="background:var(--blue)"><span class="b">目標 6.0×10<sup>23</sup></span></div>
+      <div class="mk" id="mm15" style="background:var(--pink)"><span class="p" style="bottom:auto;top:98px">あなたの班</span></div>
+    </div>
+    <div id="ticks15"></div>
+  </div>
+  <div class="abs" id="msg15" style="left:86px;top:470px;width:1108px;text-align:center;font-size:30px;font-weight:900;height:40px"></div>
+  <div class="abs box ex" data-s="1" style="left:86px;top:520px;width:1108px;height:62px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900"><span class="p">10<sup>23</sup> の桁（オーダー）</span>になっていれば成功！</div>
+  <div class="abs box" data-s="2" style="left:86px;top:596px;width:1108px;height:84px;text-align:center;font-size:26px;line-height:1.45;padding-top:6px">値が小さすぎたら…インクが膜を押し縮めて S が小さく測られたかも<br>→ <span class="p" style="font-weight:900">インクを減らして再実験！</span></div>
+</section>
+
+</div>
+
+<div id="notes"></div>
+<div id="ui"><span id="pg">1 / 15</span><button id="bPrev" aria-label="前へ">◀</button><button id="bNext" aria-label="次へ">▶</button><button id="bNote">台本 (N)</button><button id="bFull">全画面</button></div>
+
+<script>
+{
+/* flex の中の文字と sup/sub をひとまとめにする（上付き・下付きが崩れないように） */
+document.querySelectorAll('#stage *').forEach(el=>{const d=getComputedStyle(el).display;if(!d.includes('flex'))return;
+ const kids=[...el.childNodes];let run=[];const flush=()=>{if(run.some(n=>n.nodeType===1||n.textContent.trim())){const s=document.createElement('span');run[0].before(s);run.forEach(n=>s.appendChild(n))}run=[]};
+ kids.forEach(n=>{const inl=n.nodeType===3||(n.nodeType===1&&['SUP','SUB','B','I'].includes(n.tagName))||(n.nodeType===1&&n.tagName==='SPAN'&&!n.classList.contains('frac')&&!n.classList.contains('tag')&&!n.hasAttribute('data-s')&&getComputedStyle(n).display==='inline');if(inl)run.push(n);else flush()});flush()});
+const NOTES=["今日は、単分子膜の実験で集めたデータから、アボガドロ定数を計算します。計算が長く見えますが、5つのステップに分けると1つ1つは簡単です。順番に進めていきましょう。", "まずゴールを確認します。アボガドロ定数は『1 molあたりの粒子の数』でした。\n【クリック 1】つまり、粒子の個数を、その物質量molで割れば求められます。単位も『個 ÷ mol』で『個/mol』になっていますね。\n【クリック 2】ということは、ステアリン酸の『個数』と『mol』の2つが分かればゴールです。今日の計算は、この2つを求める作業です。", "計算の全体の地図です。道は2本あります。\n【クリック 1】STEP1は、1滴の体積vです。プリントのAにあたります。\n【クリック 2】STEP2は、単分子膜の面積S。プリントのBとCです。\n【クリック 3】STEP3で、面積Sから分子の個数Nを出します。下の道が『個数の道』です。\n【クリック 4】STEP4で、1滴の体積vから物質量nを出します。上の道が『molの道』です。\n【クリック 5】最後にSTEP5で、個数N ÷ 物質量nをすると、アボガドロ定数の完成です。", "STEP1です。実験では、メスシリンダーが1 mLになるまで1滴ずつ落とし、何滴かかったかを3回数えて平均しました。\n【クリック 1】1 mLを滴数で割れば、1滴の体積vが出ます。10滴で1 mLなら1滴は0.1 mL、という考え方です。\n【クリック 2】例えば平均50滴だったら、1 ÷ 50 で 0.020 mL です。50滴は説明用の仮の値なので、自分の班の数で計算してください。", "次の計算のために、単位をmLからLに直しておきます。\n【クリック 1】1 Lは1000 mLなので、mLからLにするには1000で割ります。1000で割ることは、×10のマイナス3乗と同じです。\n【クリック 2】0.020 mL を1000で割ると 0.000020 L。0が多くて読みにくいので、2.0×10のマイナス5乗 Lと書きます。\n【クリック 3】なぜLにするのか。STEP4で使うモル濃度の単位が mol/L だからです。単位をそろえておかないと計算が合いません。", "STEP2です。まず、ろ紙全体の面積を求めます。ろ紙は直径9 cmの円です。\n【クリック 1】円の面積は、半径×半径×3.14。直径9 cmなので、半径は半分の4.5 cmです。\n【クリック 2】4.5×4.5×3.14 を計算します。\n【クリック 3】約63.6 cm²。これが、ろ紙全体の面積 S total です。どの班も同じろ紙なら、この値は共通です。", "単分子膜の形はいびつなので、定規では面積が測れません。そこで『重さ』を使います。\n【クリック 1】ろ紙全体は、面積63.6 cm²で、重さを量ると例えば0.77 gでした。\n【クリック 2】単分子膜の部分を切り抜いて量ると0.30 g。面積Sはまだ分かりません。\n【クリック 3】同じ紙なら、重さが半分なら面積も半分です。だから『重さの比』と『面積の比』は等しくなります。これを次のページで式にします。", "前のページの考え方を式にします。\n【クリック 1】面積の比と重さの比を、全体：部分の順番でそろえて書きます。S total : S = W total : W cut。\n【クリック 2】比の式は『外側どうしのかけ算 ＝ 内側どうしのかけ算』で解けます。Sについて整理すると、S = S total × W cut ÷ W total。\n【クリック 3】数字を入れると、63.6×0.30÷0.77 で、約24.8 cm²。これが単分子膜の面積Sです。", "STEP3では、面積から分子の個数を求めます。\n【クリック 1】単分子膜は、分子がすき間なく1層に並んだ床のようなものです。分子1個を、タイル1枚だと考えましょう。\n【クリック 2】タイル1枚、つまり分子1個の面積Yは、2.2×10のマイナス15乗 cm²。これは文献の値を使います。\n【クリック 3】床全体の面積を、タイル1枚の面積で割れば、タイルの枚数が分かります。これが分子の個数Nです。", "では計算します。\n【クリック 1】Nは S÷Y。Sは24.8 cm²、Yは2.2×10のマイナス15乗 cm²を入れます。\n【クリック 2】数字の部分と、10の何乗の部分を分けて計算します。24.8÷2.2は約11.3。10のマイナス15乗で割ると、指数はプラスになって10の15乗です。\n【クリック 3】11.3×10の15乗。11.3は1.13×10なので、整えると1.1×10の16乗個になります。", "STEP4は、molの道です。使うのはモル濃度の式です。\n【クリック 1】モル濃度は、物質量÷体積でした。これを変形すると、物質量 n ＝ モル濃度 C × 体積 v になります。\n【クリック 2】濃度は1.1×10のマイナス3乗 mol/L、1滴の体積はSTEP1で出した2.0×10のマイナス5乗 Lです。\n【クリック 3】かけ算すると、1.1×2.0で2.2、指数は−3と−5を足して−8。2.2×10のマイナス8乗 molです。", "いよいよ最後です。\n【クリック 1】個数Nは1.1×10の16乗、物質量nは2.2×10のマイナス8乗。これを割り算します。\n【クリック 2】ここでも数字と指数を分けます。1.1÷2.2は0.5。10の16乗÷10のマイナス8乗は、16−(−8)で10の24乗です。\n【クリック 3】0.5×10の24乗。0.5を5.0にすると10が1つ減るので、5.0×10の23乗 /molです。6.0×10の23乗にかなり近い値になりました。", "今日の計算で使った指数のルールをまとめます。\n【クリック 1】かけ算は、指数の足し算。STEP4で使いました。\n【クリック 2】割り算は、指数の引き算。マイナスの指数で割るときは、引き算でプラスになることに注意。STEP3とSTEP5で使いました。\n【クリック 3】最後に形を整えます。小数点を動かしたら、その分だけ指数で帳尻を合わせます。", "最後に、5つのステップを1枚にまとめます。プリントのA〜Eと見比べながら、自分の班の数字で計算してみましょう。\n【クリック 1】STEP1、1滴の体積。\n【クリック 2】STEP2、面積S。\n【クリック 3】STEP3、個数N。\n【クリック 4】STEP4、物質量n。\n【クリック 5】STEP5、アボガドロ定数。計算例は仮の値です。", "最後に、自分の班の結果を確かめます。目標は6.0×10の23乗です。\n【クリック 1】ぴったりでなくても、10の23乗の桁、つまりオーダーがそろっていれば実験は成功です。\n【クリック 2】もし値が小さすぎたら、インクの膜がステアリン酸の膜を押し縮めて、面積Sが小さく測られたのかもしれません。インクを減らして再実験してみましょう。"];
+const stage=document.getElementById('stage');
+const slides=[...document.querySelectorAll('.slide')];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0,step=0;
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transformOrigin='center center';stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+const maxOf=i=>+slides[i].dataset.max||0;
+function render(){
+  slides.forEach((s,i)=>s.classList.toggle('cur',i===cur));
+  slides[cur].querySelectorAll('[data-s]').forEach(el=>el.classList.toggle('on',+el.dataset.s<=step));
+  document.getElementById('pg').textContent=`${cur+1} / ${slides.length}`;
+  document.getElementById('notes').textContent=NOTES[cur]||'';
+  hooks(cur,step);
+}
+function go(p,s){cur=Math.max(0,Math.min(slides.length-1,p));step=s;try{history.replaceState(null,'','#p'+(cur+1))}catch(e){};startAnim();render()}
+function next(){if(step<maxOf(cur)){step++;render()}else if(cur<slides.length-1)go(cur+1,0)}
+function prev(){if(step>0){step--;render()}else if(cur>0)go(cur-1,maxOf(cur-1))}
+addEventListener('keydown',e=>{if(e.target.closest('.ctl'))return;if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}else if(e.key==='n'||e.key==='N')toggleNotes();else if(e.key==='f'||e.key==='F')full()});
+stage.addEventListener('click',e=>{if(e.target.closest('.ctl'))return;const r=document.createElement('div');r.className='ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),600);next()});
+document.getElementById('bNext').onclick=next;document.getElementById('bPrev').onclick=prev;
+function toggleNotes(){document.getElementById('notes').classList.toggle('show')}
+document.getElementById('bNote').onclick=toggleNotes;
+function full(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+document.getElementById('bFull').onclick=full;
+
+/* ---------- animations ---------- */
+let t0=0,raf=0;
+function startAnim(){t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function loop(now){const t=(now-t0)/1000;const a=slides[cur].dataset.anim;if(a&&A[a])A[a](RM?99:t);raf=requestAnimationFrame(loop)}
+const A={};
+// p4 drops into cylinder
+{const c=document.getElementById('cv4'),x=c.getContext('2d'),cnt=document.getElementById('cnt4');
+A.drops=t=>{const W=360,H=470;x.clearRect(0,0,W,H);
+ const total=50,dur=5.5,k=Math.min(total,Math.floor(t/dur*total));cnt.textContent=k;
+ // cylinder
+ const cx=180,top=170,bot=440,cw=70;x.lineWidth=4;x.strokeStyle='#8A94A0';
+ const lv=bot-(bot-top-30)*k/total;
+ x.fillStyle='#d6eef7';x.fillRect(cx-cw/2,lv,cw,bot-lv);
+ x.beginPath();x.moveTo(cx-cw/2,top);x.lineTo(cx-cw/2,bot);x.lineTo(cx+cw/2,bot);x.lineTo(cx+cw/2,top);x.stroke();
+ x.fillStyle='#8A94A0';x.fillRect(cx-60,bot,120,10);
+ // 1mL mark
+ const m=top+30;x.strokeStyle='#E8457F';x.beginPath();x.moveTo(cx+cw/2,m);x.lineTo(cx+cw/2+26,m);x.stroke();
+ x.fillStyle='#E8457F';x.font='900 24px "Noto Sans JP"';x.fillText('1 mL',cx+cw/2+30,m+8);
+ // pipette
+ x.fillStyle='#4FC3D9';x.beginPath();x.ellipse(cx,40,26,32,0,0,Math.PI*2);x.fill();
+ x.fillStyle='#eaf7fb';x.strokeStyle='#8A94A0';x.lineWidth=3;x.beginPath();x.moveTo(cx-10,66);x.lineTo(cx-5,130);x.lineTo(cx+5,130);x.lineTo(cx+10,66);x.closePath();x.fill();x.stroke();
+ // falling drop
+ if(k<total){const ph=(t/dur*total)%1;const y=135+ph*(lv-140);x.fillStyle='#4FC3D9';x.beginPath();x.arc(cx,y,7,0,Math.PI*2);x.fill()}
+}}
+// p6 circle sweep
+{const c=document.getElementById('cv6'),x=c.getContext('2d');
+A.circle=t=>{const W=520,H=470,cx=250,cy=235,R=200;x.clearRect(0,0,W,H);
+ x.fillStyle='#EAF2FD';x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.fill();
+ const sw=step>=1?Math.min(1,(t-ts)/2.2):0;
+ if(sw>0){x.fillStyle='rgba(232,69,127,.18)';x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,0,sw*Math.PI*2);x.closePath();x.fill()}
+ x.lineWidth=5;x.strokeStyle='#4FC3D9';x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.stroke();
+ x.strokeStyle='#222';x.lineWidth=4;x.beginPath();x.moveTo(cx-R,cy);x.lineTo(cx+R,cy);x.stroke();
+ x.fillStyle='#222';x.font='900 32px "Zen Maru Gothic"';x.textAlign='center';x.fillText('直径 9 cm',cx,cy-22);
+ if(step>=1){const an=sw*Math.PI*2;x.strokeStyle='#E8457F';x.lineWidth=7;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+R*Math.cos(an),cy+R*Math.sin(an));x.stroke();
+  x.fillStyle='#E8457F';x.font='900 30px "Zen Maru Gothic"';x.fillText('半径 4.5 cm',cx,cy+50)}
+ x.textAlign='start';
+}}
+let ts=0;
+// p9 tiles
+{const c=document.getElementById('cv9'),x=c.getContext('2d');const W=600,H=460;
+ const bp=[];for(let i=0;i<160;i++){const a=i/160*Math.PI*2;const r=180*(1+.10*Math.sin(2*a+1)+.08*Math.sin(3*a+4)+.05*Math.sin(5*a+2));bp.push([W/2+r*Math.cos(a),H/2+r*.92*Math.sin(a)])}
+ const inside=(px,py)=>{let c=false;for(let i=0,j=bp.length-1;i<bp.length;j=i++){const[xi,yi]=bp[i],[xj,yj]=bp[j];if((yi>py)!=(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)c=!c}return c};
+ const r=12,cells=[];let row=0;for(let y=20;y<H-10;y+=r*Math.sqrt(3),row++)for(let xx=20+(row%2?r:0);xx<W-10;xx+=2*r)if(inside(xx,y))cells.push([xx,y]);
+ cells.sort((a,b)=>Math.hypot(a[0]-W/2,a[1]-H/2)-Math.hypot(b[0]-W/2,b[1]-H/2));
+ A.tiles=t=>{x.clearRect(0,0,W,H);x.fillStyle='#EEF8FB';x.strokeStyle='#4FC3D9';x.lineWidth=5;x.beginPath();bp.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fill();x.stroke();
+  const p=step>=1?Math.min(1,(t-ts)/3):0;const n=Math.floor(cells.length*p);
+  for(let i=0;i<n;i++){const[a,b]=cells[i];const s=Math.min(1,(cells.length*p-i)/6);x.fillStyle='#F7C6DA';x.strokeStyle='#E8457F';x.lineWidth=2.5;x.beginPath();x.arc(a,b,(r-2)*s,0,Math.PI*2);x.fill();x.stroke()}
+  if(step>=2){const[a,b]=cells[0];x.strokeStyle='#3A6FD8';x.lineWidth=5;x.beginPath();x.arc(a,b,r+3,0,Math.PI*2);x.stroke();x.fillStyle='#3A6FD8';x.font='900 26px "Noto Sans JP"';x.fillText('Y',a+18,b-14)}
+ }}
+// p12 burst
+{const c=document.getElementById('cv12'),x=c.getContext('2d');const cols=['#F27BB0','#4FC3D9','#5B8DEF','#9B7BE8','#F2A93B'];let parts=[];
+ A.burst=t=>{x.clearRect(0,0,1280,720);if(step<3||RM)return;const dt=t-ts;
+  if(!parts.length||parts.seed!==ts){parts=[];parts.seed=ts;for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,v=200+Math.random()*380;parts.push({a,v,c:cols[i%5],r:5+Math.random()*6})}}
+  if(dt>2.2)return;parts.forEach(p=>{const X=640+Math.cos(p.a)*p.v*dt,Y=590+Math.sin(p.a)*p.v*dt+260*dt*dt;x.globalAlpha=Math.max(0,1-dt/2.2);x.fillStyle=p.c;x.beginPath();x.arc(X,Y,p.r,0,Math.PI*2);x.fill()});x.globalAlpha=1}}
+
+/* ---------- per-step hooks ---------- */
+let lastP=-1,lastS=-1;const TRIG={5:1,8:1,11:3};
+function hooks(p,s){
+ if(p in TRIG&&s>=TRIG[p]&&!(lastP===p&&lastS>=TRIG[p]))ts=(performance.now()-t0)/1000;
+ lastP=p;lastS=s;
+ if(p===4&&s>=2)shift5();
+ if(p===4&&s<2){document.getElementById('shift5').textContent='';document.getElementById('hops5').textContent=''}
+ if(p===7)arcs8();
+}
+// p5 decimal shift
+let sh5=0;
+function shift5(){const el=document.getElementById('shift5'),h=document.getElementById('hops5');if(el.dataset.done)return;el.dataset.done=1;
+ const seq=['0.020','0.0020','0.00020','0.000020'];let i=0;el.textContent=seq[0]+' mL';h.textContent='';
+ const tick=()=>{i++;if(i<seq.length){el.textContent=seq[i]+(i===3?' L':' …');h.textContent='÷10 '.repeat(i).trim();setTimeout(tick,RM?0:650)}};setTimeout(tick,RM?0:700)}
+// p7 slider
+{const r=document.getElementById('r7');const up=()=>{const w=+r.value;document.getElementById('w7').textContent=w.toFixed(2);document.getElementById('s7').textContent=(63.6*w/0.77).toFixed(1);document.getElementById('b7').style.width=(w/0.77*100)+'%'};r.addEventListener('input',up);up();
+ ['pointerdown','click','keydown'].forEach(ev=>r.addEventListener(ev,e=>e.stopPropagation()))}
+// p8 arcs (外側・内側)
+function arcs8(){const svg=document.getElementById('arc8');const sb=stage.getBoundingClientRect(),k=sb.width/1280;
+ const pos=id=>{const b=document.getElementById(id).getBoundingClientRect();return{x:(b.left+b.width/2-sb.left)/k,y:(b.top-sb.top)/k,yb:(b.bottom-sb.top)/k}};
+ const o1=pos('o1'),o2=pos('o2'),i1=pos('i1'),i2=pos('i2');if(!o1.x)return;
+ svg.innerHTML=`<path d="M${o1.x} ${o1.y-2} C${o1.x} ${o1.y-60},${o2.x} ${o2.y-60},${o2.x} ${o2.y-2}" stroke="#4FC3D9"/>
+ <path d="M${i1.x} ${i1.yb+2} C${i1.x} ${i1.yb+34},${i2.x} ${i2.yb+34},${i2.x} ${i2.yb+2}" stroke="#E8457F"/>
+ <text x="${(o1.x+o2.x)/2}" y="${o1.y-50}" text-anchor="middle" font-size="20" font-weight="900" fill="#4FC3D9">外側</text>
+ <text x="${(i1.x+i2.x)/2}" y="${i1.yb+52}" text-anchor="middle" font-size="20" font-weight="900" fill="#E8457F">内側</text>`}
+addEventListener('resize',()=>{if(cur===7)arcs8()});
+// p15 meter
+{const m=document.getElementById('m15'),e=document.getElementById('e15');for(let i=20;i<=26;i++)e.insertAdjacentHTML('beforeend',`<option ${i===23?'selected':''}>${i}</option>`);
+ const tk=document.getElementById('ticks15');for(let i=20;i<=26;i++)tk.insertAdjacentHTML('beforeend',`<div class="tick" style="left:${(i-20)/6*100}%">10<sup>${i}</sup></div>`);
+ const L=v=>Math.max(0,Math.min(100,(Math.log10(v)-20)/6*100));
+ document.getElementById('mt15').style.left=L(6.0e23)+'%';
+ const up=()=>{const mv=Math.max(1,Math.min(9.99,+m.value||1)),ev=+e.value,v=mv*10**ev;document.getElementById('mm15').style.left=L(v)+'%';
+  const msg=document.getElementById('msg15');
+  if(ev===23){msg.innerHTML='<span class="p">10<sup>23</sup> の桁です。オーダーはOK！</span>'}
+  else if(ev<23){msg.innerHTML='目標より小さめ → <span class="p">インクを減らして再実験</span>してみよう'}
+  else{msg.innerHTML='目標より大きめ → 計算の途中（単位・指数）を見直そう'}};
+ m.addEventListener('input',up);e.addEventListener('change',up);up();
+ [m,e].forEach(el=>['pointerdown','click','keydown'].forEach(ev=>el.addEventListener(ev,x=>x.stopPropagation())))}
+
+/* ---------- start ---------- */
+const h=/^#p(\d+)$/.exec(location.hash);go(h?(+h[1]-1):0,0);
+addEventListener('hashchange',()=>{const h=/^#p(\d+)$/.exec(location.hash);if(h&&+h[1]-1!==cur)go(+h[1]-1,0)});
+}
+</script>
+</body>
+</html>
