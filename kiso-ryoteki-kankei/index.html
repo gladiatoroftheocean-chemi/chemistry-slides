@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>化学変化の量的関係</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2b2a;--main:#0f8a72;--pale:#e3f4ef;--red:#d8452b;--mark:#ffe45c;--blue:#2f6fd0}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#111}
+body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:700;color:var(--ink);user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff;overflow:hidden;cursor:pointer}
+section{position:absolute;inset:0;display:none}
+section.cur{display:block;animation:page .45s ease}
+@keyframes page{from{opacity:0}to{opacity:1}}
+sub,sup{font-size:.6em;line-height:0}
+.abs{position:absolute;white-space:nowrap}
+.c{transform:translate(-50%,-50%)}
+.tag{position:absolute;left:36px;top:26px;background:var(--mark);border-radius:14px;padding:4px 22px;font-size:38px}
+h2{position:absolute;left:0;right:0;top:96px;text-align:center;font-size:52px;font-weight:900}
+.mk{background:linear-gradient(transparent 60%,var(--mark) 60%)}
+
+/* クリックで出る要素 */
+[data-s]{opacity:0;translate:0 26px;transition:opacity .55s,translate .55s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+[data-s].on{opacity:1;translate:0 0;pointer-events:auto}
+svg.layer{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;pointer-events:none}
+svg [data-s]{translate:none}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s ease}
+.on .draw,.draw.on{stroke-dashoffset:0}
+
+/* 表紙 */
+#cover{background:var(--main);color:#fff}
+#cover h1{position:absolute;left:0;right:0;top:250px;text-align:center;font-size:100px;font-weight:900;animation:rise 1s cubic-bezier(.2,1.3,.4,1) both}
+#cover p{position:absolute;left:0;right:0;top:420px;text-align:center;font-size:46px;animation:rise 1s .35s both}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.bubble{position:absolute;border-radius:50%;background:#ffffff26;animation:float linear infinite}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-900px)}}
+
+/* モル変換（三角配置） */
+.node{position:absolute;width:370px;height:156px;border:5px solid var(--main);border-radius:26px;background:var(--pale);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;white-space:nowrap}
+.node small{font-size:34px}
+.node .v{font-size:60px;font-weight:900;height:76px}
+.node.mass{background:#e8eef8;border-color:#40557d}
+.node.off{background:#eee;border-color:#bbb;color:#888}
+.node.goal{border-color:var(--red);background:#fff3f0}
+.node.done{border-color:var(--red);background:var(--mark)}
+.hub{position:absolute;left:535px;top:270px;width:210px;height:210px;border-radius:50%;background:#fcedb0;border:6px solid #40557d;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;white-space:nowrap;animation:pulse 2.4s ease-in-out infinite}
+.hub small{font-size:34px}
+.hub .v{font-size:54px;font-weight:900;height:68px}
+@keyframes pulse{50%{box-shadow:0 0 0 18px #f2b80030}}
+.v span{display:inline-block}
+.v span.fly{animation:fly 1s cubic-bezier(.3,1.2,.4,1) both;position:relative;z-index:3}
+@keyframes fly{from{opacity:0;translate:var(--dx) var(--dy);scale:.4}25%{opacity:1}to{opacity:1;translate:0 0;scale:1}}
+.ask{color:var(--red)}
+.op{position:absolute;white-space:nowrap;font-size:38px;font-weight:900;transition:opacity .4s,scale .4s}
+.op.mul{color:#c9442a}.op.div{color:#1c7286}
+svg .arrow{transition:opacity .4s}
+.ex .op{opacity:.28}.ex svg .arrow{opacity:.18}
+.ex .op.lit{opacity:1;scale:1.08;background:var(--mark);border-radius:12px;padding:0 6px}
+.ex svg .arrow.lit{opacity:1}
+.ex .particle{display:none}.ex .lit .particle{display:inline}
+.question{position:absolute;left:36px;top:96px;font-size:44px;line-height:1.35;font-weight:900;white-space:nowrap}
+.calc{position:absolute;left:900px;width:376px;height:90px;border-left:10px solid var(--blue);padding-left:14px;font-size:34px;line-height:1.3;white-space:nowrap}
+.calc b{font-size:40px;color:var(--blue)}
+.note{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:30px;line-height:1.25;text-align:center;color:#40557d}
+
+/* 反応式 */
+.f{font-size:72px;font-weight:900}
+.slot{width:92px;height:112px;border:4px dashed #aab7b4;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:72px;color:var(--red);transition:border-color .3s}
+.slot.filled{border-color:transparent}
+.slot span{display:inline-block;animation:drop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-70px) scale(2)}to{opacity:1;transform:none}}
+.slot span.frac{display:inline-flex;flex-direction:column;font-size:46px;line-height:1;text-align:center}
+.slot .frac i{font-style:normal;border-top:5px solid;padding-top:2px}
+.molecule{animation:drop .5s cubic-bezier(.2,1.5,.4,1) both;transform-box:fill-box;transform-origin:center}
+.count{width:340px;height:92px;border-radius:20px;background:#f1f4f3;display:flex;align-items:center;justify-content:center;gap:22px;font-size:52px;transition:background .4s}
+.count.ok{background:var(--mark)}
+.count b{min-width:70px;text-align:center}
+.cap{left:640px;font-size:42px}
+
+/* 目標 */
+.val{font-size:68px;color:var(--blue);font-weight:900}
+.q{font-size:68px;font-weight:900;color:var(--red);border:7px solid var(--red);border-radius:18px;padding:0 28px;background:#fff3f0;animation:shake 2s ease-in-out infinite}
+@keyframes shake{0%,70%,100%{rotate:0deg}76%{rotate:-4deg}84%{rotate:4deg}92%{rotate:-2deg}}
+.eq3{left:640px;font-size:50px}
+.gone{transition:opacity .5s,transform .7s}
+.gone.hide{opacity:0!important;transform:translate(-50%,-50%) scale(.3)}
+
+/* 予告（ブタン） */
+#trailer .slot span.fly,#trailer span.fly{display:inline-block;animation:fly 1s cubic-bezier(.3,1.2,.4,1) both}
+.pick{position:absolute;width:108px;height:108px;margin:-54px;border:8px solid var(--blue);border-radius:50%}
+.pick.on{animation:ping 1.2s ease-in-out 3}
+@keyframes ping{50%{scale:1.2}}
+.ans{width:300px;height:112px;border:7px solid var(--red);border-radius:18px;background:#fff3f0;color:var(--red);display:flex;align-items:center;justify-content:center;font-size:68px;font-weight:900;transition:background .4s}
+.ans.done{background:var(--mark)}
+.num{font-size:96px;font-weight:900;color:var(--blue)}
+
+/* まとめ */
+.card{position:absolute;top:190px;width:430px;height:170px;border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:66px;color:#fff;font-weight:900}
+#fin{left:640px;top:610px;font-size:80px;font-weight:900;color:var(--red)}
+#fin.on{animation:bounce 1.4s ease-in-out .6s infinite}
+@keyframes bounce{50%{scale:1.07}}
+.confetti{position:absolute;top:-30px;width:14px;height:24px;border-radius:3px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(780px) rotate(720deg)}}
+
+#hud{position:fixed;right:12px;bottom:10px;display:flex;gap:8px;align-items:center;color:#999;font:14px sans-serif;z-index:5;opacity:.18;transition:opacity .3s}
+#hud:hover{opacity:1}
+#hud button{font:14px sans-serif;background:#333;color:#ddd;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.particle,.confetti,.bubble{display:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 表紙 -->
+<section id="cover">
+  <h1>化学変化の量的関係</h1>
+  <p>2学期の力で、3学期へ</p>
+</section>
+
+<!-- 2〜6 モル変換（下のスクリプトで作る） -->
+<div id="tri-here"></div>
+
+<!-- 7 反応式 -->
+<section data-max="5" id="bal">
+  <div class="tag">2学期に学んだこと②</div>
+  <h2 style="top:30px;left:330px">化学反応式がつくれる！</h2>
+  <div class="abs c slot" data-k="0" style="left:90px;top:188px"></div><div class="abs c f" style="left:222px;top:190px">C<sub>2</sub>H<sub>2</sub></div>
+  <div class="abs c f" style="left:337px;top:188px">+</div>
+  <div class="abs c slot" data-k="1" style="left:430px;top:188px"></div><div class="abs c f" style="left:532px;top:190px">O<sub>2</sub></div>
+  <div class="abs c f" style="left:640px;top:186px">→</div>
+  <div class="abs c slot" data-k="2" style="left:738px;top:188px"></div><div class="abs c f" style="left:856px;top:190px">CO<sub>2</sub></div>
+  <div class="abs c f" style="left:963px;top:188px">+</div>
+  <div class="abs c slot" data-k="3" style="left:1052px;top:188px"></div><div class="abs c f" style="left:1172px;top:190px">H<sub>2</sub>O</div>
+  <svg class="layer" id="mols"></svg>
+  <div class="abs c count" style="left:230px;top:535px">C<b></b>｜<b></b></div>
+  <div class="abs c count" style="left:640px;top:535px">H<b></b>｜<b></b></div>
+  <div class="abs c count" style="left:1050px;top:535px">O<b></b>｜<b></b></div>
+  <div class="abs c cap" id="balcap" style="top:645px"></div>
+</section>
+
+<!-- 8 プロパン -->
+<section data-max="4">
+  <div class="tag">3学期の目標①</div>
+  <h2>プロパン <span style="color:var(--blue)">22 g</span> を燃やすと<br>水は<span style="color:var(--red)">何 g</span>？</h2>
+  <div data-s="1">
+    <div class="abs c f" style="left:190px;top:365px">C<sub>3</sub>H<sub>8</sub></div>
+    <div class="abs c f" style="left:325px;top:362px">+</div>
+    <div class="abs c f" style="left:460px;top:365px">5O<sub>2</sub></div>
+    <div class="abs c f" style="left:610px;top:362px">→</div>
+    <div class="abs c f" style="left:770px;top:365px">3CO<sub>2</sub></div>
+    <div class="abs c f" style="left:925px;top:362px">+</div>
+    <div class="abs c f" style="left:1080px;top:365px">4H<sub>2</sub>O</div>
+  </div>
+  <svg class="layer">
+    <g data-s="2"><path class="draw" pathLength="1" d="M190 420V470" stroke="#2f6fd0" stroke-width="8" fill="none"/></g>
+    <g data-s="3">
+      <rect class="draw" pathLength="1" x="975" y="310" width="210" height="110" rx="18" stroke="#d8452b" stroke-width="8" fill="none"/>
+      <path class="draw" pathLength="1" d="M1080 420V470" stroke="#d8452b" stroke-width="8" fill="none"/>
+    </g>
+    <g data-s="4"><path class="draw" pathLength="1" d="M215 570C400 628 850 628 1045 582" stroke="#0f8a72" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M1058 578l-39-3 14 31z" fill="#0f8a72"/></g>
+  </svg>
+  <div class="abs c val" data-s="2" style="left:190px;top:520px">22 g</div>
+  <div class="abs c" data-s="3" style="left:1080px;top:525px"><div class="q">？ g</div></div>
+  <div class="abs c" data-s="4" style="left:640px;top:665px;font-size:48px"><span class="mk">どうやってつなぐ？</span></div>
+</section>
+
+<!-- 9 オストワルト法 -->
+<section data-max="5" id="ost">
+  <div class="tag">3学期の目標②　オストワルト法</div>
+  <h2>硝酸 <span style="color:var(--blue)">126 g</span> をつくるには<br>アンモニアは<span style="color:var(--red)">何 L</span>？</h2>
+  <div class="gone" data-hide="2">
+    <div class="abs c eq3" data-s="1" style="top:340px">4NH<sub>3</sub> + 5O<sub>2</sub> → 4NO + 6H<sub>2</sub>O</div>
+    <div class="abs c eq3" data-s="1" style="top:440px;transition-delay:.35s">2NO + O<sub>2</sub> → 2NO<sub>2</sub></div>
+    <div class="abs c eq3" data-s="1" style="top:540px;transition-delay:.7s">3NO<sub>2</sub> + H<sub>2</sub>O → 2HNO<sub>3</sub> + NO</div>
+  </div>
+  <div data-s="2" style="transition-delay:.3s">
+    <div class="abs c" style="left:640px;top:278px;font-size:36px;color:var(--main)">3つの式を1つにまとめる</div>
+    <div class="abs c f" style="left:200px;top:365px">NH<sub>3</sub></div>
+    <div class="abs c f" style="left:335px;top:362px">+</div>
+    <div class="abs c f" style="left:470px;top:365px">2O<sub>2</sub></div>
+    <div class="abs c f" style="left:630px;top:362px">→</div>
+    <div class="abs c f" style="left:820px;top:365px">HNO<sub>3</sub></div>
+    <div class="abs c f" style="left:965px;top:362px">+</div>
+    <div class="abs c f" style="left:1080px;top:365px">H<sub>2</sub>O</div>
+  </div>
+  <svg class="layer">
+    <g data-s="3"><path class="draw" pathLength="1" d="M820 420V470" stroke="#2f6fd0" stroke-width="8" fill="none"/></g>
+    <g data-s="4">
+      <rect class="draw" pathLength="1" x="100" y="310" width="200" height="110" rx="18" stroke="#d8452b" stroke-width="8" fill="none"/>
+      <path class="draw" pathLength="1" d="M200 420V470" stroke="#d8452b" stroke-width="8" fill="none"/>
+    </g>
+    <g data-s="5"><path class="draw" pathLength="1" d="M795 575C660 680 370 680 232 582" stroke="#0f8a72" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M224 576l38 4-21 28z" fill="#0f8a72"/></g>
+  </svg>
+  <div class="abs c val" data-s="3" style="left:820px;top:520px">126 g</div>
+  <div class="abs c" data-s="4" style="left:200px;top:525px"><div class="q">？ L</div></div>
+  <div class="abs c" data-s="5" style="left:520px;top:575px;font-size:44px"><span class="mk">逆向きもできる？</span></div>
+  <div class="abs" data-s="4" style="left:36px;top:660px;font-size:34px;color:#667">※体積は 0℃・1.013×10<sup>5</sup> Pa</div>
+</section>
+
+<!-- 10 まとめ -->
+<section data-max="4" id="last">
+  <h2 style="top:60px">解くためのカギは<span class="mk">2つ</span></h2>
+  <div class="card" data-s="1" style="left:130px;background:var(--main)">モル計算</div>
+  <div class="abs c" data-s="2" style="left:640px;top:275px;font-size:90px">＋</div>
+  <div class="card" data-s="2" style="left:720px;background:var(--blue)">化学反応式</div>
+  <svg class="layer"><g data-s="3">
+    <path class="draw" pathLength="1" d="M430 378L500 420M475 421L500 420L488 398M850 378L780 420M805 421L780 420L792 398" stroke="#1d2b2a" stroke-width="8" fill="none" stroke-linecap="round"/>
+  </g></svg>
+  <div class="abs c" data-s="3" style="left:640px;top:480px;font-size:60px;transition-delay:.5s"><span class="mk">量の関係がわかる！</span></div>
+  <div class="abs c" id="fin" data-s="4">3学期も頑張りましょう！</div>
+</section>
+
+<!-- 11 予告：ブタンの完全燃焼 -->
+<section data-max="10" id="trailer">
+  <div class="tag">3学期の予告</div>
+  <h2><span class="mk">ブタン C<sub>4</sub>H<sub>10</sub></span> の完全燃焼</h2>
+  <div class="abs c f" data-s="1" style="left:235px;top:252px;transition-delay:0s">C<sub>4</sub>H<sub>10</sub></div>
+  <div class="abs c f" data-s="1" style="left:372px;top:250px;transition-delay:0.5s">+</div>
+  <div class="abs c f" data-s="1" style="left:560px;top:252px;transition-delay:1s">O<sub>2</sub></div>
+  <div class="abs c f" data-s="2" style="left:662px;top:248px;transition-delay:0s">→</div>
+  <div class="abs c f" data-s="2" style="left:868px;top:252px;transition-delay:0.5s">CO<sub>2</sub></div>
+  <div class="abs c f" data-s="2" style="left:975px;top:250px;transition-delay:1s">+</div>
+  <div class="abs c f" data-s="2" style="left:1175px;top:252px;transition-delay:1.5s">H<sub>2</sub>O</div>
+  <div data-s="2" style="transition-delay:1.9s">
+    <div class="abs c slot" style="left:90px;top:250px"></div>
+    <div class="abs c slot" style="left:455px;top:250px"></div>
+    <div class="abs c slot" style="left:750px;top:250px"></div>
+    <div class="abs c slot" style="left:1055px;top:250px"></div>
+  </div>
+  <div class="pick" data-s="8" style="left:90px;top:250px"></div>
+  <div class="pick" data-s="8" style="left:750px;top:250px"></div>
+  <div class="abs c val" data-s="7" style="left:235px;top:375px">2 mol</div>
+  <div class="abs c" data-s="7" style="left:868px;top:375px;transition-delay:.4s"><div class="ans"></div></div>
+  <div class="abs c" data-s="7" style="left:640px;top:482px;font-size:46px;transition-delay:.8s">ブタン <span style="color:var(--blue)">2 mol</span> が反応すると、CO<sub>2</sub> は<span class="ask">何 mol</span>？</div>
+  <div class="abs c" data-s="8" style="left:370px;top:578px;font-size:50px">係数の比</div>
+  <div class="abs c num" style="left:580px;top:578px" data-pull="0"></div>
+  <div class="abs c num" data-s="8" style="left:670px;top:574px;transition-delay:.9s">:</div>
+  <div class="abs c num" style="left:760px;top:578px" data-pull="2"></div>
+  <div class="abs c" data-s="10" style="left:640px;top:672px;font-size:50px"><span class="mk">こんなふうに解ける！　続きは3学期</span></div>
+</section>
+
+</div>
+<div id="hud"><span id="pg"></span><button id="prev">◀</button><button id="next">▶</button><button id="full">全画面(F)</button></div>
+
+<script>
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const stage=$('#stage'), NS='http://www.w3.org/2000/svg';
+const el=(tag,attr,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attr)e.setAttribute(k,attr[k]);parent&&parent.appendChild(e);return e};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// モル変換（三角配置）。P=粒子の数（上） M=質量（左下） V=気体の体積（右下） n=物質量（中央）
+const E=(a,b)=>`${a}×10<sup>${b}</sup>`, NA=E('6.0',23);
+const ARROWS={ // mP は mol→粒子数（×）、Pm は 粒子数→mol（÷）
+  mP:[605,268,605,180], Pm:[675,180,675,268],
+  mM:[538,398,398,505], Mm:[400,573,558,454],
+  mV:[742,398,882,505], Vm:[880,573,722,454]
+};
+const OPPOS={ // [x, y, 横の基準%]
+  mP:[578,240,-100], Pm:[702,240,0], mM:[486,392,-100], Mm:[510,628,-50], mV:[794,392,0], Vm:[770,628,-50]
+};
+const AT={P:[640,98],M:[205,590],V:[1075,590],n:[640,375]};
+const EXAMPLES=[
+  {name:'窒素 N<sub>2</sub>',given:`${E('1.2',24)} 個`,goal:'何 L',from:'P',to:'V',n:'2 mol',value:{P:`${E('1.2',24)}個`,V:'44.8 L'},mm:'モル質量',
+   calc:[`① ${E('1.2',24)} ÷ ${NA}<br><b>＝ 2 mol</b>`,`② 2 × 22.4<br><b>＝ 44.8 L</b>`]},
+  {name:'二酸化炭素 CO<sub>2</sub>',given:'67.2 L',goal:'何 g',from:'V',to:'M',n:'3 mol',value:{V:'67.2 L',M:'132 g'},mm:'44 g/mol',
+   calc:['① 67.2 ÷ 22.4<br><b>＝ 3 mol</b>','② 3 × 44<br><b>＝ 132 g</b>']},
+  {name:'水 H<sub>2</sub>O',given:'54 g',goal:'何個',from:'M',to:'P',n:'3 mol',value:{M:'54 g',P:`${E('1.8',24)}個`},mm:'18 g/mol',off:'⚠ 水は気体でない',
+   calc:['① 54 ÷ 18<br><b>＝ 3 mol</b>',`② 3 × ${NA}<br><b>＝ ${E('1.8',24)} 個</b>`]},
+  {name:'メタン CH<sub>4</sub>',given:`${E('3.0',23)} 個`,goal:'何 g',from:'P',to:'M',n:'0.5 mol',value:{P:`${E('3.0',23)}個`,M:'8 g'},mm:'16 g/mol',
+   calc:[`① ${E('3.0',23)} ÷ ${NA}<br><b>＝ 0.5 mol</b>`,'② 0.5 × 16<br><b>＝ 8 g</b>']}
+];
+
+function blockArrow([x1,y1,x2,y2]){
+  const len=Math.hypot(x2-x1,y2-y1), a=Math.atan2(y2-y1,x2-x1)*180/Math.PI, h=34;
+  return {d:`M0-12H${len-h}V-27L${len} 0L${len-h} 27V12H0Z`, transform:`translate(${x1} ${y1}) rotate(${a})`};
+}
+function buildTri(ex){
+  const sec=document.createElement('section');
+  sec.className='tri'+(ex?' ex':''); sec.dataset.max=ex?4:3; sec.ex=ex;
+  const show=n=>ex?'':`data-s="${n}"`, mm=ex?ex.mm:'モル質量';
+  const OPS={mP:`×${NA}/mol`,Pm:`÷${NA}/mol`,mM:`× ${mm}`,Mm:`÷ ${mm}`,mV:'× 22.4 L/mol',Vm:'÷ 22.4 L/mol'};
+  const STEP={P:1,M:2,V:3};
+  const node=(k,label,style,cls='')=>`<div class="node ${cls}" data-node="${k}" ${show(STEP[k])} style="${style}"><small>${label}</small><div class="v"></div></div>`;
+  sec.innerHTML=`<div class="tag">2学期に学んだこと①</div>
+    <svg class="layer"></svg>
+    ${node('P','粒子の数','left:455px;top:20px')}
+    ${node('M','質量','left:20px;top:512px','mass')}
+    ${node('V','気体の体積','left:890px;top:512px',ex&&ex.off?'off':'')}
+    <div class="hub"><small>物質量</small><div class="v"></div></div>
+    ${Object.keys(ARROWS).map(k=>{const [x,y,ax]=OPPOS[k], to=k[0]==='m'?k[1]:k[0];
+      return `<div ${show(STEP[to])}><div class="op ${k[0]==='m'?'mul':'div'}" data-op="${k}" style="left:${x}px;top:${y}px;translate:${ax}% -50%">${OPS[k]}</div></div>`}).join('')}
+    ${ex?`<div class="question">${ex.name}<br><span style="color:var(--blue)">${ex.given}</span>は<br><span class="ask">${ex.goal}</span>？</div>
+      <div class="calc" data-s="1" style="top:18px">${ex.calc[0]}</div>
+      <div class="calc" data-s="3" style="top:116px">${ex.calc[1]}</div>
+      <div class="note" style="left:640px;top:696px">※気体は 0℃・1.013×10<sup>5</sup> Pa</div>`
+    :`<div class="question">モルを中心に<br><span class="mk">変換できる！</span></div>
+      <div class="note" data-s="1" style="left:1040px;top:98px">アボガドロ定数<br>〔/mol〕</div>
+      <div class="note" data-s="2" style="left:205px;top:696px">モル質量〔g/mol〕</div>
+      <div class="note" data-s="3" style="left:1075px;top:696px">モル体積〔L/mol〕</div>
+      <div class="note" data-s="3" style="left:640px;top:696px">※0℃・1.013×10<sup>5</sup> Pa</div>`}`;
+  const svg=$('svg',sec);
+  for(const [k,pts] of Object.entries(ARROWS)){
+    const mul=k[0]==='m', to=mul?k[1]:k[0];
+    const outer=el('g',ex?{}:{'data-s':STEP[to]},svg), g=el('g',{class:'arrow','data-arrow':k},outer);
+    el('path',{...blockArrow(pts),fill:mul?'#ee7d62':'#35899c'},g);
+    if(!reduce&&ex)for(let i=0;i<3;i++){
+      const c=el('circle',{r:9,class:'particle',fill:'#ffe45c',stroke:'#1d2b2a','stroke-width':2},g);
+      el('animateMotion',{dur:'1.2s',begin:`${-i*.4}s`,repeatCount:'indefinite',path:`M${pts[0]} ${pts[1]}L${pts[2]} ${pts[3]}`},c);
+    }
+  }
+  return sec;
+}
+// 数字を入れる。from を渡すと、そこから飛んでくる
+function put(box,html,key,from){
+  const v=$('.v',box);
+  if(v.dataset.html===html)return;
+  v.dataset.html=html;
+  const [x,y]=AT[key], fly=from?`class="fly" style="--dx:${AT[from][0]-x}px;--dy:${AT[from][1]-y}px"`:'';
+  v.innerHTML=html?`<span ${fly}>${html}</span>`:'';
+}
+function renderTri(sec,s){
+  const ex=sec.ex, hub=$('.hub',sec), node=k=>$(`[data-node="${k}"]`,sec);
+  if(!ex){
+    put(hub,'1 mol','n');
+    const one={P:`${NA}個`,M:'分子量 g',V:'22.4 L'};
+    ['P','M','V'].forEach((k,i)=>put(node(k),s>i?one[k]:'',k,'n'));
+    return;
+  }
+  const {from,to}=ex, ask='<b class="ask">？</b>';
+  for(const k of ['P','M','V']){
+    if(k===from)put(node(k),ex.value[k],k);
+    else if(k===to)put(node(k),s>=4?ex.value[k]:ask,k,s>=4?'n':null);
+    else put(node(k),k==='V'&&ex.off?`<small>${ex.off}</small>`:'',k);
+  }
+  put(hub,s>=2?ex.n:ask+' mol','n',s>=2?from:null);
+  node(to).classList.toggle('goal',s<4);
+  node(to).classList.toggle('done',s>=4);
+  const lit=[s>=1&&from+'m', s>=3&&'m'+to];
+  $$('[data-op]',sec).forEach(e=>e.classList.toggle('lit',lit.includes(e.dataset.op)));
+  $$('[data-arrow]',sec).forEach(e=>e.classList.toggle('lit',lit.includes(e.dataset.arrow)));
+}
+const mark=$('#tri-here');
+[null,...EXAMPLES].forEach(ex=>mark.before(buildTri(ex)));
+mark.remove();
+const pages=$$('section',stage);
+
+// 係数合わせ
+const half={n:5,d:2};
+const BAL=[
+  {k:[null,null,null,null],cap:'係数はいくつ？'},
+  {k:[1,null,null,null],cap:'① C₂H₂ の係数を「1」とおく'},
+  {k:[1,null,2,null],cap:'② C の数を合わせる'},
+  {k:[1,null,2,1],cap:'③ H の数を合わせる'},
+  {k:[1,half,2,1],cap:'④ O の数を合わせる'},
+  {k:[2,5,4,2],cap:'⑤ 全体を2倍して整数に ➡ 完成！'}
+];
+const ATOM={C:['#444',24],H:['#cfd8dc',16],O:['#e5533a',22]};
+const SHAPE=[ // [元素, x, y]
+  [['H',-52,0],['C',-19,0],['C',19,0],['H',52,0]],
+  [['O',-17,0],['O',17,0]],
+  [['O',-36,0],['O',36,0],['C',0,0]],
+  [['H',-26,13],['H',26,13],['O',0,-4]]
+];
+const COLX=[160,482,805,1115], shown=[0,0,0,0];
+function drawMols(ks){
+  const svg=$('#mols');
+  ks.forEach((k,i)=>{
+    const val=k===null?0:k.d?k.n/k.d:k, key=String(val);
+    if(shown[i]===key)return; shown[i]=key;
+    $(`#col${i}`,svg)?.remove();
+    const g=el('g',{id:'col'+i},svg), n=Math.ceil(val), two=n>3;
+    for(let m=0;m<n;m++){
+      const rows=two?Math.ceil(n/2):n, row=two?Math.floor(m/2):m;
+      const x=COLX[i]+(two?(m%2?72:-72):0), y=365+(row-(rows-1)/2)*62;
+      const pos=el('g',{transform:`translate(${x} ${y})`},g), mg=el('g',{class:'molecule',style:`animation-delay:${m*.12}s`},pos);
+      if(val-m<1){ // 5/2 の「半分」は O 原子1個
+        el('circle',{cx:-17,r:22,fill:ATOM.O[0],stroke:'#333','stroke-width':2},mg);
+        el('circle',{cx:17,r:22,fill:'none',stroke:'#aab','stroke-width':3,'stroke-dasharray':'6 5'},mg);
+      }else SHAPE[i].forEach(([a,dx,dy])=>el('circle',{cx:dx,cy:dy,r:ATOM[a][1],fill:ATOM[a][0],stroke:'#333','stroke-width':2},mg));
+    }
+  });
+}
+const shownCoef=[];
+function renderBal(s){
+  const {k,cap}=BAL[s];
+  $$('#bal .slot').forEach((slot,i)=>{
+    const v=k[i], html=v===null?'':v.d?`<span class="frac"><b>${v.n}</b><i>${v.d}</i></span>`:`<span>${v}</span>`;
+    if(shownCoef[i]!==html){slot.innerHTML=html;shownCoef[i]=html}
+    slot.classList.toggle('filled',v!==null);
+  });
+  drawMols(k);
+  const num=v=>v===null?0:v.d?v.n/v.d:v, [a,o,c,w]=k.map(num);
+  [[2*a,c],[2*a,2*w],[2*o,2*c+w]].forEach((pair,i)=>{
+    const box=$$('#bal .count')[i];
+    $$('b',box).forEach((b,j)=>b.textContent=pair[j]);
+    box.classList.toggle('ok',pair[0]>0&&pair[0]===pair[1]);
+  });
+  $('#balcap').textContent=cap;
+}
+
+// 予告：係数が順に入り、2 と 8 を引き出して答えを出す
+const BUTANE=[2,13,8,10];
+function fill(box,html,dx,dy,delay=0){
+  if(box.dataset.html===html)return;
+  box.dataset.html=html;
+  const fly=dx===undefined?'':`class="fly" style="--dx:${dx}px;--dy:${dy}px;animation-delay:${delay}s"`;
+  box.innerHTML=html?`<span ${fly}>${html}</span>`:'';
+}
+function renderTrailer(sec,s){
+  $$('.slot',sec).forEach((slot,i)=>{
+    const on=s>=3+i;
+    fill(slot,on?String(BUTANE[i]):'');
+    slot.classList.toggle('filled',on);
+  });
+  // 係数が式の位置から下へ飛んでくる
+  const [two,eight]=$$('[data-pull]',sec);
+  fill(two,s>=8?'2':'',90-580,250-578);
+  fill(eight,s>=8?'8':'',750-760,250-578,.5);
+  const ans=$('.ans',sec);
+  fill(ans,s>=9?'8 mol':'？ mol',...(s>=9?[760-868,578-375]:[]));
+  ans.classList.toggle('done',s>=9);
+}
+
+// 飾りの粒
+function sprinkle(parent,cls,n,style){for(let i=0;i<n;i++){const d=document.createElement('div');d.className=cls;style(d.style,i);parent.prepend(d)}}
+sprinkle($('#cover'),'bubble',16,(s,i)=>{const r=24+(i*37)%80;Object.assign(s,{width:r+'px',height:r+'px',left:(i*173)%1250+'px',top:'760px',animationDuration:7+(i*5)%8+'s',animationDelay:-(i*1.7)+'s'})});
+
+let p=0,s=0;
+const max=i=>+(pages[i].dataset.max||0);
+function render(){
+  pages.forEach((sec,i)=>sec.classList.toggle('cur',i===p));
+  const sec=pages[p];
+  $$('[data-s]',sec).forEach(e=>e.classList.toggle('on',s>=+e.dataset.s));
+  $$('[data-hide]',sec).forEach(e=>e.classList.toggle('hide',s>=+e.dataset.hide));
+  if(sec.classList.contains('tri'))renderTri(sec,s);
+  if(sec.id==='bal')renderBal(s);
+  if(sec.id==='trailer')renderTrailer(sec,s);
+  if(sec.id==='last'){
+    $$('.confetti',sec).forEach(e=>e.remove());
+    if(s>=4)sprinkle(sec,'confetti',40,(st,i)=>Object.assign(st,{left:(i*131)%1270+'px',background:['#0f8a72','#2f6fd0','#d8452b','#f2b800'][i%4],animationDuration:3+(i%5)*.6+'s',animationDelay:(i%11)*.22+'s'}));
+  }
+  $('#pg').textContent=`${p+1} / ${pages.length}`;
+  history.replaceState(null,'','#p'+(p+1));
+}
+function next(){if(s<max(p))s++;else if(p<pages.length-1){p++;s=0}else return;render()}
+function prev(){if(s>0)s--;else if(p>0){p--;s=max(p)}else return;render()}
+function full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+stage.addEventListener('click',next);
+$('#next').onclick=next;$('#prev').onclick=prev;$('#full').onclick=full;
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='f'||e.key==='F')full();
+});
+const fit=()=>stage.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`;
+addEventListener('resize',fit);fit();
+const [hp,hs]=location.hash.slice(2).split('-').map(Number); // #p3 や #p3-4（4回クリックした状態）で開ける
+p=Math.min(pages.length-1,Math.max(0,(hp||1)-1));
+s=Math.min(max(p),hs||0);
+render();
+</script>
+</body>
+</html>
