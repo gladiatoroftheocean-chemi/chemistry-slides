@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>反応速度</title>
+<meta name="claude:search" content="高校化学「反応速度」の授業用スライド（18枚）。クリックや矢印キーで1ステップずつ進み、粒子のシミュレーション、濃度変化のグラフ、スライダーで濃度や温度を変える図が動く。反応速度の表し方（減少速度・増加速度、速度の比と係数の比）と反応速度式・反応速度定数を扱う。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2b2a;--main:#0f8a72;--pale:#e3f4ef;--red:#d8452b;--mark:#ffe45c;--blue:#2f6fd0;--A:#1e8a4a;--B:#d6334a;--org:#e0641b}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#111}
+body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:700;color:var(--ink);user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff;overflow:hidden;cursor:pointer}
+section{position:absolute;inset:0;display:none}
+section.cur{display:block;animation:page .45s ease}
+@keyframes page{from{opacity:0}to{opacity:1}}
+sub,sup{font-size:.6em;line-height:0}
+.abs{position:absolute;white-space:nowrap}
+.c{transform:translate(-50%,-50%)}
+.tag{position:absolute;left:36px;top:26px;background:var(--mark);border-radius:14px;padding:4px 22px;font-size:38px;z-index:2}
+.tag.ans{background:linear-gradient(90deg,#e2d3f8,#c6ecfb);color:#d8202a}
+h2{position:absolute;left:0;right:0;top:100px;text-align:center;font-size:52px;font-weight:900;white-space:nowrap}
+.mk{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+.A{color:var(--A)}.B{color:var(--B)}.O{color:var(--org)}.bl{color:var(--blue)}
+[data-s]{opacity:0;translate:0 26px;transition:opacity .55s,translate .55s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+[data-s].on{opacity:1;translate:0 0;pointer-events:auto}
+[data-hide]{transition:opacity .4s}
+[data-hide].hide{opacity:0!important}
+svg.layer{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;pointer-events:none}
+svg [data-s]{translate:none}
+svg text{font-family:inherit;font-weight:900}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s ease}
+.draw.on{stroke-dashoffset:0}
+canvas{position:absolute}
+
+/* 表紙 */
+#cover{background:var(--main);color:#fff}
+#cover h1{position:absolute;left:0;right:0;top:220px;text-align:center;font-size:130px;font-weight:900;animation:rise 1s cubic-bezier(.2,1.3,.4,1) both;text-shadow:0 6px 0 #0a5e4e}
+#cover p{position:absolute;left:0;right:0;top:420px;text-align:center;font-size:50px;animation:rise 1s .35s both}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+
+/* 枠 */
+.panel{position:absolute;width:560px;height:410px;border:5px solid var(--main);border-radius:26px;background:var(--pale);overflow:hidden}
+.panel .ph{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:46px;font-weight:900}
+.panel .pc{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:36px}
+.legend{font-size:32px}
+.legend i{display:inline-block;width:26px;height:26px;border-radius:50%;vertical-align:-3px;margin:0 6px 0 18px}
+
+/* 分数・式 */
+.fx{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:28px;white-space:nowrap;font-weight:900}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
+.frac>.nu{border-bottom:6px solid currentColor;padding:0 12px 6px}
+.frac>.de{padding:6px 12px 0}
+.term{position:relative;display:inline-flex;align-items:center}
+.lab{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:12px;color:var(--org);font-size:34px;white-space:nowrap;line-height:1.2;text-align:center;font-weight:900}
+.side{display:flex;flex-direction:column;justify-content:space-around;height:200px;font-size:34px;color:var(--org)}
+.slot{display:inline-flex;align-items:center;justify-content:center;width:76px;height:104px;border:5px dashed #aab7b4;border-radius:16px;transition:border-color .3s}
+.slot.filled{border-color:transparent}
+.slot .minus{color:var(--red);font-size:1.15em}
+.minus.on{animation:drop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-90px) scale(2.2)}to{opacity:1;transform:none}}
+.stamp{position:absolute;border:7px solid var(--red);color:var(--red);background:#fff3f0;border-radius:18px;padding:4px 22px;font-size:44px;font-weight:900;rotate:-8deg;white-space:nowrap}
+.stamp.good{border-color:var(--blue);color:var(--blue);background:#eef4ff}
+.stamp.on{animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{scale:2.4;opacity:0}to{scale:1;opacity:1}}
+.box{position:absolute;border-radius:22px;padding:10px 28px;font-size:42px;white-space:nowrap}
+.warn{background:#fff3f0;border:5px solid var(--red);color:var(--red)}
+.okbox{background:#eef4ff;border:5px solid var(--blue);color:var(--blue)}
+
+/* 右側の説明 */
+.pl{position:absolute;left:770px;font-size:42px;white-space:nowrap}
+.pl small{font-size:32px;color:#5b6b69}
+.chip{display:inline-block;background:var(--org);color:#fff;border-radius:12px;padding:0 14px;font-size:32px;margin-left:8px;vertical-align:4px}
+
+/* 係数の比 */
+.hbar{position:absolute;height:72px;border-radius:14px;width:0;transition:width 1.2s cubic-bezier(.3,1,.4,1);display:flex;align-items:center;justify-content:flex-end;padding-right:14px;color:#fff;font-size:34px;overflow:hidden;white-space:nowrap}
+.ghost{color:var(--org)}
+.num{display:inline-block}
+.num.on{animation:drop .6s cubic-bezier(.2,1.6,.4,1) both}
+.lit{background:var(--mark);border-radius:14px;box-shadow:0 0 0 6px var(--mark);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{scale:1.5}to{scale:1}}
+.cnt{position:absolute;width:360px;height:150px;border-radius:24px;background:#f1f4f3;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:36px}
+.cnt b{font-size:72px;line-height:1}
+.cnt b.tick{animation:pop .4s ease}
+
+/* スライダーと棒 */
+.ui{position:absolute;cursor:default}
+.ui .ul{font-size:38px;margin-bottom:14px;font-weight:900}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;border-radius:10px;background:#d6e6e1;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:58px;height:58px;border-radius:50%;background:var(--main);border:7px solid #fff;box-shadow:0 2px 10px #0006}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--main);border:7px solid #fff;box-shadow:0 2px 10px #0006}
+.ticks{display:flex;justify-content:space-between;font-size:30px;margin-top:12px;color:#5b6b69}
+.brow{position:absolute;display:flex;align-items:center;gap:16px;white-space:nowrap;font-size:38px;font-weight:900}
+.brow .bn{width:110px;text-align:right}
+.brow .bar{height:66px;border-radius:12px;transition:width .7s cubic-bezier(.2,1.3,.4,1)}
+.brow .bx{font-size:38px}
+.brow.flash .bar{animation:flash .9s ease}
+@keyframes flash{30%{box-shadow:0 0 0 10px #ffe45ccc}}
+
+/* 表（実験） */
+.cell{position:absolute;width:150px;height:92px;border-radius:16px;background:#f1f4f3;display:flex;align-items:center;justify-content:center;font-size:48px;transition:background .4s}
+.cell.chg{background:var(--mark)}
+.cell.v{background:#fff3f0;color:var(--red);font-size:56px;font-weight:900}
+.colh{position:absolute;width:150px;text-align:center;font-size:40px;font-weight:900}
+
+/* まとめ */
+.card{position:absolute;width:580px;height:220px;border-radius:30px;border:6px solid var(--main);background:var(--pale);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:44px;line-height:1.35;white-space:nowrap;text-align:center}
+.card b{font-size:50px}
+
+#hud{position:fixed;right:12px;bottom:10px;display:flex;gap:8px;align-items:center;color:#999;font:14px sans-serif;z-index:5;opacity:.2;transition:opacity .3s}
+#hud:hover{opacity:1}
+#hud button{font:14px sans-serif;background:#333;color:#ddd;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}
+#notes{position:fixed;left:50%;bottom:50px;transform:translateX(-50%);width:min(900px,92vw);background:#222e;color:#fff;font:18px/1.7 sans-serif;padding:16px 22px;border-radius:12px;z-index:6;display:none;white-space:pre-wrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 表紙 -->
+<section id="cover" data-max="0">
+  <h1>反応速度</h1>
+  <p>速さの表し方 と 反応速度式</p>
+</section>
+
+<!-- 2 速い反応・遅い反応 -->
+<section id="speed" data-max="3">
+  <div class="tag">反応の速さ</div>
+  <h2 style="top:24px;left:200px">反応の速さは さまざま</h2>
+  <div class="abs legend" style="left:640px;top:120px;transform:translateX(-50%)"><i style="background:#35b06a"></i>反応物<i style="background:#ec5068"></i>生成物</div>
+  <div class="panel" id="pfast" data-s="1" style="left:50px;top:170px"><div class="ph">速い反応</div><div class="pc">花火・沈殿の生成</div></div>
+  <div class="panel" id="pslow" data-s="2" style="left:670px;top:170px"><div class="ph">遅い反応</div><div class="pc">さび・セメントの固化</div></div>
+  <div class="abs c" data-s="3" style="left:640px;top:640px;font-size:52px;font-weight:900">この <span class="mk">「速さ」</span> を どう表す？</div>
+</section>
+
+<!-- 3 反応速度の定義 -->
+<section id="def" data-max="4">
+  <div class="tag ans">反応速度</div>
+  <h2 style="top:110px;font-size:46px">単位時間あたりの 濃度の変化量</h2>
+  <div class="fx" data-s="1" style="top:200px;height:200px;font-size:56px">
+    <span>反応速度 <i>v</i> ＝</span>
+    <span class="frac"><span class="nu"><span class="A">反応物</span>の濃度の<span class="mkx" data-k="2">減少量</span></span><span class="de">反応時間</span></span>
+  </div>
+  <div class="fx" data-s="3" style="top:420px;height:200px;font-size:56px">
+    <span>反応速度 <i>v</i> ＝</span>
+    <span class="frac"><span class="nu"><span class="B">生成物</span>の濃度の<span class="mkx" data-k="4">増加量</span></span><span class="de">反応時間</span></span>
+  </div>
+  <div class="abs c" data-s="2" style="left:640px;top:405px;font-size:40px;color:#5b6b69">または</div>
+  <div class="abs" data-s="4" style="right:40px;top:640px;font-size:36px;color:#5b6b69">［ ］は モル濃度（mol/L）</div>
+</section>
+
+<!-- 4 A→2B のシミュレーション -->
+<section id="sim" data-max="2">
+  <div class="tag">A → 2B</div>
+  <h2 style="top:24px;left:230px;font-size:48px">時間とともに 濃度は どう変わる？</h2>
+  <div class="abs legend" style="left:60px;top:118px"><i style="background:#35b06a;margin-left:0"></i>A（反応物）<i style="background:#ec5068"></i>B（生成物）</div>
+  <div class="abs" data-s="2" style="left:1030px;top:250px;font-size:40px;color:var(--B)">[B] 増える</div>
+  <div class="abs" data-s="2" style="left:1030px;top:520px;font-size:40px;color:var(--A)">[A] 減る</div>
+  <div class="abs c" data-hide="1" style="left:300px;top:690px;font-size:30px;color:#5b6b69">クリックで反応スタート</div>
+</section>
+
+<!-- 5 反応物Aのグラフ -->
+<section id="gA" data-max="5" class="graph">
+  <div class="tag">反応物 A</div>
+  <svg class="layer"></svg>
+  <div class="pl" data-s="1" style="top:150px">時刻 <i>t</i><sub>1</sub>：<span class="A">[A]<sub>1</sub></span></div>
+  <div class="pl" data-s="2" style="top:235px">時刻 <i>t</i><sub>2</sub>：<span class="A">[A]<sub>2</sub></span></div>
+  <div class="pl" data-s="3" style="top:320px">Δ<i>t</i> ＝ <i>t</i><sub>2</sub> − <i>t</i><sub>1</sub></div>
+  <div class="pl" data-s="4" style="top:405px">Δ[A] ＝ [A]<sub>2</sub> − [A]<sub>1</sub></div>
+  <div class="pl" data-s="4" style="top:470px;left:990px"><span class="chip">後 − 前</span></div>
+  <div class="box warn" data-s="5" style="left:770px;top:560px">⚠ Δ[A] は 負</div>
+</section>
+
+<!-- 6 減少速度の式 -->
+<section id="vA" data-max="5">
+  <div class="tag ans">減少速度</div>
+  <div class="fx" style="top:110px;height:240px;font-size:84px">
+    <span><i>v</i><sub class="A">A</sub></span><span>＝</span>
+    <span class="slot" id="slotA"><span class="minus" data-s="3">−</span></span>
+    <span class="frac"><span class="nu">[A]<sub>2</sub> − [A]<sub>1</sub></span><span class="de"><i>t</i><sub>2</sub> − <i>t</i><sub>1</sub></span></span>
+    <span class="side" data-s="1"><span>← 濃度の変化（後−前）</span><span>← かかった時間</span></span>
+  </div>
+  <div class="stamp" data-s="2" data-hide="3" style="left:40px;top:420px">このままだと 負！</div>
+  <div class="stamp good" data-s="3" style="left:40px;top:420px">−をつけて 正に！</div>
+  <div class="fx" data-s="4" style="top:400px;height:170px;font-size:72px">
+    <span>＝</span><span class="B">−</span>
+    <span class="frac"><span class="nu">Δ[A]</span><span class="de">Δ<i>t</i></span></span>
+  </div>
+  <div class="abs c" data-s="5" style="left:640px;top:640px;font-size:48px"><span class="mk">反応速度は 必ず 正の値</span> にする</div>
+</section>
+
+<!-- 7 生成物Bのグラフ -->
+<section id="gB" data-max="5" class="graph">
+  <div class="tag">生成物 B</div>
+  <svg class="layer"></svg>
+  <div class="pl" data-s="1" style="top:150px">時刻 <i>t</i><sub>1</sub>：<span class="B">[B]<sub>1</sub></span></div>
+  <div class="pl" data-s="2" style="top:235px">時刻 <i>t</i><sub>2</sub>：<span class="B">[B]<sub>2</sub></span></div>
+  <div class="pl" data-s="3" style="top:320px">Δ<i>t</i> ＝ <i>t</i><sub>2</sub> − <i>t</i><sub>1</sub></div>
+  <div class="pl" data-s="4" style="top:405px">Δ[B] ＝ [B]<sub>2</sub> − [B]<sub>1</sub></div>
+  <div class="pl" data-s="4" style="top:470px;left:990px"><span class="chip">後 − 前</span></div>
+  <div class="box okbox" data-s="5" style="left:770px;top:560px">Δ[B] は 正</div>
+</section>
+
+<!-- 8 増加速度の式 -->
+<section id="vB" data-max="4">
+  <div class="tag ans">増加速度</div>
+  <div class="fx" style="top:110px;height:240px;font-size:84px">
+    <span><i>v</i><sub class="B">B</sub></span><span>＝</span>
+    <span class="frac"><span class="nu">[B]<sub>2</sub> − [B]<sub>1</sub></span><span class="de"><i>t</i><sub>2</sub> − <i>t</i><sub>1</sub></span></span>
+    <span class="side" data-s="1"><span>← 濃度の変化（後−前）</span><span>← かかった時間</span></span>
+  </div>
+  <div class="fx" data-s="2" style="top:380px;height:170px;font-size:72px">
+    <span>＝</span>
+    <span class="frac"><span class="nu">Δ[B]</span><span class="de">Δ<i>t</i></span></span>
+  </div>
+  <div class="abs c" data-s="3" style="left:640px;top:600px;font-size:46px">増えるので <span class="mk">−（マイナス）は いらない</span></div>
+  <div class="abs c" data-s="4" style="left:640px;top:670px;font-size:38px;color:#5b6b69">生成物の増加速度 ＝ 「生成速度」 ともいう</div>
+</section>
+
+<!-- 9 速度の比＝係数の比 -->
+<section id="ratio" data-max="3">
+  <div class="tag">AとBの速さ</div>
+  <div class="abs c" style="left:640px;top:130px;font-size:96px;font-weight:900"><span class="ghost num" data-s="2">1</span><span class="A">A</span> → <span class="ghost num" id="co2">2</span><span class="B">B</span></div>
+  <div class="abs" style="left:640px;top:250px;font-size:38px">同じ時間で…</div>
+  <div class="abs" style="left:640px;top:325px;font-size:38px;width:170px">Aの減少</div>
+  <div class="hbar" id="barA" style="left:820px;top:315px;background:#2a9b58">1 mol/L</div>
+  <div class="abs" style="left:640px;top:425px;font-size:38px;width:170px">Bの増加</div>
+  <div class="hbar" id="barB" style="left:820px;top:415px;background:#e0485e">2 mol/L</div>
+  <div class="abs c" style="left:640px;top:565px;font-size:74px;font-weight:900"><i>v</i><sub class="A">A</sub> ： <i>v</i><sub class="B">B</sub> ＝ <span class="slot"><span class="num" data-s="2">1</span></span> ： <span class="slot"><span class="num" data-s="2">2</span></span></div>
+  <div class="abs c" data-s="3" style="left:640px;top:675px;font-size:50px"><span class="mk">反応速度の比 ＝ 反応式の係数の比</span></div>
+</section>
+
+<!-- 10 確かめよう（過酸化水素） -->
+<section id="h2o2" data-max="2">
+  <div class="tag">確かめよう</div>
+  <div class="abs c" style="left:640px;top:140px;font-size:76px;font-weight:900"><span class="num" data-lit="1">2</span>H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O ＋ <span class="ghost num" data-lit="1">1</span>O<sub>2</sub></div>
+  <div class="abs c" style="left:640px;top:265px;font-size:50px;line-height:1.4;text-align:center">H<sub>2</sub>O<sub>2</sub> の分解速度は<br>O<sub>2</sub> の生成速度の <span class="B">何倍</span>？</div>
+  <div class="cnt" data-s="1" style="left:200px;top:400px"><span>分解した H<sub>2</sub>O<sub>2</sub></span><b id="cH">0</b></div>
+  <div class="cnt" data-s="1" style="left:720px;top:400px"><span>できた O<sub>2</sub></span><b id="cO">0</b></div>
+  <div class="abs c" data-s="1" style="left:640px;top:475px;font-size:60px;color:#5b6b69">：</div>
+  <div class="abs c" data-s="2" style="left:640px;top:640px;font-size:60px;font-weight:900"><span class="mk">2 倍</span>（係数の比 2：1）</div>
+</section>
+
+<!-- 11 速さと濃度 -->
+<section id="conc" data-max="2">
+  <div class="tag">速さと濃度</div>
+  <h2 style="top:24px;left:250px;font-size:48px">濃度を 大きくすると？</h2>
+  <div class="ui" style="left:720px;top:150px;width:480px"><div class="ul">反応物の濃度</div><input type="range" id="rc" min="1" max="4" step="1" value="1"><div class="ticks"><span>小さい</span><span>大きい</span></div></div>
+  <div class="abs" style="left:720px;top:345px;font-size:38px">反応の速さ</div>
+  <div class="brow" style="left:600px;top:395px"><span class="bn"></span><div class="bar" id="rbar" style="background:var(--red);width:40px"></div></div>
+  <div class="abs" data-s="1" style="left:720px;top:500px;font-size:36px;line-height:1.5">線香：空気中 → おだやか<br>　　　酸素中 → 激しく燃える</div>
+  <div class="abs c" data-s="2" style="left:640px;top:665px;font-size:48px"><span class="mk">濃度が大きいほど 反応速度は大きい</span></div>
+</section>
+
+<!-- 12 反応速度式 例1 -->
+<section id="ex1" data-max="2" class="law">
+  <div class="tag ans">反応速度式</div>
+  <h2 style="top:28px;left:300px;font-size:44px">反応速度 と 濃度 の関係を表す式</h2>
+  <div class="abs c" style="left:640px;top:160px;font-size:60px">2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O ＋ O<sub>2</sub></div>
+  <div class="fx" data-s="1" style="top:220px;height:120px;font-size:96px">
+    <span><i>v</i></span><span>＝</span><span class="term"><i>k</i><span class="lab">比例定数</span></span><span class="term"><span>[H<sub>2</sub>O<sub>2</sub>]</span><span class="lab">モル濃度</span></span>
+  </div>
+  <div class="ui" data-s="2" style="left:70px;top:470px;width:380px"><div class="ul">[H<sub>2</sub>O<sub>2</sub>] を変える</div><input type="range" min="1" max="3" step="1" value="1"><div class="ticks"><span>×1</span><span>×2</span><span>×3</span></div></div>
+  <div class="brow" data-s="2" style="left:470px;top:470px"><span class="bn">濃度</span><div class="bar cb" style="background:#2a9b58"></div><span class="bx cx"></span></div>
+  <div class="brow" data-s="2" style="left:470px;top:570px"><span class="bn"><i>v</i></span><div class="bar vb" style="background:var(--red)"></div><span class="bx vx"></span></div>
+  <div class="stamp good" data-s="2" style="left:1000px;top:470px;font-size:38px">濃度に 比例</div>
+</section>
+
+<!-- 13 反応速度式 例2 -->
+<section id="ex2" data-max="2" class="law" data-pow="2">
+  <div class="tag">別の反応</div>
+  <h2 style="top:28px;left:300px;font-size:44px">ヨウ化水素 HI の分解</h2>
+  <div class="abs c" style="left:640px;top:160px;font-size:60px">2HI → H<sub>2</sub> ＋ I<sub>2</sub></div>
+  <div class="fx" data-s="1" style="top:220px;height:120px;font-size:96px">
+    <span><i>v</i></span><span>＝</span><span class="term"><i>k</i></span><span class="term"><span>[HI]<sup class="O">2</sup></span><span class="lab">濃度の 2乗</span></span>
+  </div>
+  <div class="ui" data-s="2" style="left:70px;top:470px;width:380px"><div class="ul">[HI] を変える</div><input type="range" min="1" max="3" step="1" value="1"><div class="ticks"><span>×1</span><span>×2</span><span>×3</span></div></div>
+  <div class="brow" data-s="2" style="left:470px;top:470px"><span class="bn">濃度</span><div class="bar cb" style="background:#2a9b58"></div><span class="bx cx"></span></div>
+  <div class="brow" data-s="2" style="left:470px;top:570px"><span class="bn"><i>v</i></span><div class="bar vb" style="background:var(--red)"></div><span class="bx vx"></span></div>
+  <div class="stamp" data-s="2" style="left:1000px;top:470px;font-size:38px">2乗に 比例</div>
+</section>
+
+<!-- 14 係数と次数を比べる -->
+<section id="cmp" data-max="3">
+  <div class="tag">比べると</div>
+  <h2 style="top:26px;left:260px;font-size:50px">どちらも 係数は 2 なのに…</h2>
+  <div class="abs c" style="left:330px;top:210px;font-size:50px"><span class="num" data-lit="1">2</span>H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O ＋ O<sub>2</sub></div>
+  <div class="abs c" style="left:950px;top:210px;font-size:50px"><span class="num" data-lit="1">2</span>HI → H<sub>2</sub> ＋ I<sub>2</sub></div>
+  <div class="abs c" style="left:330px;top:340px;font-size:80px;font-weight:900"><i>v</i> ＝ <i>k</i>[H<sub>2</sub>O<sub>2</sub>]<sup class="O num" data-lit="2">1</sup></div>
+  <div class="abs c" style="left:950px;top:340px;font-size:80px;font-weight:900"><i>v</i> ＝ <i>k</i>[HI]<sup class="O num" data-lit="2">2</sup></div>
+  <div class="stamp good" data-s="2" style="left:250px;top:430px">1 乗</div>
+  <div class="stamp" data-s="2" style="left:870px;top:430px">2 乗</div>
+  <div class="abs c" style="left:640px;top:340px;width:6px;height:300px;background:#d6e6e1"></div>
+  <div class="abs c" data-s="3" style="left:640px;top:630px;font-size:50px"><span class="mk">反応式の係数からは 決まらない</span></div>
+</section>
+
+<!-- 15 一般の反応速度式 -->
+<section id="gen" data-max="4">
+  <div class="tag">一般の形</div>
+  <div class="abs c" style="left:640px;top:140px;font-size:66px"><i>a</i>A ＋ <i>b</i>B → <i>c</i>C</div>
+  <div class="fx" data-s="1" style="top:230px;height:160px;font-size:128px">
+    <span><i>v</i></span><span>＝</span><span class="term"><i>k</i><span class="lab" data-s="2">反応速度定数</span></span><span class="term"><span>[A]<sup class="O xy"><i>x</i></sup>[B]<sup class="O xy"><i>y</i></sup></span><span class="lab" data-s="2"><i>x</i>, <i>y</i>：次数</span></span>
+  </div>
+  <div class="stamp" data-s="3" style="left:900px;top:95px">実験で 求める！</div>
+  <div class="abs c" data-s="4" style="left:600px;top:560px;font-size:46px">ほとんどの場合、<span class="mk">反応式からは 求められない</span></div>
+  <div class="abs c" data-s="4" style="left:640px;top:650px;font-size:40px;color:#5b6b69"><i>x</i> ＝ <i>a</i>、<i>y</i> ＝ <i>b</i> とは かぎらない</div>
+  <div class="abs" data-s="3" style="left:1100px;top:210px;font-size:44px;color:var(--red);rotate:12deg">重要!!</div>
+</section>
+
+<!-- 16 実験で次数を決める -->
+<section id="exp" data-max="6">
+  <div class="tag">実験で決める</div>
+  <h2 style="top:26px;left:260px;font-size:48px">A ＋ B → C　濃度を 2倍に すると…</h2>
+  <div class="colh" style="left:120px;top:140px">[A]</div><div class="colh" style="left:290px;top:140px">[B]</div><div class="colh" style="left:460px;top:140px"><i>v</i></div>
+  <div data-s="1"><div class="abs c" style="left:70px;top:256px;font-size:40px">①</div><div class="cell" style="left:120px;top:210px">×1</div><div class="cell" style="left:290px;top:210px">×1</div><div class="cell v" style="left:460px;top:210px">×1</div></div>
+  <div data-s="2"><div class="abs c" style="left:70px;top:376px;font-size:40px">②</div><div class="cell chg" style="left:120px;top:330px">×2</div><div class="cell" style="left:290px;top:330px">×1</div><div class="cell v" style="left:460px;top:330px">×4</div></div>
+  <div data-s="4"><div class="abs c" style="left:70px;top:496px;font-size:40px">③</div><div class="cell" style="left:120px;top:450px">×1</div><div class="cell chg" style="left:290px;top:450px">×2</div><div class="cell v" style="left:460px;top:450px">×2</div></div>
+  <div class="abs" data-s="3" style="left:700px;top:300px;font-size:48px">2<sup class="O"><i>x</i></sup> ＝ 4 ⇒ <span class="mk"><i>x</i> ＝ 2</span></div>
+  <div class="abs" data-s="5" style="left:700px;top:420px;font-size:48px">2<sup class="O"><i>y</i></sup> ＝ 2 ⇒ <span class="mk"><i>y</i> ＝ 1</span></div>
+  <div class="abs c" data-s="6" style="left:640px;top:635px;font-size:88px;font-weight:900"><i>v</i> ＝ <i>k</i>[A]<sup class="O">2</sup>[B]</div>
+</section>
+
+<!-- 17 反応速度定数 -->
+<section id="kc" data-max="2">
+  <div class="tag ans">反応速度定数</div>
+  <div class="abs" style="left:420px;top:30px;font-size:44px"><i>v</i> ＝ <i class="O">k</i>[A]<sup><i>x</i></sup>[B]<sup><i>y</i></sup> の <i class="O">k</i></div>
+  <div class="abs c" style="left:640px;top:145px;font-size:56px"><span class="mk">温度が一定なら <i>k</i> は一定</span></div>
+  <div class="ui" style="left:70px;top:225px;width:390px"><div class="ul">濃度</div><input type="range" id="kcn" min="1" max="3" step="1" value="1"><div class="ticks"><span>小さい</span><span>大きい</span></div></div>
+  <div class="ui" data-s="2" style="left:70px;top:395px;width:390px"><div class="ul">温度</div><input type="range" id="ktm" min="0" max="2" step="1" value="0"><div class="ticks"><span><i>T</i></span><span>+10 K</span><span>+20 K</span></div></div>
+  <div class="brow" id="rowk" style="left:470px;top:240px"><span class="bn O"><i>k</i></span><div class="bar" id="bk" style="background:var(--org)"></div><span class="bx" id="xk"></span></div>
+  <div class="brow" style="left:470px;top:340px"><span class="bn">濃度</span><div class="bar" id="bc" style="background:#2a9b58"></div><span class="bx" id="xc"></span></div>
+  <div class="brow" style="left:470px;top:440px"><span class="bn"><i>v</i></span><div class="bar" id="bv" style="background:var(--red)"></div></div>
+  <div class="abs" data-s="1" style="left:70px;top:560px;font-size:40px">注意：<i>k</i> は 反応物・生成物の <span class="mk">濃度には 無関係</span></div>
+  <div class="abs" data-s="2" style="left:70px;top:635px;font-size:40px">※ 温度が 10 K 上がるごとに <i>k</i> は <span class="B">2〜3 倍</span></div>
+</section>
+
+<!-- 18 まとめ -->
+<section id="sum" data-max="4">
+  <div class="tag">まとめ</div>
+  <div class="card" data-s="1" style="left:40px;top:110px"><b>反応速度</b>＝ 濃度の変化 ÷ 時間<span style="font-size:36px">（反応物は −をつけて正に）</span></div>
+  <div class="card" data-s="2" style="left:660px;top:110px"><b>速度の比</b>＝ 係数の比</div>
+  <div class="card" data-s="3" style="left:40px;top:380px"><b><i>v</i> ＝ <i>k</i>[A]<sup><i>x</i></sup>[B]<sup><i>y</i></sup></b><span><i>x</i>, <i>y</i> は <span class="mk">実験で</span> 求める</span></div>
+  <div class="card" data-s="4" style="left:660px;top:380px"><b><i>k</i>：反応速度定数</b><span style="font-size:38px">温度で決まる・濃度に無関係</span></div>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="hud"><span id="pg"></span><button id="prev">◀</button><button id="next">▶</button><button id="note">台本 (N)</button><button id="full">全画面 (F)</button></div>
+
+<script>
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const stage=$('#stage'), pages=$$('section');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(location.search.includes('shot'))document.head.insertAdjacentHTML('beforeend','<style>*{transition:none!important;animation:none!important}</style>');
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const HOOK={}, LOOP={};
+
+// ---------- canvas と粒子 ----------
+function cv(parent,x,y,w,h){
+  const c=document.createElement('canvas');c.width=w*2;c.height=h*2;
+  Object.assign(c.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  parent.appendChild(c);const g=c.getContext('2d');g.scale(2,2);return g;
+}
+const PAL={A:['#35b06a','#146b38'],B:['#ec5068','#8f1a2c'],a:['#c8f2da','#c8f2da'],b:['#ffd3da','#ffd3da']};
+function ball(g,x,y,r,kind,alpha=1){
+  g.globalAlpha=alpha;g.fillStyle=PAL[kind][0];g.strokeStyle=PAL[kind][1];g.lineWidth=2.5;
+  g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();
+  g.fillStyle='#ffffff88';g.beginPath();g.arc(x-r*.35,y-r*.35,r*.3,0,7);g.fill();g.globalAlpha=1;
+}
+class Sim{
+  constructor(W,H){this.W=W;this.H=H;this.ps=[];this.fx=[]}
+  add(kind,r,x,y,sp=rnd(40,80)){const a=rnd(0,6.283),q={kind,r,x:x??rnd(r,this.W-r),y:y??rnd(r,this.H-r),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,age:0,alpha:1};this.ps.push(q);return q}
+  burst(x,y,c='#f5a623'){this.fx.push({x,y,c,age:0})}
+  count(k){return this.ps.filter(q=>q.kind===k).length}
+  step(dt){
+    const m=reduce?0:dt;
+    for(const q of this.ps){q.age+=dt;q.x+=q.vx*m;q.y+=q.vy*m;
+      if(q.x<q.r){q.x=q.r;q.vx=Math.abs(q.vx)} if(q.x>this.W-q.r){q.x=this.W-q.r;q.vx=-Math.abs(q.vx)}
+      if(q.y<q.r){q.y=q.r;q.vy=Math.abs(q.vy)} if(q.y>this.H-q.r){q.y=this.H-q.r;q.vy=-Math.abs(q.vy)}}
+    for(const f of this.fx)f.age+=dt; this.fx=this.fx.filter(f=>f.age<.6);
+  }
+  draw(g,bg){
+    g.clearRect(0,0,this.W,this.H); if(bg){g.fillStyle=bg;g.fillRect(0,0,this.W,this.H)}
+    for(const f of this.fx){g.globalAlpha=1-f.age/.6;g.strokeStyle=f.c;g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,10+f.age*60,0,7);g.stroke()}
+    g.globalAlpha=1; for(const q of this.ps)ball(g,q.x,q.y,q.r,q.kind,q.alpha);
+  }
+}
+// A 1個が B 2個に分かれる
+function split(sim,q,rB,kB='B'){
+  sim.ps.splice(sim.ps.indexOf(q),1);
+  for(const d of[-1,1]){const b=sim.add(kB,rB,q.x+d*rB,q.y);b.vx=d*rnd(50,90)+q.vx*.3;b.vy=rnd(-40,40)}
+  sim.burst(q.x,q.y);
+}
+
+// 1 表紙：A → 2B が静かに起き続ける
+{
+  const g=cv($('#cover'),0,0,1280,720), sim=new Sim(1280,720);
+  for(let i=0;i<22;i++)sim.add('a',22);
+  LOOP.cover=dt=>{
+    for(const q of sim.ps.filter(q=>q.kind==='a'))if(Math.random()<.05*dt)split(sim,q,15,'b');
+    const bs=sim.ps.filter(q=>q.kind==='b');
+    if(bs.length>24){const o=bs[0];o.alpha-=dt*.8;if(o.alpha<=0){sim.ps.splice(sim.ps.indexOf(o),1);sim.ps.filter(q=>q.kind==='b').length%2||sim.add('a',22)}}
+    sim.step(dt);g.clearRect(0,0,1280,720);g.globalAlpha=.45;
+    for(const q of sim.ps){g.globalAlpha=.4*q.alpha;g.fillStyle=PAL[q.kind][0];g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.fill()}
+    g.globalAlpha=1;
+  };
+  $('#cover').firstChild && $('#cover').prepend($('#cover canvas'));
+}
+
+// 2 速い反応・遅い反応（反応物の色が変わっていく）
+{
+  const mk=(id,k)=>{const g=cv($('#'+id),20,75,510,265), s={g,k,sim:null,t:0,done:0};
+    s.reset=()=>{s.sim=new Sim(510,265);for(let i=0;i<30;i++)s.sim.add('A',14);s.t=0;s.done=0};s.reset();return s};
+  const P=[mk('pfast',1.1),mk('pslow',.05)];
+  LOOP.speed=dt=>{for(const s of P){s.t+=dt;
+    for(const q of s.sim.ps)if(q.kind==='A'&&Math.random()<s.k*dt){q.kind='B';s.sim.burst(q.x,q.y)}
+    if(s.sim.count('A')===0)s.done+=dt;
+    if(s.done>2||s.t>18)s.reset();
+    s.sim.step(dt);s.sim.draw(s.g,'#fbfdfc')}};
+}
+
+// 3 定義：マーカーを引く
+HOOK.def=(sec,s)=>$$('.mkx',sec).forEach(e=>e.classList.toggle('mk',s>=+e.dataset.k));
+
+// 4 A→2B のシミュレーションと濃度グラフ
+{
+  const sec=$('#sim'), g=cv(sec,50,165,470,470), gg=cv(sec,550,165,700,470);
+  const T=9, S={};
+  const reset=()=>{S.sim=new Sim(470,470);for(let i=0;i<60;i++)S.sim.add('A',12);S.t=0;S.acc=0;S.hist=[[0,60,0]];S.run=false};
+  reset();
+  function graph(){
+    const ox=70,oy=420,w=560,h=380,X=t=>ox+t/T*w,Y=n=>oy-n/126*h;
+    gg.clearRect(0,0,700,470);
+    gg.strokeStyle='#333';gg.lineWidth=4;gg.beginPath();gg.moveTo(ox,oy-h-20);gg.lineTo(ox,oy);gg.lineTo(ox+w+20,oy);gg.stroke();
+    gg.fillStyle='#333';gg.beginPath();gg.moveTo(ox+w+36,oy);gg.lineTo(ox+w+18,oy-9);gg.lineTo(ox+w+18,oy+9);gg.fill();
+    gg.beginPath();gg.moveTo(ox,oy-h-36);gg.lineTo(ox-9,oy-h-18);gg.lineTo(ox+9,oy-h-18);gg.fill();
+    gg.font='900 30px "Zen Maru Gothic"';gg.textAlign='right';gg.fillText('濃度',ox-12,oy-h+10);
+    gg.textAlign='center';gg.fillText('時間',ox+w-20,oy+42);gg.fillText('0',ox-18,oy+34);
+    for(const [i,c] of [[1,'#1e8a4a'],[2,'#d6334a']]){
+      gg.strokeStyle=c;gg.lineWidth=7;gg.lineJoin='round';gg.beginPath();
+      S.hist.forEach((r,j)=>j?gg.lineTo(X(r[0]),Y(r[i])):gg.moveTo(X(r[0]),Y(r[i])));gg.stroke();
+      const r=S.hist[S.hist.length-1];gg.fillStyle=c;gg.beginPath();gg.arc(X(r[0]),Y(r[i]),9,0,7);gg.fill();
+    }
+  }
+  HOOK.sim=(sec,s)=>{if(s===0)reset();else S.run=true};
+  LOOP.sim=dt=>{
+    if(S.run&&S.t<T){S.t=Math.min(T,S.t+dt);
+      for(const q of S.sim.ps.filter(q=>q.kind==='A'))if(Math.random()<.33*dt)split(S.sim,q,9);
+      S.acc+=dt;if(S.acc>=.1||S.t>=T){S.acc=0;S.hist.push([S.t,S.sim.count('A'),S.sim.count('B')])}}
+    S.sim.step(dt);S.sim.draw(g,'#f4faf7');graph();
+  };
+}
+
+// 5・7 グラフで Δ を読む
+const G={ox:200,oy:610,w:500,h:440,t1:.3,t2:.75};
+const FN={A:t=>.16+.72*Math.exp(-2.3*t),B:t=>.92*(1-Math.exp(-1.6*t))};
+const gx=t=>G.ox+G.w*t, gy=c=>G.oy-G.h*c;
+const sb=(b,n,fs=22)=>`${b}<tspan dy="9" font-size="${fs}">${n}</tspan><tspan dy="-9"> </tspan>`;
+function buildGraph(sec,X){
+  const f=FN[X], col=X==='A'?'#1e8a4a':'#d6334a', svg=$('svg',sec);
+  const x1=gx(G.t1),x2=gx(G.t2),y1=gy(f(G.t1)),y2=gy(f(G.t2));
+  let d='',seg='';
+  for(let i=0;i<=80;i++){const t=i/80;d+=(i?'L':'M')+gx(t).toFixed(1)+' '+gy(f(t)).toFixed(1)}
+  for(let i=0;i<=30;i++){const t=G.t1+(G.t2-G.t1)*i/30;seg+=(i?'L':'M')+gx(t).toFixed(1)+' '+gy(f(t)).toFixed(1)}
+  const ax=x2+48, up=y2<y1;
+  const dash=(xa,ya,xb,yb)=>`<path d="M${xa} ${ya}L${xb} ${yb}" stroke="#555" stroke-width="3" stroke-dasharray="10 8"/>`;
+  svg.innerHTML=`
+  <g stroke="#333" stroke-width="4" fill="none"><path d="M${G.ox} ${G.oy}H${G.ox+G.w+30}"/><path d="M${G.ox} ${G.oy}V${G.oy-G.h-30}"/></g>
+  <path d="M${G.ox+G.w+48} ${G.oy}l-20-10v20z M${G.ox} ${G.oy-G.h-48}l-10 20h20z" fill="#333"/>
+  <text x="${G.ox-14}" y="${G.oy-G.h-14}" font-size="32" text-anchor="end">濃度</text>
+  <text x="${G.ox+G.w+10}" y="${G.oy+82}" font-size="32" text-anchor="middle">時間</text>
+  <text x="${G.ox-14}" y="${G.oy+36}" font-size="32" text-anchor="end">0</text>
+  <path d="${seg}" stroke="#ffe45c" stroke-width="24" stroke-linecap="round" fill="none" data-s="4"/>
+  <path d="${d}" stroke="${col}" stroke-width="7" fill="none" class="draw" pathLength="1" data-s="0"/>
+  ${X==='A'?`<text x="${gx(1)+12}" y="${gy(f(1))+12}" font-size="36" fill="${col}">[A]</text>`:`<text x="${gx(.92)}" y="${gy(f(.92))-26}" font-size="36" fill="${col}" text-anchor="end">[B]</text>`}
+  <g data-s="1">${dash(x1,G.oy,x1,y1)}${dash(G.ox,y1,x1,y1)}<circle cx="${x1}" cy="${y1}" r="11" fill="${col}"/>
+    <text x="${x1}" y="${G.oy+42}" font-size="34" text-anchor="middle" font-style="italic">${sb('t',1)}</text>
+    <text x="${G.ox-12}" y="${y1+12}" font-size="34" fill="${col}" text-anchor="end">${sb('['+X+']',1)}</text></g>
+  <g data-s="2">${dash(x2,G.oy,x2,y2)}${dash(G.ox,y2,x2,y2)}<circle cx="${x2}" cy="${y2}" r="11" fill="${col}"/>
+    <text x="${x2}" y="${G.oy+42}" font-size="34" text-anchor="middle" font-style="italic">${sb('t',2)}</text>
+    <text x="${G.ox-12}" y="${y2+12}" font-size="34" fill="${col}" text-anchor="end">${sb('['+X+']',2)}</text></g>
+  <g data-s="3"><path d="M${x1} ${G.oy-6}Q${(x1+x2)/2} ${G.oy-70} ${x2} ${G.oy-6}" stroke="#e0641b" stroke-width="5" fill="none"/>
+    <text x="${(x1+x2)/2}" y="${G.oy-50}" font-size="34" fill="#e0641b" text-anchor="middle">Δ<tspan font-style="italic">t</tspan></text></g>
+  <g data-s="4"><path d="M${ax} ${y1}V${y2+(up?22:-22)}" stroke="#e0641b" stroke-width="7"/>
+    <path d="M${ax} ${y2}l-15 ${up?26:-26}h30z" fill="#e0641b"/>
+    <text x="${ax+14}" y="${(y1+y2)/2+12}" font-size="34" fill="#e0641b">Δ[${X}]</text>
+    <circle class="mover" r="13" fill="#fff" stroke="${col}" stroke-width="6"/></g>`;
+  const mover=$('.mover',svg);
+  LOOP[sec.id]=(dt,now)=>{const u=(now%2.4)/2.4, e=u<.8?u/.8:1, t=G.t1+(G.t2-G.t1)*e;mover.setAttribute('cx',gx(t));mover.setAttribute('cy',gy(f(t)))};
+}
+buildGraph($('#gA'),'A');buildGraph($('#gB'),'B');
+
+// 6 マイナスが落ちてくる
+HOOK.vA=(sec,s)=>$('#slotA').classList.toggle('filled',s>=3);
+
+// 9 係数の比：棒が 1：2 で伸びる
+HOOK.ratio=(sec,s)=>{$('#barA').style.width=s>=1?'170px':'0';$('#barB').style.width=s>=1?'340px':'0'};
+{ // 左：A 1個が B 2個に分かれるのをくり返す
+  const g=cv($('#ratio'),40,210,560,300);
+  LOOP.ratio=(dt,now)=>{
+    const u=reduce?1:(now%2.6)/2.6, cx=280, cy=140;
+    g.clearRect(0,0,560,300);
+    if(u<.45){const r=46*(1+.06*Math.sin(u*40));ball(g,cx,cy,r,'A')}
+    else{const e=Math.min(1,(u-.45)/.3), d=20+e*110;
+      if(e<.6){g.globalAlpha=.6-e;g.strokeStyle='#f5a623';g.lineWidth=6;g.beginPath();g.arc(cx,cy,40+e*90,0,7);g.stroke();g.globalAlpha=1}
+      ball(g,cx-d,cy,36,'B');ball(g,cx+d,cy,36,'B')}
+    g.font='900 34px "Zen Maru Gothic"';g.textAlign='center';g.fillStyle='#1d2b2a';
+    g.fillText(u<.45?'A が 1 個':'B が 2 個',cx,cy+110);
+  };
+}
+
+// 10 カウンター（H2O2 2個減るごとに O2 1個）
+{
+  let acc=0,h=0;
+  LOOP.h2o2=dt=>{if(cur!=='h2o2'||s<1)return;acc+=dt;if(acc<.7)return;acc=0;h=(h+2)%42;
+    const H=$('#cH'),O=$('#cO');H.textContent=h;O.textContent=h/2;for(const b of[H,O]){b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick')}};
+}
+
+// 11 濃度と反応の速さ
+{
+  const sec=$('#conc'), g=cv(sec,50,140,610,430), sim=new Sim(610,430), ev=[];let rate=0,tt=0;
+  const fit=()=>{const N=8*+$('#rc').value, as=sim.ps.filter(q=>q.kind==='A');
+    while(sim.ps.filter(q=>q.kind==='A').length<N)sim.add('A',15);
+    for(let i=as.length;i>N;i--)sim.ps.splice(sim.ps.indexOf(as[i-1]),1)};
+  fit();$('#rc').addEventListener('input',fit);
+  LOOP.conc=dt=>{tt+=dt;
+    for(const q of sim.ps){if(q.kind==='A'&&Math.random()<.35*dt){q.kind='B';q.age=0;sim.burst(q.x,q.y);ev.push(tt)}
+      if(q.kind==='B'){q.alpha=Math.max(0,1-q.age/.9)}}
+    for(const q of sim.ps.filter(q=>q.kind==='B'&&q.alpha<=0)){q.kind='A';q.alpha=1;q.x=rnd(15,595);q.y=rnd(15,415)}
+    while(ev.length&&ev[0]<tt-3)ev.shift();
+    rate+=(ev.length/3-rate)*Math.min(1,dt*1.2);
+    $('#rbar').style.width=Math.max(20,rate*38)+'px';
+    sim.step(dt);sim.draw(g,'#f4faf7')};
+}
+
+// 12・13 反応速度式：濃度を変えると v は？
+for(const sec of $$('.law')){
+  const pw=+(sec.dataset.pow||1), r=$('input',sec);
+  const upd=()=>{const m=+r.value,v=m**pw;
+    $('.cb',sec).style.width=90*m+'px';$('.cx',sec).textContent='×'+m;
+    $('.vb',sec).style.width=46*v+'px';$('.vx',sec).textContent='×'+v};
+  r.addEventListener('input',upd);upd();
+}
+
+// 17 反応速度定数
+{
+  const c=$('#kcn'),t=$('#ktm');
+  const upd=(e)=>{const m=+c.value,n=+t.value,k=2.5**n;
+    $('#bk').style.width=60*k+'px';$('#xk').textContent=['','2〜3倍','さらに2〜3倍'][n];
+    $('#bc').style.width=90*m+'px';$('#xc').textContent='×'+m;
+    $('#bv').style.width=22*k*m+'px';
+    if(e&&e.target===c){const rk=$('#rowk');rk.classList.remove('flash');void rk.offsetWidth;rk.classList.add('flash')}};
+  c.addEventListener('input',upd);t.addEventListener('input',upd);upd();
+}
+
+// ---------- 台本 ----------
+const NOTES=[
+'今日は「反応の速さ」を数で表す方法と、反応速度式を学びます。',
+'【クリック1】花火や沈殿の生成は一瞬で進む。【クリック2】さびやセメントの固化はゆっくり。【クリック3】この「速さ」を、どうやって数で表せばいいだろう？',
+'【クリック1】反応速度は、単位時間あたりの反応物の濃度の減少量。【クリック2】「減少量」に注目。【クリック3】または生成物の濃度の増加量で表す。【クリック4】［ ］はモル濃度 mol/L を表す記号。',
+'A → 2B の反応を見てみよう。【クリック1】反応スタート。A が1個消えると B が2個できる。右のグラフに注目。【クリック2】[A] は減り、[B] は増えていく。',
+'反応物 A の濃度のグラフ。【クリック1】時刻 t1 の濃度が [A]1。【クリック2】時刻 t2 の濃度が [A]2。【クリック3】かかった時間 Δt は t2 − t1。【クリック4】濃度の変化 Δ[A] は「後 − 前」で [A]2 − [A]1。【クリック5】A は減ったので、Δ[A] は負の値になる。',
+'【クリック1】分子は濃度の変化（後−前）、分母はかかった時間。【クリック2】でも、このままだと負の値になってしまう。【クリック3】そこで − をつけて正にする。【クリック4】まとめて書くと −Δ[A]/Δt。【クリック5】反応速度は必ず正の値にする。',
+'今度は生成物 B のグラフ。【クリック1】t1 で [B]1。【クリック2】t2 で [B]2。【クリック3】Δt は t2 − t1。【クリック4】Δ[B] も「後 − 前」。【クリック5】B は増えたので Δ[B] は正。',
+'【クリック1】分子は濃度の変化、分母はかかった時間。【クリック2】Δ[B]/Δt。【クリック3】もともと正なので、マイナスはいらない。【クリック4】生成物の増加速度は「生成速度」ともいう。',
+'A → 2B では、同じ時間で…【クリック1】A が 1 mol/L 減ると、B は 2 mol/L 増える。【クリック2】だから vA : vB = 1 : 2。【クリック3】反応速度の比は、反応式の係数の比に等しい。',
+'過酸化水素の分解で確かめよう。H2O2 の分解速度は O2 の生成速度の何倍？【クリック1】係数は 2 と 1。H2O2 が2個減るごとに O2 は1個できる。【クリック2】答えは 2 倍。',
+'ここから後半。反応の速さは何で変わる？スライダーで濃度を大きくしてみよう。【クリック1】線香は空気中ではおだやかに、酸素中では激しく燃える。【クリック2】濃度が大きいほど反応速度は大きい。',
+'反応速度と濃度の関係を表した式を「反応速度式」という。【クリック1】過酸化水素の分解では v = k[H2O2]。k は比例定数。【クリック2】スライダーで濃度を2倍・3倍にすると、v も2倍・3倍。濃度に比例する。',
+'ヨウ化水素の分解。【クリック1】v = k[HI]²。【クリック2】濃度を2倍にすると v は4倍、3倍にすると9倍。モル濃度の2乗に比例する。',
+'2つを比べよう。【クリック1】どちらも係数は 2。【クリック2】なのに、片方は1乗、もう片方は2乗。【クリック3】反応式の係数からは決まらない。',
+'aA + bB → cC の反応速度式は一般に、【クリック1】v = k[A]^x[B]^y と表す。【クリック2】k は反応速度定数、x と y は次数。【クリック3】x と y は実験で求める。ここが一番大事。【クリック4】ほとんどの場合、反応式からは求められない。x = a、y = b とはかぎらない。',
+'実験で x、y を決める例。【クリック1】基準の実験。【クリック2】[A] だけ2倍にすると v は4倍。【クリック3】2のx乗が4だから x = 2。【クリック4】[B] だけ2倍にすると v は2倍。【クリック5】2のy乗が2だから y = 1。【クリック6】v = k[A]²[B]。',
+'比例定数 k を反応速度定数という。温度が一定なら k は一定。濃度のスライダーを動かしてみよう。v は変わるが、k は変わらない。【クリック1】k は濃度には無関係。【クリック2】温度のスライダーを動かすと k が大きくなる。温度が10 K上がるごとに k は2〜3倍になる。',
+'まとめ。【クリック1】反応速度は濃度の変化÷時間。反応物には − をつけて正にする。【クリック2】速度の比は係数の比。【クリック3】反応速度式 v = k[A]^x[B]^y、x と y は実験で求める。【クリック4】k は温度で決まり、濃度には無関係。'
+];
+
+// ---------- 進め方 ----------
+let p=0,s=0,cur='',lastP=-1;
+const max=i=>+(pages[i].dataset.max||0);
+function render(){
+  const sec=pages[p];
+  pages.forEach((e,i)=>e.classList.toggle('cur',i===p));
+  cur=sec.id;
+  if(p!==lastP){$$('[data-s]',sec).forEach(e=>e.classList.remove('on'));void sec.offsetWidth;lastP=p}
+  $$('[data-s]',sec).forEach(e=>e.classList.toggle('on',s>=+e.dataset.s));
+  $$('[data-hide]',sec).forEach(e=>e.classList.toggle('hide',s>=+e.dataset.hide));
+  $$('[data-lit]',sec).forEach(e=>e.classList.toggle('lit',s>=+e.dataset.lit));
+  HOOK[sec.id]?.(sec,s);
+  $('#pg').textContent=`${p+1} / ${pages.length}`;
+  $('#notes').textContent=`p${p+1}　`+NOTES[p];
+  history.replaceState(null,'','#p'+(p+1)+(s?'-'+s:''));
+}
+function next(){if(s<max(p))s++;else if(p<pages.length-1){p++;s=0}else return;render()}
+function prev(){if(s>0)s--;else if(p>0){p--;s=max(p)}else return;render()}
+function full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+const notes=()=>{const n=$('#notes');n.style.display=n.style.display==='block'?'none':'block'};
+stage.addEventListener('click',e=>{if(e.target.closest('.ui'))return;next()});
+$('#next').onclick=next;$('#prev').onclick=prev;$('#full').onclick=full;$('#note').onclick=notes;
+for(const r of $$('input[type=range]'))r.addEventListener('change',()=>r.blur());
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='f'||e.key==='F')full();
+  else if(e.key==='n'||e.key==='N')notes();
+});
+const fit=()=>stage.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`;
+addEventListener('resize',fit);fit();
+const [hp,hs]=location.hash.slice(2).split('-').map(Number); // #p5 や #p5-3（3回クリックした状態）で開ける
+p=Math.min(pages.length-1,Math.max(0,(hp||1)-1));
+s=Math.min(max(p),hs||0);
+render();
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;LOOP[cur]?.(dt,now/1000);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
