@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>反応速度を変える条件</title>
+<meta name="claude:search" content="高校化学「反応速度を変える条件」の授業用スライド（17枚）。クリックや矢印キーで1ステップずつ進み、粒子の衝突シミュレーション、ピストン、粉末と塊、温度スライダー、活性化エネルギーの山を越える粒、エネルギー分布、触媒の経路が動く。濃度・分圧・表面積・温度・触媒と、遷移状態・活性化エネルギーを扱う。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2b2a;--main:#0f8a72;--pale:#e3f4ef;--red:#d8452b;--mark:#ffe45c;--blue:#2f6fd0;--A:#1e8a4a;--B:#d6334a;--org:#e0641b;--gray:#5b6b69}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#111}
+body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:700;color:var(--ink);user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff;overflow:hidden;cursor:pointer}
+section{position:absolute;inset:0;display:none}
+section.cur{display:block;animation:page .45s ease}
+@keyframes page{from{opacity:0}to{opacity:1}}
+sub,sup{font-size:.6em;line-height:0}
+.abs{position:absolute;white-space:nowrap}
+.c{transform:translate(-50%,-50%)}
+.tag{position:absolute;left:36px;top:26px;background:var(--mark);border-radius:14px;padding:4px 22px;font-size:38px;z-index:2}
+.tag.ans{background:linear-gradient(90deg,#e2d3f8,#c6ecfb);color:#d8202a}
+h2{position:absolute;left:0;right:0;top:100px;text-align:center;font-size:52px;font-weight:900;white-space:nowrap}
+.mk{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+.A{color:var(--A)}.B{color:var(--B)}.O{color:var(--org)}.bl{color:var(--blue)}.R{color:var(--red)}.g{color:var(--gray)}
+[data-s]{opacity:0;translate:0 26px;transition:opacity .55s,translate .55s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+[data-s].on{opacity:1;translate:0 0;pointer-events:auto}
+[data-hide]{transition:opacity .4s}
+[data-hide].hide{opacity:0!important}
+svg.layer{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;pointer-events:none}
+svg [data-s]{translate:none}
+svg text{font-family:inherit;font-weight:900}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s ease}
+.draw.on{stroke-dashoffset:0}
+canvas{position:absolute}
+
+/* 表紙 */
+#cover{background:var(--main);color:#fff}
+#cover h1{position:absolute;left:0;right:0;top:220px;text-align:center;font-size:104px;font-weight:900;animation:rise 1s cubic-bezier(.2,1.3,.4,1) both;text-shadow:0 6px 0 #0a5e4e}
+#cover p{position:absolute;left:0;right:0;top:410px;text-align:center;font-size:46px;animation:rise 1s .35s both}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+
+/* 枠 */
+.panel{position:absolute;width:560px;height:410px;border:5px solid var(--main);border-radius:26px;background:var(--pale);overflow:hidden}
+.panel .ph{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:44px;font-weight:900}
+.panel .pc{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:38px}
+.panel .pc b{font-size:50px;color:var(--red);display:inline-block;min-width:80px}
+.legend{font-size:32px}
+.legend i{display:inline-block;width:26px;height:26px;border-radius:50%;vertical-align:-3px;margin:0 6px 0 18px}
+.stamp{position:absolute;border:7px solid var(--red);color:var(--red);background:#fff3f0;border-radius:18px;padding:4px 22px;font-size:44px;font-weight:900;rotate:-8deg;white-space:nowrap}
+.stamp.good{border-color:var(--blue);color:var(--blue);background:#eef4ff}
+.stamp.on{animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{scale:2.4;opacity:0}to{scale:1;opacity:1}}
+.box{position:absolute;border-radius:22px;padding:10px 28px;font-size:40px;white-space:nowrap;line-height:1.4}
+.warn{background:#fff3f0;border:5px solid var(--red);color:var(--red)}
+.okbox{background:#eef4ff;border:5px solid var(--blue);color:var(--blue)}
+.pl{position:absolute;font-size:42px;white-space:nowrap;line-height:1.45}
+.pl small{font-size:34px;color:var(--gray)}
+
+/* 条件カード */
+.qcard{position:absolute;width:550px;height:180px;border-radius:30px;border:6px solid var(--main);background:var(--pale);display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
+.qcard b{font-size:58px;font-weight:900}
+.qcard span{font-size:32px;color:var(--gray)}
+
+/* スライダーと棒 */
+.ui{position:absolute;cursor:default}
+.ui .ul{font-size:38px;margin-bottom:14px;font-weight:900}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;border-radius:10px;background:#d6e6e1;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:58px;height:58px;border-radius:50%;background:var(--main);border:7px solid #fff;box-shadow:0 2px 10px #0006}
+input[type=range]::-moz-range-thumb{width:46px;height:46px;border-radius:50%;background:var(--main);border:7px solid #fff;box-shadow:0 2px 10px #0006}
+.ticks{display:flex;justify-content:space-between;font-size:30px;margin-top:12px;color:var(--gray)}
+.brow{position:absolute;display:flex;align-items:center;gap:16px;white-space:nowrap;font-size:38px;font-weight:900}
+.brow .bar{height:60px;border-radius:12px;transition:width .7s cubic-bezier(.2,1.3,.4,1)}
+.big{font-size:64px;font-weight:900}
+
+/* 問1の棒 */
+.vbar{position:absolute;bottom:130px;width:74px;border-radius:12px 12px 0 0;background:var(--red);height:0;transition:height 1s cubic-bezier(.2,1.3,.4,1)}
+.vbar.on{height:var(--h)}
+.vlab{position:absolute;top:600px;width:110px;text-align:center;font-size:30px;color:var(--gray)}
+.vval{position:absolute;width:110px;text-align:center;font-size:38px;font-weight:900}
+.x2{position:absolute;width:60px;text-align:center;font-size:30px;color:var(--org);font-weight:900}
+
+/* 触媒の種類 */
+.kcard{position:absolute;top:100px;width:580px;height:520px;border-radius:30px;border:6px solid var(--main);background:var(--pale);overflow:hidden}
+.kcard .kt{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:48px;font-weight:900}
+.kcard .kd{position:absolute;left:0;right:0;top:290px;text-align:center;font-size:38px;line-height:1.4;white-space:nowrap}
+.kcard .ke{position:absolute;left:0;right:0;top:405px;text-align:center;font-size:34px;line-height:1.45;color:var(--blue);white-space:nowrap}
+
+/* まとめの表 */
+.trow{position:absolute;left:60px;width:1160px;height:88px;display:flex;align-items:center;border-radius:18px;background:var(--pale);font-size:36px;white-space:nowrap}
+.trow .t1{width:440px;padding-left:24px;font-weight:900}
+.trow .t2{width:560px}
+.trow .t3{width:160px;text-align:center}
+.chip{display:inline-block;border-radius:12px;padding:0 16px;color:#fff;font-size:34px}
+.thead{position:absolute;left:60px;width:1160px;display:flex;font-size:30px;color:var(--gray);white-space:nowrap}
+
+#hud{position:fixed;right:12px;bottom:10px;display:flex;gap:8px;align-items:center;color:#999;font:14px sans-serif;z-index:5;opacity:.2;transition:opacity .3s}
+#hud:hover{opacity:1}
+#hud button{font:14px sans-serif;background:#333;color:#ddd;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}
+#notes{position:fixed;left:50%;bottom:50px;transform:translateX(-50%);width:min(900px,92vw);background:#222e;color:#fff;font:18px/1.7 sans-serif;padding:16px 22px;border-radius:12px;z-index:6;display:none;white-space:pre-wrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 表紙 -->
+<section id="cover" data-max="0">
+  <h1>反応速度を変える条件</h1>
+  <p>濃度・温度・触媒 と 活性化エネルギー</p>
+</section>
+
+<!-- 2 速くするには -->
+<section id="q" data-max="5">
+  <div class="tag">反応の速さ</div>
+  <h2 style="top:24px;left:200px">反応を 速くするには？</h2>
+  <div class="qcard" data-s="1" style="left:70px;top:150px"><b><span class="mk" style="font-size:58px;color:var(--ink)">濃度</span> を大きく</b><span>気体なら 圧力を上げる</span></div>
+  <div class="qcard" data-s="2" style="left:660px;top:150px"><b><span class="mk" style="font-size:58px;color:var(--ink)">温度</span> を上げる</b><span>熱水・加熱</span></div>
+  <div class="qcard" data-s="3" style="left:70px;top:370px"><b><span class="mk" style="font-size:58px;color:var(--ink)">触媒</span> を加える</b><span>例：MnO<sub>2</sub></span></div>
+  <div class="qcard" data-s="4" style="left:660px;top:370px;border-style:dashed"><b>固体の <span class="mk" style="font-size:58px;color:var(--ink)">表面積</span></b><span>粉末にする</span></div>
+  <div class="abs c" data-s="5" style="left:640px;top:635px;font-size:46px">なぜ速くなる？ <span class="R">粒子の目</span> で見てみよう</div>
+</section>
+
+<!-- 3 衝突が必要 -->
+<section id="hit" data-max="2">
+  <div class="tag">反応のしくみ</div>
+  <div class="abs legend" style="left:60px;top:110px"><i style="background:#35b06a;margin-left:0"></i>A<i style="background:#ec5068"></i>B<i style="background:linear-gradient(90deg,#35b06a 50%,#ec5068 50%)"></i>生成物</div>
+  <div class="pl" data-s="1" style="left:660px;top:190px">化学反応が 起こるには<br><span style="font-size:46px">粒子どうしの <span class="mk">衝突</span> が必要</span></div>
+  <div class="pl" data-s="2" style="left:660px;top:400px">衝突回数が 増えるほど<br><span style="font-size:46px" class="R">反応速度は 大きくなる</span></div>
+</section>
+
+<!-- 4 濃度の影響 -->
+<section id="conc" data-max="2">
+  <div class="tag">濃度の影響</div>
+  <div class="panel" id="pLow" style="left:50px;top:110px;height:430px"><div class="ph">低濃度</div><div class="pc">A−B の衝突 <b>0</b> 回</div></div>
+  <div class="panel" id="pHigh" style="left:670px;top:110px;height:430px"><div class="ph">高濃度</div><div class="pc">A−B の衝突 <b>0</b> 回</div></div>
+  <div class="abs c" data-s="1" style="left:640px;top:600px;font-size:46px"><span class="mk">濃度 大 → 衝突回数 増 → 反応速度 大</span></div>
+  <div class="abs c" data-s="2" style="left:640px;top:675px;font-size:36px;color:var(--gray)">例：線香は 空気中より 酸素中で 激しく燃える</div>
+</section>
+
+<!-- 5 a倍・b倍 -->
+<section id="ab" data-max="1">
+  <div class="tag">濃度と衝突</div>
+  <div class="ui" style="left:720px;top:120px;width:480px"><div class="ul"><span class="A">A</span> の濃度</div><input type="range" id="ra" min="1" max="3" step="1" value="1"><div class="ticks"><span>×1</span><span>×2</span><span>×3</span></div></div>
+  <div class="ui" style="left:720px;top:290px;width:480px"><div class="ul"><span class="B">B</span> の濃度</div><input type="range" id="rb" min="1" max="3" step="1" value="1"><div class="ticks"><span>×1</span><span>×2</span><span>×3</span></div></div>
+  <div class="abs" style="left:720px;top:465px;font-size:38px">衝突する組み合わせ</div>
+  <div class="abs big" style="left:720px;top:515px"><span class="A" id="na">1</span> × <span class="B" id="nb">1</span> ＝ <span class="R" id="nab">1</span> 通り</div>
+  <div class="abs c" data-s="1" style="left:640px;top:665px;font-size:44px"><span class="mk">A が <i>a</i> 倍、B が <i>b</i> 倍 → 衝突回数は <i>a</i>×<i>b</i> 倍</span></div>
+</section>
+
+<!-- 6 分圧 -->
+<section id="press" data-max="2">
+  <div class="tag">気体の反応</div>
+  <div class="pl" style="left:640px;top:140px">気体の濃度は <span class="mk">分圧に比例</span></div>
+  <div class="pl" data-s="1" style="left:640px;top:270px">圧力を <span class="R">2倍</span> → 体積 <span class="R">1/2</span></div>
+  <div class="pl" data-s="1" style="left:640px;top:350px;font-size:56px">→ 濃度 <span class="R">2倍</span></div>
+  <div class="pl" data-s="2" style="left:640px;top:480px"><span class="mk">衝突回数が 増える</span><br>→ 反応速度 大</div>
+</section>
+
+<!-- 7 温度の影響 -->
+<section id="temp" data-max="3">
+  <div class="tag">温度の影響</div>
+  <div class="abs legend" style="left:60px;top:105px"><i style="background:#35b06a;margin-left:0"></i>A<i style="background:#ec5068"></i>B<span style="color:var(--org);margin-left:18px">◎ 反応した</span></div>
+  <div class="ui" style="left:720px;top:120px;width:480px"><div class="ul">温度</div><input type="range" id="rt" min="0" max="2" step="1" value="0"><div class="ticks"><span>低い</span><span>　</span><span>高い</span></div></div>
+  <div class="abs" style="left:720px;top:300px;font-size:38px">反応の速さ</div>
+  <div class="brow" style="left:720px;top:350px"><div class="bar" id="tbar" style="background:var(--red);width:30px"></div></div>
+  <div class="pl" data-s="1" style="left:720px;top:440px;font-size:46px"><span class="mk">温度 ↑ → 反応速度 ↑</span></div>
+  <div class="pl" data-s="2" style="left:720px;top:520px;font-size:38px">10 K 上がるごとに<br><span class="R" style="font-size:46px">2〜4 倍</span> になることが多い</div>
+  <div class="abs c" data-s="3" style="left:640px;top:675px;font-size:34px;color:var(--gray)">例：ケミカルライトは 熱水中で 明るく、短時間で 終わる</div>
+</section>
+
+<!-- 8 問1 -->
+<section id="q1" data-max="0">
+  <div class="tag">問1</div>
+  <div class="abs c" style="left:640px;top:230px;font-size:56px">温度が <span class="R">10 K</span> 上がると</div>
+  <div class="abs c" style="left:640px;top:320px;font-size:56px">反応速度が <span class="R">2 倍</span> になる反応がある。</div>
+  <div class="abs c" style="left:640px;top:470px;font-size:60px;font-weight:900">温度を <span class="mk">50 K</span> 上げると、<br></div>
+  <div class="abs c" style="left:640px;top:560px;font-size:60px;font-weight:900">反応速度は もとの <span class="R">何倍</span>？</div>
+</section>
+
+<!-- 9 問1 答え -->
+<section id="a1" data-max="6">
+  <div class="tag ans">問1 の答え</div>
+</section>
+
+<!-- 10 H2 + I2 -->
+<section id="hi" data-max="3">
+  <div class="tag" id="hiTag">H<sub>2</sub> ＋ I<sub>2</sub> → 2HI</div>
+  <svg class="layer"></svg>
+  <div class="abs c" data-s="1" data-hide="2" style="left:640px;top:672px;font-size:42px">全部 バラバラの原子にするには <span class="R">581 kJ</span></div>
+  <div class="abs c" data-s="2" data-hide="3" style="left:640px;top:672px;font-size:42px"><span class="mk">実際は <span class="O">174 kJ</span> あれば 反応が起こる</span></div>
+  <div class="abs c" data-s="3" style="left:640px;top:672px;font-size:42px">この経路で進むとき、山の頂上 ＝ <span class="mk">遷移状態</span></div>
+</section>
+
+<!-- 11 活性化エネルギー -->
+<section id="ea" data-max="3">
+  <div class="tag" id="eaTag">山をこえるには</div>
+  <svg class="layer"></svg>
+  <div class="pl" data-s="2" style="left:880px;top:420px;font-size:38px"><i>E</i><sub>a</sub> を<br>こえられないと<br>反応は <span class="R">進まない</span></div>
+  <div class="abs c" data-s="3" style="left:640px;top:670px;font-size:46px"><span class="mk"><i>E</i><sub>a</sub> が小さいほど 反応速度は 大きい</span></div>
+</section>
+
+<!-- 12 エネルギー分布 -->
+<section id="dist" data-max="2">
+  <div class="tag">温度と <i>E</i><sub>a</sub></div>
+  <div class="ui" style="left:880px;top:120px;width:340px"><div class="ul">温度</div><input type="range" id="rd" min="0" max="2" step="1" value="0"><div class="ticks"><span>低温</span><span>　</span><span>高温</span></div></div>
+  <div class="abs" style="left:880px;top:300px;font-size:34px"><i>E</i><sub>a</sub> をこえる 分子の割合</div>
+  <div class="brow" style="left:880px;top:350px"><div class="bar" id="dbar" style="background:var(--red);width:30px"></div></div>
+  <div class="pl" data-s="1" style="left:880px;top:440px;font-size:40px">高温ほど<br><span class="R">反応できる分子</span><br>が 増える</div>
+  <div class="abs c" data-s="2" style="left:640px;top:672px;font-size:42px"><span class="mk">衝突回数の増加より、こちらが 主な理由</span></div>
+</section>
+
+<!-- 13 触媒 -->
+<section id="cat" data-max="4">
+  <div class="tag" id="catTag">過酸化水素水</div>
+  <div class="abs" style="left:470px;top:120px;font-size:58px;font-weight:900">2H<sub>2</sub>O<sub>2</sub> <span style="position:relative;display:inline-block">⟶<span class="O" style="position:absolute;left:50%;top:-34px;transform:translateX(-50%);font-size:30px">MnO<sub>2</sub></span></span> 2H<sub>2</sub>O ＋ O<sub>2</sub></div>
+  <div class="abs" data-hide="1" style="left:470px;top:250px;font-size:38px;color:var(--gray)">クリックで MnO<sub>2</sub> を加える</div>
+  <div class="pl" data-s="1" style="left:470px;top:240px">O<sub>2</sub> が <span class="R">激しく</span> 発生！</div>
+  <div class="box okbox" data-s="2" style="left:470px;top:330px;font-size:40px">反応の前後で <b>自身は 変化しない</b><br>反応速度を <span class="mk" style="color:var(--ink)">大きくする</span> 物質 ＝ <b class="R">触媒</b></div>
+  <div class="pl" data-s="3" style="left:470px;top:500px;font-size:38px">MnO<sub>2</sub> は 反応のあとも 残っている</div>
+  <div class="pl" data-s="4" style="left:470px;top:580px;font-size:38px">生体内では <span class="mk">酵素</span> が 代表的な触媒</div>
+</section>
+
+<!-- 14 触媒と活性化エネルギー -->
+<section id="catE" data-max="3">
+  <div class="tag">触媒と <i>E</i><sub>a</sub></div>
+  <svg class="layer"></svg>
+  <div class="abs" data-s="2" style="left:560px;top:88px;font-size:40px"><span class="mk"><i>E</i><sub>a</sub> の小さい 別の経路 で進む</span></div>
+  <div class="box warn" data-s="3" style="left:880px;top:500px;font-size:36px">反応エンタルピー<br>Δ<i>H</i> は 変わらない</div>
+</section>
+
+<!-- 15 触媒の種類 -->
+<section id="kind" data-max="3">
+  <div class="kcard" id="kHomo" data-s="1" style="left:40px"><div class="kt">均一触媒</div><div class="kd">反応物と <span class="mk">均一に 混じる</span></div><div class="ke">例：Fe<sup>3+</sup>（FeCl<sub>3</sub> 水溶液）<br>生体内の 酵素</div></div>
+  <div class="kcard" id="kHete" data-s="2" style="left:660px"><div class="kt">不均一触媒</div><div class="kd">混じらず <span class="mk">表面で</span> はたらく</div><div class="ke">例：MnO<sub>2</sub>（固体）<br>気体・液体に加える 固体触媒</div></div>
+  <div class="abs c" data-s="3" style="left:640px;top:672px;font-size:42px">固体触媒は <span class="mk">表面積が大きいほど</span> 作用が大きい</div>
+  <div class="tag">触媒の種類</div>
+</section>
+
+<!-- 16 表面積 -->
+<section id="surf" data-max="4">
+  <div class="tag">固体の表面積</div>
+  <div class="panel" id="sBlock" style="left:50px;top:100px;height:380px"><div class="ph">かたまり</div><div class="pc">衝突 <b>0</b> 回</div></div>
+  <div class="panel" id="sPow" style="left:670px;top:100px;height:380px"><div class="ph">細かくした</div><div class="pc">衝突 <b>0</b> 回</div></div>
+  <div class="abs c" data-s="1" style="left:640px;top:530px;font-size:44px"><span class="mk">表面積 大 → 衝突回数 増 → 反応速度 大</span></div>
+  <div class="abs c" data-s="2" style="left:640px;top:600px;font-size:38px">例：Mg と塩酸 → <span class="R">粉末</span> の方が 激しく H<sub>2</sub> が出る</div>
+  <div class="box warn c" data-s="3" style="left:640px;top:668px;font-size:36px;padding:4px 24px">⚠ ただし 発生する気体の 総量は 変わらない</div>
+  <div class="abs" data-s="4" style="left:880px;top:30px;font-size:32px;color:var(--gray)">粉塵爆発 も 同じ理由</div>
+</section>
+
+<!-- 17 まとめ -->
+<section id="sum" data-max="4">
+  <div class="tag">まとめ</div>
+  <div class="abs c" style="left:640px;top:130px;font-size:72px;font-weight:900"><i>v</i> ＝ <i class="O">k</i> <span class="bl">[A]</span></div>
+  <div class="thead" style="top:180px"><span style="width:440px;padding-left:24px">条件</span><span style="width:560px">なぜ 速くなる？</span><span style="width:160px;text-align:center">大きくなる</span></div>
+  <div class="trow" data-s="1" style="top:225px"><span class="t1">濃度（気体は 圧力）↑</span><span class="t2">衝突回数が 増える</span><span class="t3"><span class="chip" style="background:var(--blue)">[A]</span></span></div>
+  <div class="trow" data-s="2" style="top:328px"><span class="t1">温度 ↑</span><span class="t2"><i>E</i><sub>a</sub> をこえる 粒子の割合が 増える</span><span class="t3"><span class="chip" style="background:var(--org)"><i>k</i></span></span></div>
+  <div class="trow" data-s="3" style="top:431px"><span class="t1">触媒を 加える</span><span class="t2"><i>E</i><sub>a</sub> が小さい 経路で 進む</span><span class="t3"><span class="chip" style="background:var(--org)"><i>k</i></span></span></div>
+  <div class="trow" data-s="4" style="top:534px"><span class="t1">固体の 表面積 ↑</span><span class="t2">衝突回数が 増える</span><span class="t3"><span class="chip" style="background:var(--gray)">衝突</span></span></div>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="hud"><span id="pg"></span><button id="prev">◀</button><button id="next">▶</button><button id="note">台本 (N)</button><button id="full">全画面 (F)</button></div>
+
+<script>
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const stage=$('#stage'), pages=$$('section');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(location.search.includes('shot'))document.head.insertAdjacentHTML('beforeend','<style>*{transition:none!important;animation:none!important}</style>');
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const HOOK={}, LOOP={};
+let cur='', s=0;
+
+// ---------- canvas と粒子 ----------
+function cv(parent,x,y,w,h,first){
+  const c=document.createElement('canvas');c.width=w*2;c.height=h*2;
+  Object.assign(c.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  first?parent.prepend(c):parent.appendChild(c);const g=c.getContext('2d');g.scale(2,2);return g;
+}
+const PAL={A:['#35b06a','#146b38'],B:['#ec5068','#8f1a2c'],H:['#4aa3e0','#1c5f93'],S:['#9aa3a1','#4c5554'],K:['#f0a030','#a0600a'],a:['#c8f2da','#c8f2da'],b:['#ffd3da','#ffd3da'],D:['#3a3a3a','#111']};
+function ball(g,x,y,r,kind,alpha=1){
+  g.globalAlpha=alpha;g.fillStyle=PAL[kind][0];g.strokeStyle=PAL[kind][1];g.lineWidth=2.5;
+  g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();
+  g.fillStyle='#ffffff88';g.beginPath();g.arc(x-r*.35,y-r*.35,r*.3,0,7);g.fill();g.globalAlpha=1;
+}
+class Sim{
+  constructor(W,H){this.W=W;this.H=H;this.ps=[];this.fx=[]}
+  add(kind,r,x,y,sp=rnd(50,90)){const a=rnd(0,6.283),q={kind,r,x:x??rnd(r,this.W-r),y:y??rnd(r,this.H-r),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,age:0,alpha:1,glow:0};this.ps.push(q);return q}
+  burst(x,y,c='#f5a623'){this.fx.push({x,y,c,age:0})}
+  count(k){return this.ps.filter(q=>q.kind===k).length}
+  step(dt){
+    const m=reduce?0:dt;
+    for(const q of this.ps){q.age+=dt;q.glow=Math.max(0,q.glow-dt*2);if(q.fixed)continue;q.x+=q.vx*m;q.y+=q.vy*m;
+      if(q.x<q.r){q.x=q.r;q.vx=Math.abs(q.vx)} if(q.x>this.W-q.r){q.x=this.W-q.r;q.vx=-Math.abs(q.vx)}
+      if(q.y<q.r){q.y=q.r;q.vy=Math.abs(q.vy)} if(q.y>this.H-q.r){q.y=this.H-q.r;q.vy=-Math.abs(q.vy);q.floor=1}}
+    for(const f of this.fx)f.age+=dt; this.fx=this.fx.filter(f=>f.age<.6);
+  }
+  // 粒子どうしの弾性衝突。onHit(a,b,強さ) を呼ぶ
+  collide(onHit){
+    const ps=this.ps;
+    for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const a=ps[i],b=ps[j];
+      if(a.fixed&&b.fixed)continue;
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;
+      if(d>0&&d<m){const nx=dx/d,ny=dy/d,rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny,ov=m-d;
+        if(a.fixed){b.x+=nx*ov;b.y+=ny*ov}else if(b.fixed){a.x-=nx*ov;a.y-=ny*ov}
+        else{a.x-=nx*ov/2;a.y-=ny*ov/2;b.x+=nx*ov/2;b.y+=ny*ov/2}
+        if(rv<0){
+          if(a.fixed){b.vx-=2*rv*nx;b.vy-=2*rv*ny}else if(b.fixed){a.vx+=2*rv*nx;a.vy+=2*rv*ny}
+          else{a.vx+=rv*nx;a.vy+=rv*ny;b.vx-=rv*nx;b.vy-=rv*ny}
+          onHit&&onHit(a,b,-rv,(a.x+b.x)/2,(a.y+b.y)/2)}}}
+  }
+  draw(g,bg){
+    g.clearRect(0,0,this.W,this.H); if(bg){g.fillStyle=bg;g.fillRect(0,0,this.W,this.H)}
+    for(const f of this.fx){g.globalAlpha=1-f.age/.6;g.strokeStyle=f.c;g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,10+f.age*60,0,7);g.stroke()}
+    g.globalAlpha=1; for(const q of this.ps){ball(g,q.x,q.y,q.r,q.kind,q.alpha);
+      if(q.glow>0){g.globalAlpha=q.glow;g.strokeStyle='#f5a623';g.lineWidth=5;g.beginPath();g.arc(q.x,q.y,q.r+4,0,7);g.stroke();g.globalAlpha=1}}
+  }
+}
+const isAB=(a,b)=>(a.kind==='A'&&b.kind==='B')||(a.kind==='B'&&b.kind==='A');
+
+// ---------- SVG の部品 ----------
+const bump=u=>u<=0?0:u>=1?1:(1-Math.cos(Math.PI*u))/2;
+function hill(x0,x1,yR,yT,yP){
+  const f=t=>t<.5?yR+(yT-yR)*bump((t-.12)/.38):yP+(yT-yP)*(1-bump((t-.5)/.38));
+  const X=t=>x0+(x1-x0)*t; let d='';
+  for(let i=0;i<=160;i++){const t=i/160;d+=(i?'L':'M')+X(t).toFixed(1)+' '+f(t).toFixed(1)}
+  return {d,f,X};
+}
+function axes(x0,y0,x1,yTop,xl,yl){
+  return `<g stroke="#333" stroke-width="4" fill="none"><path d="M${x0} ${y0}H${x1}"/><path d="M${x0} ${y0}V${yTop}"/></g>
+  <path d="M${x1+18} ${y0}l-20-10v20z M${x0} ${yTop-18}l-10 20h20z" fill="#333"/>
+  <text x="${x1}" y="${y0+40}" font-size="30" text-anchor="end">${xl}</text>
+  <text x="${x0-34}" y="${(y0+yTop)/2}" font-size="30" text-anchor="middle" style="writing-mode:vertical-rl" dominant-baseline="middle">${yl}</text>`;
+}
+function varrow(x,y1,y2,c,w=6){const dir=y2<y1?1:-1;
+  return `<path d="M${x} ${y1}V${y2+dir*20}" stroke="${c}" stroke-width="${w}"/><path d="M${x} ${y2}l-13 ${dir*24}h26z" fill="${c}"/>`}
+const dash=(x1,y1,x2,y2,c='#888')=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="3" stroke-dasharray="10 8"/>`;
+const EA=(fs=34)=>`<tspan font-style="italic">E</tspan><tspan dy="8" font-size="${fs*.62}">a</tspan><tspan dy="-8"> </tspan>`;
+const svgBall=(id,c)=>`<g id="${id}"><circle r="18" fill="${c}" stroke="#0005" stroke-width="3"/><circle r="6" cx="-6" cy="-6" fill="#fff9"/><text class="bl" y="-30" font-size="28" text-anchor="middle"></text></g>`;
+function place(gEl,H,t,txt,col){const x=H.X(t),y=H.f(t)-20;gEl.setAttribute('transform',`translate(${x} ${y})`);
+  const tx=$('text',gEl);tx.textContent=txt;tx.setAttribute('fill',col);$('circle',gEl).setAttribute('fill',col)}
+
+// 1 表紙：A と B が衝突して反応し続ける
+{
+  const g=cv($('#cover'),0,0,1280,720,true), sim=new Sim(1280,720);
+  for(let i=0;i<14;i++){sim.add('A',20);sim.add('B',20)}
+  LOOP.cover=dt=>{
+    sim.step(dt);sim.collide((a,b,v,x,y)=>{if(isAB(a,b)&&v>110)sim.burst(x,y,'#ffffff')});
+    g.clearRect(0,0,1280,720);
+    for(const f of sim.fx){g.globalAlpha=.6*(1-f.age/.6);g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,10+f.age*70,0,7);g.stroke()}
+    for(const q of sim.ps){g.globalAlpha=.35;g.fillStyle=PAL[q.kind][0];g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.fill()}
+    g.globalAlpha=1;
+  };
+}
+
+// 3 衝突 → 生成物
+{
+  const g=cv($('#hit'),40,160,580,440);
+  LOOP.hit=(dt,now)=>{
+    const u=reduce?.3:(now%3.2)/3.2, cy=200;
+    g.clearRect(0,0,580,440);g.fillStyle='#f4faf7';g.beginPath();g.roundRect(0,0,580,440,24);g.fill();
+    g.font='900 34px "Zen Maru Gothic"';g.textAlign='center';g.fillStyle='#1d2b2a';
+    if(u<.4){const e=u/.4, d=210-170*e;ball(g,290-d,cy,40,'A');ball(g,290+d,cy,40,'B');
+      g.fillText('近づいて…',290,cy+120)}
+    else if(u<.55){const e=(u-.4)/.15;g.globalAlpha=1-e;g.strokeStyle='#f5a623';g.lineWidth=8;g.beginPath();g.arc(290,cy,40+e*120,0,7);g.stroke();g.globalAlpha=1;
+      ball(g,250,cy,40,'A');ball(g,330,cy,40,'B');g.fillStyle='#d8452b';g.fillText('衝突！',290,cy+120)}
+    else{const e=Math.min(1,(u-.55)/.3), y=cy+e*0, r=-e*.6;
+      g.save();g.translate(290,y);g.rotate(r);ball(g,-34,0,40,'A');ball(g,34,0,40,'B');g.restore();
+      g.fillStyle='#1d2b2a';g.fillText('生成物 ができた',290,cy+120)}
+  };
+}
+
+// 4 濃度：低濃度・高濃度で衝突回数を数える
+{
+  const mk=(id,n)=>{const g=cv($('#'+id),20,70,510,270), b=$('#'+id+' .pc b'), S={g,b,n};
+    S.reset=()=>{S.sim=new Sim(510,270);for(let i=0;i<n;i++){S.sim.add('A',15,null,null,90);S.sim.add('B',15,null,null,90)}S.cnt=0;b.textContent=0};S.reset();return S};
+  const P=[mk('pLow',3),mk('pHigh',9)];
+  HOOK.conc=(sec,st)=>{if(st===0)P.forEach(S=>S.reset())};
+  LOOP.conc=dt=>{for(const S of P){S.sim.step(dt);
+    S.sim.collide((a,b,v,x,y)=>{if(isAB(a,b)){S.sim.burst(x,y);S.cnt++;S.b.textContent=S.cnt}});
+    S.sim.draw(S.g,'#fbfdfc')}};
+}
+
+// 5 A を a倍、B を b倍：衝突の組み合わせの線
+{
+  const sec=$('#ab'), g=cv(sec,40,120,620,480), sim=new Sim(620,480);
+  const fit=()=>{const a=+$('#ra').value,b=+$('#rb').value;
+    for(const [k,n] of [['A',a*2],['B',b*2]]){const qs=sim.ps.filter(q=>q.kind===k);
+      for(let i=qs.length;i<n;i++)sim.add(k,22);for(let i=qs.length;i>n;i--)sim.ps.splice(sim.ps.indexOf(qs[i-1]),1)}
+    $('#na').textContent=a;$('#nb').textContent=b;$('#nab').textContent=a*b;
+    const e=$('#nab');e.style.animation='none';void e.offsetWidth;e.style.animation='pop .5s'};
+  document.head.insertAdjacentHTML('beforeend','<style>@keyframes pop{from{scale:1.6}to{scale:1}}#nab{display:inline-block}</style>');
+  fit();$('#ra').addEventListener('input',fit);$('#rb').addEventListener('input',fit);
+  LOOP.ab=(dt,now)=>{sim.step(dt);sim.collide((a,b,v,x,y)=>{if(isAB(a,b))sim.burst(x,y)});
+    g.clearRect(0,0,620,480);g.fillStyle='#f4faf7';g.beginPath();g.roundRect(0,0,620,480,24);g.fill();
+    const As=sim.ps.filter(q=>q.kind==='A'),Bs=sim.ps.filter(q=>q.kind==='B');
+    g.strokeStyle='#f0b400';g.lineWidth=3;g.setLineDash([8,8]);g.lineDashOffset=-now*30;g.globalAlpha=.75;
+    for(const a of As)for(const b of Bs){g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+    g.setLineDash([]);g.globalAlpha=1;
+    for(const f of sim.fx){g.globalAlpha=1-f.age/.6;g.strokeStyle=f.c;g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,10+f.age*60,0,7);g.stroke()}
+    g.globalAlpha=1;for(const q of sim.ps)ball(g,q.x,q.y,q.r,q.kind)};
+}
+
+// 6 ピストンで圧縮
+{
+  const sec=$('#press'), g=cv(sec,70,110,500,560), W=400, FULL=360, BOT=480, X0=50;
+  const sim=new Sim(W,FULL);for(let i=0;i<7;i++){sim.add('A',14,null,null,110);sim.add('B',14,null,null,110)}
+  let target=FULL, w=1;
+  HOOK.press=(sec,st)=>{target=st>=1?FULL/2:FULL;w=st>=1?2:1;if(st===0){sim.H=FULL}};
+  LOOP.press=dt=>{
+    sim.H+= (target-sim.H)*Math.min(1,dt*3); if(reduce)sim.H=target;
+    sim.step(dt);sim.collide((a,b,v,x,y)=>{if(isAB(a,b))sim.burst(x,y)});
+    g.clearRect(0,0,500,560);
+    const top=BOT-sim.H;
+    g.fillStyle='#fde8ee';g.fillRect(X0,top,W,sim.H);
+    g.save();g.translate(X0,top);g.beginPath();g.rect(0,0,W,sim.H);g.clip();
+    for(const f of sim.fx){g.globalAlpha=1-f.age/.6;g.strokeStyle=f.c;g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,10+f.age*60,0,7);g.stroke()}
+    g.globalAlpha=1;for(const q of sim.ps)ball(g,q.x,q.y,q.r,q.kind);g.restore();
+    g.fillStyle='#6b7573';g.fillRect(X0-6,top-26,W+12,26);              // ピストン
+    for(let i=0;i<w;i++){const bx=X0+W/2-(w*90+(w-1)*16)/2+i*106;g.fillStyle='#8a9492';g.fillRect(bx,top-26-70,90,70);
+      g.fillStyle='#fff';g.font='900 26px "Zen Maru Gothic"';g.textAlign='center';g.fillText('おもり',bx+45,top-50)}
+    g.strokeStyle='#333';g.lineWidth=7;g.beginPath();g.moveTo(X0-10,40);g.lineTo(X0-10,BOT+6);g.lineTo(X0+W+10,BOT+6);g.lineTo(X0+W+10,40);g.stroke();
+    g.fillStyle='#1d2b2a';g.font='900 30px "Zen Maru Gothic"';g.textAlign='center';g.fillText('体積 '+(sim.H<FULL*.6?'1/2':'1'),X0+W/2,BOT+46);
+  };
+}
+
+// 7 表面積：かたまり と 細かくした固体
+{
+  const mk=(id,blocks)=>{const g=cv($('#'+id),20,65,510,240), b=$('#'+id+' .pc b'), S={g,b};
+    S.reset=()=>{const sim=new Sim(510,240);S.sim=sim;S.cnt=0;b.textContent=0;
+      for(const [cx,cy,n] of blocks)for(let i=0;i<n;i++)for(let j=0;j<n;j++){const q=sim.add('S',13,cx+(i-(n-1)/2)*26,cy+(j-(n-1)/2)*26,0);q.fixed=1;q.vx=q.vy=0}
+      for(let i=0;i<16;i++){let q;do{q=sim.add('H',9,null,null,140)}while(sim.ps.some(o=>o.fixed&&Math.hypot(o.x-q.x,o.y-q.y)<24)&&sim.ps.pop())}};
+    S.reset();return S};
+  const P=[mk('sBlock',[[255,120,4]]),mk('sPow',[0,1,2,3].flatMap(i=>[0,1,2,3].map(j=>[75+i*120,35+j*55,1])))];
+  HOOK.surf=(sec,st)=>{if(st===0)P.forEach(S=>S.reset())};
+  LOOP.surf=dt=>{for(const S of P){S.sim.step(dt);
+    S.sim.collide((a,b,v,x,y)=>{const sol=a.fixed?a:b.fixed?b:null;if(sol&&(a.kind==='H'||b.kind==='H')){sol.glow=1;S.cnt++;S.b.textContent=S.cnt}});
+    S.sim.draw(S.g,'#fbfdfc')}};
+}
+
+// 8 温度：速く動くほど 反応する衝突が増える
+{
+  const sec=$('#temp'), g=cv(sec,40,150,640,470), sim=new Sim(640,470), ev=[];let rate=0,tt=0,sc=1;
+  for(let i=0;i<10;i++){sim.add('A',15,null,null,rnd(40,110));sim.add('B',15,null,null,rnd(40,110))}
+  const SC=[1,1.7,2.5];
+  $('#rt').addEventListener('input',()=>{const n=SC[+$('#rt').value],k=n/sc;sc=n;for(const q of sim.ps){q.vx*=k;q.vy*=k}});
+  LOOP.temp=dt=>{tt+=dt;sim.step(dt);
+    sim.collide((a,b,v,x,y)=>{if(isAB(a,b)&&v>175){sim.burst(x,y,'#e0641b');a.glow=b.glow=1;ev.push(tt)}});
+    while(ev.length&&ev[0]<tt-4)ev.shift();
+    rate+=(ev.length/4-rate)*Math.min(1,dt*1.5);
+    $('#tbar').style.width=Math.min(480,Math.max(20,rate*60))+'px';
+    sim.draw(g,'#f4faf7')};
+}
+
+// 10 問1の答え：2倍ずつ 5回
+{
+  const sec=$('#a1'); let h='';
+  const V=[1,2,4,8,16,32], x=i=>90+i*110;
+  V.forEach((v,i)=>{const st=i?` data-s="${i}"`:'';
+    h+=`<div class="vbar"${i?'':' id="b0"'} data-v="${i}" style="left:${x(i)+18}px;--h:${Math.max(10,v*13)}px;background:${i===5?'var(--red)':'#ec8a6f'}"></div>`;
+    h+=`<div class="vval"${st} style="left:${x(i)}px;top:${590-Math.max(10,v*13)-60}px">${v}</div>`;
+    h+=`<div class="vlab" style="left:${x(i)}px">${i?'+'+i*10+' K':'もと'}</div>`;
+    if(i)h+=`<div class="x2"${st} style="left:${x(i)-30}px;top:${590-Math.max(10,v*13)-100}px">×2</div>`;});
+  h+=`<div class="abs" data-s="6" style="left:800px;top:200px;font-size:46px">2 × 2 × 2 × 2 × 2</div>
+      <div class="abs" data-s="6" style="left:800px;top:290px;font-size:76px;font-weight:900">＝ 2<sup>5</sup> ＝ <span class="R">32</span></div>
+      <div class="stamp" data-s="6" style="left:880px;top:450px;font-size:60px">32 倍</div>
+      <div class="abs" style="left:800px;top:120px;font-size:34px;color:var(--gray)">10 K ごとに ×2</div>`;
+  sec.insertAdjacentHTML('beforeend',h);
+  HOOK.a1=(sec,st)=>$$('.vbar',sec).forEach(e=>e.classList.toggle('on',st>=+e.dataset.v));
+}
+
+// 11 活性化エネルギーの山
+{
+  const sec=$('#ea'), svg=$('svg',sec), H=hill(120,800,430,190,540), px=H.X(.5);
+  svg.innerHTML=`${axes(110,590,820,110,'反応経路','エネルギー')}
+    <path d="${H.d}" stroke="#1d2b2a" stroke-width="7" fill="none"/>
+    <text x="130" y="${430+42}" font-size="32">反応物</text>
+    <text x="800" y="${540-16}" font-size="32" text-anchor="end">生成物</text>
+    <g><circle cx="${px}" cy="190" r="12" fill="#d8452b"/>
+      <text x="${px}" y="150" font-size="36" text-anchor="middle" fill="#d8452b">遷移状態（活性化状態）</text></g>
+    <g data-s="1">${dash(200,430,850,430)}${dash(px,190,850,190)}${varrow(830,430,190,'#e0641b')}
+      <text x="855" y="290" font-size="36" fill="#e0641b">活性化エネルギー</text>
+      <text x="855" y="340" font-size="40" fill="#e0641b">${EA(40)}</text></g>
+    ${svgBall('eaBall','#4aa3e0')}`;
+  const bl=$('#eaBall',svg);
+  LOOP.ea=(dt,now)=>{const u=reduce?4:now%6;
+    if(u<2.4){const e=Math.sin(Math.PI*u/2.4);place(bl,H,.04+.27*e,'エネルギー不足…','#2f6fd0')}
+    else{const e=(u-2.4)/3.6, t=.04+.91*(e<.5?2*e*e:1-2*(1-e)*(1-e));place(bl,H,t,t>.5?'こえた！':'','#d8452b')}};
+}
+
+HOOK.ea=(sec,st)=>{const t=$('#eaTag');t.classList.toggle('ans',st>=1);t.textContent=st>=1?'活性化エネルギー':'山をこえるには'};
+
+// 12 H2 + I2 の例（数値は授業ノートの図より）
+{
+  const sec=$('#hi'), svg=$('svg',sec), k=350/581, yR=500, yT=yR-174*k, yP=yR+9*k, yTop=yR-581*k;
+  const H=hill(140,820,yR,yT,yP), px=H.X(.5);
+  const mol=(x,y,c,r,n)=>[...Array(n)].map((_,i)=>`<circle cx="${x+i*r*1.7}" cy="${y}" r="${r}" fill="${c}" stroke="#0004" stroke-width="2"/>`).join('');
+  svg.innerHTML=`${axes(110,600,840,110,'反応経路','エネルギー')}
+    <path d="M140 ${yR}H215" stroke="#d6334a" stroke-width="7"/>
+    <text x="150" y="${yR+44}" font-size="32">H<tspan dy="8" font-size="20">2</tspan><tspan dy="-8">(気)＋I</tspan><tspan dy="8" font-size="20">2</tspan><tspan dy="-8">(気)</tspan></text>
+    ${mol(170,yR-30,'#4aa3e0',11,2)}${mol(220,yR-34,'#9b4fb0',17,2)}
+    <g data-s="2">${dash(215,yR,560,yR)}${dash(px-70,yT,px+70,yT)}${varrow(px,yR,yT,'#e0641b')}
+      <text x="${px-18}" y="${(yR+yT)/2+24}" font-size="34" fill="#e0641b" text-anchor="end">174 kJ</text></g>
+    <g data-s="3"><path d="${H.d}" stroke="#d6334a" stroke-width="7" fill="none" class="draw" pathLength="1" data-s="3"/>
+      <circle cx="${px}" cy="${yT}" r="11" fill="#d6334a"/>
+      <text x="${px+24}" y="${yT-30}" font-size="32" fill="#d6334a">遷移状態（活性化状態）</text>
+      <text x="830" y="${yP+44}" font-size="32" text-anchor="end">2HI(気)</text></g>
+    <g data-s="1"><path d="M140 ${yTop}H470" stroke="#1d2b2a" stroke-width="5"/>
+      <text x="150" y="${yTop-16}" font-size="32">2H(気)＋2I(気)</text>
+      ${mol(490,yTop,'#4aa3e0',11,1)}${mol(520,yTop,'#4aa3e0',11,1)}${mol(565,yTop,'#9b4fb0',17,1)}${mol(610,yTop,'#9b4fb0',17,1)}
+      ${varrow(180,yR,yTop,'#1d2b2a')}
+      <text x="198" y="${(yR+yTop)/2-10}" font-size="34">581 kJ</text>
+      <text x="198" y="${(yR+yTop)/2+28}" font-size="26" fill="#5b6b69">結合エネルギーの和</text></g>`;
+}
+
+HOOK.hi=(sec,st)=>{const t=$('#hiTag');t.classList.toggle('ans',st>=3);t.innerHTML=st>=3?'遷移状態':'H<sub>2</sub> ＋ I<sub>2</sub> → 2HI'};
+
+// 13 エネルギー分布
+{
+  const sec=$('#dist'), g=cv(sec,40,110,820,530), ox=90,oy=450,w=690,Emax=10,Ea=4.5;
+  const T=[1,1.4,1.8]; let Tn=1;
+  const f=(E,t)=>1.128*Math.pow(t,-1.5)*Math.sqrt(E)*Math.exp(-E/t);
+  const frac=t=>{let a=0;for(let E=Ea;E<30;E+=.01)a+=f(E,t)*.01;return a};
+  const X=E=>ox+E/Emax*w, Y=v=>oy-v*720;
+  const curve=(t,col,lw,dashp)=>{g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dashp||[]);g.beginPath();
+    for(let i=0;i<=300;i++){const E=i/300*Emax;i?g.lineTo(X(E),Y(f(E,t))):g.moveTo(X(E),Y(f(E,t)))}g.stroke();g.setLineDash([])};
+  LOOP.dist=dt=>{
+    const tg=T[+$('#rd').value]; Tn+= (tg-Tn)*Math.min(1,dt*3); if(reduce)Tn=tg;
+    g.clearRect(0,0,820,530);
+    g.fillStyle='rgba(216,69,43,.35)';g.beginPath();g.moveTo(X(Ea),oy);
+    for(let E=Ea;E<=Emax;E+=.02)g.lineTo(X(E),Y(f(E,Tn)));g.lineTo(X(Emax),oy);g.fill();
+    if(Tn>1.05)curve(1,'#2f6fd0',4,[10,8]);
+    curve(Tn,Tn>1.05?'#d8452b':'#2f6fd0',7);
+    g.strokeStyle='#333';g.lineWidth=4;g.beginPath();g.moveTo(ox,40);g.lineTo(ox,oy);g.lineTo(ox+w+20,oy);g.stroke();
+    g.fillStyle='#333';g.beginPath();g.moveTo(ox+w+36,oy);g.lineTo(ox+w+16,oy-10);g.lineTo(ox+w+16,oy+10);g.fill();
+    g.beginPath();g.moveTo(ox,24);g.lineTo(ox-10,44);g.lineTo(ox+10,44);g.fill();
+    g.strokeStyle='#e0641b';g.lineWidth=4;g.setLineDash([10,8]);g.beginPath();g.moveTo(X(Ea),60);g.lineTo(X(Ea),oy);g.stroke();g.setLineDash([]);
+    g.font='900 30px "Zen Maru Gothic"';g.fillStyle='#1d2b2a';g.textAlign='right';g.fillText('分子の運動エネルギー',ox+w+20,oy+44);
+    g.textAlign='center';[...'分子の数の割合'].forEach((ch,i)=>g.fillText(ch,ox-62,110+i*34));
+    g.fillStyle='#e0641b';g.font='italic 900 38px "Zen Maru Gothic"';g.fillText('E',X(Ea)+4,52);g.font='900 24px "Zen Maru Gothic"';g.fillText('a',X(Ea)+22,60);
+    const pk=Tn/2;g.font='900 34px "Zen Maru Gothic"';g.fillStyle=Tn>1.05?'#d8452b':'#2f6fd0';g.textAlign='left';
+    g.fillText(Tn>1.05?'高温':'低温',X(pk)+20,Y(f(pk,Tn))-8);
+    if(Tn>1.05){g.fillStyle='#2f6fd0';g.fillText('低温',X(.5)+26,Y(f(.5,1))+4)}
+    g.fillStyle='#d8452b';g.font='900 30px "Zen Maru Gothic"';g.fillText('反応できる分子',X(Ea)+70,oy-130);
+    $('#dbar').style.width=Math.max(16,frac(Tn)*1900)+'px';
+  };
+}
+
+// 14 触媒：MnO2 を加えると泡が出る
+{
+  const sec=$('#cat'), g=cv(sec,70,110,360,560); let added=0,drop=0; const bub=[];
+  HOOK.cat=(sec,st)=>{if(st===0){added=0;drop=0;bub.length=0}else added=1;
+    const t=$('#catTag');t.textContent=st>=2?'触媒':'過酸化水素水';t.classList.toggle('ans',st>=2)};
+  const P=[...Array(14)].map((_,i)=>({x:90+(i%7)*28+rnd(-6,6),y:0}));
+  LOOP.cat=dt=>{
+    g.clearRect(0,0,360,560);
+    const L=90,R=270,top=40,bot=500;
+    g.fillStyle='#e6f3fb';g.beginPath();g.moveTo(L,150);g.lineTo(L,bot-90);g.arc((L+R)/2,bot-90,90,Math.PI,0,true);g.lineTo(R,150);g.fill();
+    if(added){drop=Math.min(1,drop+dt*1.2);if(reduce)drop=1;
+      for(const p of P){const y=40+drop*(bot-30-40);ball(g,p.x,Math.min(y,bot-24-Math.abs(p.x-180)*.35),9,'D')}}
+    const rateB=added&&drop>=1?9:.25;
+    if(Math.random()<rateB*dt)bub.push({x:rnd(110,250),y:bot-30,r:rnd(5,11),v:rnd(80,140)});
+    for(const b of bub){b.y-=b.v*(reduce?0:dt);b.x+=Math.sin(b.y/12)*.6}
+    while(bub.length&&bub[0].y<150)bub.shift();
+    g.strokeStyle='#4aa3e0';g.lineWidth=3;for(const b of bub){g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.stroke()}
+    g.strokeStyle='#333';g.lineWidth=6;g.beginPath();g.moveTo(L,top);g.lineTo(L,bot-90);g.arc((L+R)/2,bot-90,90,Math.PI,0,true);g.lineTo(R,top);g.stroke();
+    g.font='900 30px "Zen Maru Gothic"';g.textAlign='center';g.fillStyle='#1d2b2a';
+    if(s>=3&&cur==='cat')g.fillStyle='#d8452b';
+    g.fillText(added?(s>=3?'MnO₂ は残る':'MnO₂ あり'):'MnO₂ なし',180,bot+44);
+  };
+}
+
+// 15 触媒ありの経路
+{
+  const sec=$('#catE'), svg=$('svg',sec), yR=460,yP=580;
+  const Hn=hill(120,740,yR,170,yP), Hc=hill(120,740,yR,330,yP), px=Hn.X(.5);
+  svg.innerHTML=`${axes(110,620,760,100,'反応経路','エネルギー')}
+    <text x="130" y="${yR+42}" font-size="32">反応物</text>
+    <text x="740" y="${yP-14}" font-size="32" text-anchor="end">生成物</text>
+    <path d="${Hn.d}" stroke="#1d2b2a" stroke-width="7" fill="none"/>
+    ${dash(195,yR,860,yR)}${dash(px,170,820,170)}${varrow(800,yR,170,'#1d2b2a')}
+    <text x="870" y="300" font-size="34">触媒なし の ${EA(34)}</text>
+    <g data-s="1"><path d="${Hc.d}" stroke="#d8452b" stroke-width="7" fill="none" class="draw" pathLength="1" data-s="1"/>
+      ${dash(px,330,860,330,'#d8452b')}${varrow(845,yR,330,'#d8452b')}
+      <text x="870" y="410" font-size="34" fill="#d8452b">触媒あり の ${EA(34)}</text>
+      <circle cx="${px}" cy="330" r="10" fill="#d8452b"/><text x="578" y="318" font-size="28" fill="#d8452b">新しい遷移状態</text></g>
+    <g data-s="3">${dash(740,yP,780,yP,'#2f6fd0')}${varrow(770,yR,yP,'#2f6fd0')}<text x="782" y="${yR+72}" font-size="34" fill="#2f6fd0">Δ<tspan font-style="italic">H</tspan></text></g>
+    ${svgBall('ceBall','#4aa3e0')}`;
+  const bl=$('#ceBall',svg);
+  LOOP.catE=(dt,now)=>{
+    if(s<1){const u=reduce?1.2:now%2.4,e=Math.sin(Math.PI*u/2.4);place(bl,Hn,.04+.3*e,'こえられない…','#2f6fd0')}
+    else{const u=reduce?2:now%3,e=u/3,t=.04+.91*(e<.5?2*e*e:1-2*(1-e)*(1-e));place(bl,Hc,t,t>.5?'こえた！':'','#d8452b')}};
+}
+
+// 16 均一触媒・不均一触媒
+{
+  const g1=cv($('#kHomo'),30,80,520,190), s1=new Sim(520,190);
+  for(let i=0;i<12;i++)s1.add('A',13);for(let i=0;i<10;i++)s1.add('K',8,null,null,60);
+  const g2=cv($('#kHete'),30,80,520,190), s2=new Sim(520,150);
+  for(let i=0;i<12;i++)s2.add('A',13,null,null,110);
+  LOOP.kind=dt=>{
+    s1.step(dt);s1.collide((a,b,v,x,y)=>{if((a.kind==='K')!==(b.kind==='K'))s1.burst(x,y)});s1.draw(g1,'#e6f3fb');
+    for(const q of s2.ps)q.floor=0;s2.step(dt);s2.collide();
+    g2.clearRect(0,0,520,190);g2.fillStyle='#e6f3fb';g2.fillRect(0,0,520,190);
+    for(let i=0;i<20;i++)for(let j=0;j<2;j++)ball(g2,13+i*26.2,163+j*26,13,'D');
+    for(const q of s2.ps)if(q.floor){s2.burst(q.x,150);}
+    g2.save();for(const f of s2.fx){g2.globalAlpha=1-f.age/.6;g2.strokeStyle='#f5a623';g2.lineWidth=4;g2.beginPath();g2.arc(f.x,f.y,8+f.age*50,0,7);g2.stroke()}g2.restore();
+    g2.globalAlpha=1;for(const q of s2.ps)ball(g2,q.x,q.y,q.r,q.kind);
+  };
+}
+
+// ---------- 台本 ----------
+const NOTES={
+cover:'今日は「反応速度を変える条件」。どうすれば反応を速くできるのか、粒子の動きで考えます。',
+q:'反応を速くするには、どんな方法があるだろう？【クリック1】濃度を大きくする。気体なら圧力を上げる。【クリック2】温度を上げる。【クリック3】触媒を加える。この3つがメイン。【クリック4】もう1つ、固体なら表面積を大きくする。【クリック5】なぜ速くなるのか、粒子の目で見ていこう。',
+hit:'A と B が近づいて、衝突して、生成物ができる。【クリック1】化学反応が起こるには、粒子どうしの衝突が必要。【クリック2】だから、衝突回数が増えるほど反応速度は大きくなる。',
+conc:'左が低濃度、右が高濃度。A と B がぶつかった回数を数えている。右の方がどんどん増えていくね。【クリック1】濃度が大きいと衝突回数が増え、反応速度が大きくなる。【クリック2】線香は空気中ではおだやかに、酸素中では激しく燃える。酸素の濃度が大きいから。',
+ab:'A の濃度を2倍にすると、A と B の組み合わせ（点線）は何倍？スライダーを動かしてみよう。B も2倍にすると4倍。【クリック1】A が a 倍、B が b 倍になると、衝突回数は a×b 倍になる。',
+press:'気体どうしの反応。気体の濃度は分圧に比例する。【クリック1】おもりを増やして圧力を2倍にすると、体積は半分、濃度は2倍。【クリック2】衝突回数が増え、反応速度が大きくなる。',
+surf:'固体が関係する反応。左はかたまり、右は細かくしたもの。灰色の粒の数は同じ。青い粒が固体にぶつかった回数を比べよう。【クリック1】細かくすると表面積が大きくなり、衝突回数が増え、反応速度が大きくなる。【クリック2】マグネシウムと塩酸では、リボン状より粉末状の方が激しく水素が出る。【クリック3】ただし、発生する気体の総量は変わらない。速くなるだけ。【クリック4】小麦粉などの粉塵爆発も、表面積が大きいため。',
+temp:'温度のスライダーを上げてみよう。粒子が速く動き、オレンジの「反応した」衝突が増える。【クリック1】温度が上がると反応速度は大きくなる。【クリック2】一般に、温度が10 K上がるごとに反応速度は2〜4倍になることが多い。【クリック3】ケミカルライトは熱水中の方が明るく、短時間で終わる。',
+q1:'問1。10 K 上がると反応速度が2倍になる反応。温度を50 K上げると、反応速度はもとの何倍か。考えてみよう。',
+a1:'【クリック1】10 K 上がると2倍。【クリック2】20 K で4倍。【クリック3】30 K で8倍。【クリック4】40 K で16倍。【クリック5】50 K で32倍。【クリック6】2を5回かけて、2の5乗＝32倍。足し算の10倍ではないことに注意。',
+ea:'一般の反応で見てみよう。反応物は、遷移状態の山をこえて生成物になる。【クリック1】遷移状態になるのに必要な最小のエネルギーを「活性化エネルギー Ea」という。【クリック2】Ea をこえられないと、反応は進まない。青い粒はエネルギー不足で戻ってしまう。Ea 以上のエネルギーで衝突した粒子だけが反応する。【クリック3】Ea が小さいほど山をこえやすく、反応速度は大きい。',
+hi:'H2 と I2 から HI ができる反応で考えよう。H2 と I2 の分子がある。【クリック1】H2 と I2 を全部バラバラの原子にするには、結合エネルギーの和 581 kJ が必要。【クリック2】でも実際は、そんなに必要ない。174 kJ あれば反応が起こる。【クリック3】反応はこの赤い経路で進む。この経路で進むとき、山の頂上の、エネルギーの高い不安定な状態を「遷移状態（活性化状態）」という。',
+dist:'分子の運動エネルギーの分布。オレンジの線が Ea。赤い部分が Ea をこえる、反応できる分子。温度のスライダーを上げてみよう。【クリック1】高温ほど、山が右に広がり、反応できる分子の割合が増える。【クリック2】温度を上げると衝突回数も増えるが、それ以上に、Ea をこえる分子の割合が増えることが主な理由。',
+cat:'過酸化水素水。このままでは分解はゆっくり。【クリック1】酸化マンガン(Ⅳ)を加えると、酸素が激しく発生する。【クリック2】反応の前後で自身は変化せず、反応速度を大きくする物質を「触媒」という。【クリック3】MnO2 は反応のあとも残っている。【クリック4】生体内では酵素が代表的な触媒。',
+catE:'触媒がないとき、粒は高い山をこえられない。【クリック1】触媒を使うと、反応の経路が変わり、新しい遷移状態を通る。活性化エネルギーが小さくなる。【クリック2】Ea の小さい別の経路で進むので、反応速度が大きくなる。【クリック3】反応物と生成物は変わらないので、反応エンタルピー ΔH は触媒の有無で変わらない。',
+kind:'触媒の種類。【クリック1】均一触媒：反応物と均一に混じって働く。例：過酸化水素の分解の Fe3+（FeCl3水溶液）や、生体内の酵素。【クリック2】不均一触媒：反応物と混じらず、固体の表面で働く。例：MnO2。【クリック3】固体触媒は表面で働くので、表面積が大きいほど作用が大きい。 最後に、この表面積の話を、固体の反応そのものでも見てみよう。',
+sum:'まとめ。反応速度式 v = k[A] で見ると、【クリック1】濃度（気体は圧力）を大きくすると衝突回数が増える。[A] が大きくなる。【クリック2】温度を上げると Ea をこえる粒子の割合が増える。k が大きくなる。【クリック3】触媒を加えると Ea が小さい経路で進む。これも k が大きくなる。【クリック4】固体の表面積を大きくしても衝突回数が増える。'
+};
+
+// ---------- 進め方 ----------
+let p=0,lastP=-1;
+const max=i=>+(pages[i].dataset.max||0);
+function render(){
+  const sec=pages[p];
+  pages.forEach((e,i)=>e.classList.toggle('cur',i===p));
+  cur=sec.id;
+  if(p!==lastP){$$('[data-s]',sec).forEach(e=>e.classList.remove('on'));void sec.offsetWidth;lastP=p}
+  $$('[data-s]',sec).forEach(e=>e.classList.toggle('on',s>=+e.dataset.s));
+  $$('[data-hide]',sec).forEach(e=>e.classList.toggle('hide',s>=+e.dataset.hide));
+  HOOK[sec.id]?.(sec,s);
+  $('#pg').textContent=`${p+1} / ${pages.length}`;
+  $('#notes').textContent=`p${p+1}　`+NOTES[sec.id];
+  history.replaceState(null,'','#p'+(p+1)+(s?'-'+s:''));
+}
+function next(){if(s<max(p))s++;else if(p<pages.length-1){p++;s=0}else return;render()}
+function prev(){if(s>0)s--;else if(p>0){p--;s=max(p)}else return;render()}
+function full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+const notes=()=>{const n=$('#notes');n.style.display=n.style.display==='block'?'none':'block'};
+stage.addEventListener('click',e=>{if(e.target.closest('.ui'))return;next()});
+$('#next').onclick=next;$('#prev').onclick=prev;$('#full').onclick=full;$('#note').onclick=notes;
+for(const r of $$('input[type=range]'))r.addEventListener('change',()=>r.blur());
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='f'||e.key==='F')full();
+  else if(e.key==='n'||e.key==='N')notes();
+});
+const fit=()=>stage.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`;
+addEventListener('resize',fit);fit();
+const [hp,hs]=location.hash.slice(2).split('-').map(Number); // #p5 や #p5-3（3回クリックした状態）で開ける
+p=Math.min(pages.length-1,Math.max(0,(hp||1)-1));
+s=Math.min(max(p),hs||0);
+render();
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;LOOP[cur]?.(dt,now/1000);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
