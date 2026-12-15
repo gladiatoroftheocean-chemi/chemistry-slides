@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>化学平衡 第2部 平衡定数（教室版）</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* 教室版（xl 基準・classroom-html-slides）：最小50px・本文72px。指数・添え字も50px以上（本体72px以上×0.7） */
+:root{--ink:#1d2b2a;--main:#0f8a72;--pale:#e3f4ef;--red:#d8202a;--mark:#ffe45c;--org:#d9590f;--grn:#17803d;--gray:#3d4a48}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#111}
+body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:700;color:var(--ink);user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff;overflow:hidden;cursor:pointer}
+section{position:absolute;inset:0;display:none}
+section.cur{display:block;animation:page .45s ease}
+@keyframes page{from{opacity:0}to{opacity:1}}
+sub,sup{font-size:.7em;line-height:0;font-style:normal}
+sub{vertical-align:-.28em}sup{vertical-align:.5em}
+sup.x{color:var(--red);font-weight:900}
+.abs{position:absolute;white-space:nowrap;line-height:1.25}
+.c{transform:translate(-50%,-50%)}
+.cap{position:absolute;left:640px;top:668px;transform:translate(-50%,-50%);font-size:72px;white-space:nowrap;line-height:1.2}
+.tag{position:absolute;left:24px;top:14px;background:var(--mark);border-radius:14px;padding:0 22px;font-size:50px;z-index:2;white-space:nowrap}
+.tag.ans{background:linear-gradient(90deg,#e2d3f8,#c6ecfb);color:var(--red)}
+.mk{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+.O{color:var(--org)}.G{color:var(--grn)}.R{color:var(--red)}
+.f72{font-size:72px}.f57{font-size:57px}.f86{font-size:86px;font-weight:900}.f96{font-size:96px;font-weight:900}.f128{font-size:128px;font-weight:900}
+.ar{display:inline-block;width:1.25em;height:.8em;vertical-align:-.08em;overflow:visible;margin:0 .12em}
+[data-s]{opacity:0;translate:0 26px;transition:opacity .55s,translate .55s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+[data-s].on{opacity:1;translate:0 0;pointer-events:auto}
+[data-hide]{transition:opacity .4s}
+[data-hide].hide{opacity:0!important}
+svg.layer{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;pointer-events:none}
+svg [data-s]{translate:none}
+svg text{font-family:inherit;font-weight:900}
+canvas{position:absolute}
+#cover{background:var(--main);color:#fff}
+#cover h1{position:absolute;left:0;right:0;top:130px;text-align:center;font-size:170px;font-weight:900;animation:rise 1s cubic-bezier(.2,1.3,.4,1) both;text-shadow:0 6px 0 #0a5e4e}
+#cover p{position:absolute;left:0;right:0;text-align:center;animation:rise 1s .35s both;white-space:nowrap}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.ui{position:absolute;cursor:default}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;border-radius:12px;background:#c9ddd7;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:76px;height:76px;border-radius:50%;background:var(--main);border:8px solid #fff;box-shadow:0 2px 10px #0006}
+input[type=range]::-moz-range-thumb{width:62px;height:62px;border-radius:50%;background:var(--main);border:8px solid #fff;box-shadow:0 2px 10px #0006}
+.cnt{position:absolute;left:740px;width:500px;height:200px;border-radius:26px;background:#fff;border:7px solid;text-align:center;line-height:1.2;white-space:nowrap}
+.cnt span{font-size:57px;display:block;margin-top:6px}.cnt i{font-size:72px;font-style:normal}.cnt b{font-size:96px;font-weight:900;line-height:1.05}
+.bar{position:absolute;height:84px;border-radius:14px;transition:width 1.2s cubic-bezier(.3,1.1,.4,1)}
+/* 式と分数 */
+.eqn{position:absolute;display:flex;align-items:center;white-space:nowrap;font-weight:900;line-height:1.25}
+.eqn.m{left:640px;transform:translateX(-50%)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;margin:0 .1em}
+.fr>.n{padding:0 .12em .04em;border-bottom:9px solid currentColor}.fr>.d{padding:.14em .12em 0}
+.n,.d{white-space:nowrap}
+.pa{display:inline-block;transform:scaleY(2.1);font-weight:700}
+.fly{position:absolute;color:var(--red);font-weight:900;font-style:italic;line-height:1;transition:left .9s cubic-bezier(.4,0,.3,1),top .9s cubic-bezier(.5,-.5,.4,1),font-size .9s;z-index:3}
+#hud{position:fixed;right:12px;bottom:10px;display:flex;gap:8px;align-items:center;color:#999;font:14px sans-serif;z-index:5;opacity:0;transition:opacity .3s}
+#hud.show,#hud:hover{opacity:1}
+#hud button{font:14px sans-serif;background:#333;color:#ddd;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}
+#notes{position:fixed;left:50%;bottom:50px;transform:translateX(-50%);width:min(900px,92vw);background:#222e;color:#fff;font:18px/1.7 sans-serif;padding:16px 22px;border-radius:12px;z-index:6;display:none;white-space:pre-wrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" data-max="0">
+  <h1>化学平衡</h1>
+  <p style="top:375px;font-size:86px">第2部　平衡定数</p>
+  <p style="top:540px;font-size:72px">平衡の濃度には きまりがある</p>
+</section>
+
+<section id="start" data-max="3">
+  <div class="tag">式の変形</div>
+  <div class="abs c f128" style="left:370px;top:170px"><span class="O"><i>v</i><sub>1</sub></span></div><div class="abs c f128" style="left:700px;top:170px">＝</div><div class="abs c f128" style="left:960px;top:170px"><span class="G"><i>v</i><sub>2</sub></span></div>
+  <svg class="layer"></svg>
+  <div class="abs c f128 O" data-s="1" style="left:345px;top:470px"><i>k</i><sub>1</sub>[H<sub>2</sub>][I<sub>2</sub>]</div>
+  <div class="abs c f128" data-s="3" style="left:700px;top:470px">＝</div>
+  <div class="abs c f128 G" data-s="2" style="left:970px;top:470px"><i>k</i><sub>2</sub>[HI]<sup class="x">2</sup></div>
+  <div class="cap" data-s="3">平衡状態だから <span class="mk">速さが 等しい</span></div>
+</section>
+
+<section id="move" data-max="3">
+  <div class="tag">式の変形</div>
+  <div class="abs c f128 mv" id="t1"><i>k</i><sub>1</sub></div><div class="abs c f128 mv" id="t2">[H<sub>2</sub>][I<sub>2</sub>]</div><div class="abs c f128 mv" id="t3">＝</div><div class="abs c f128 mv" id="t4"><i>k</i><sub>2</sub></div><div class="abs c f128 mv" id="t5">[HI]<sup class="x">2</sup></div>
+  <svg class="layer"></svg>
+  <div class="abs c f128" data-s="3" style="left:1075px;top:320px">＝<i class="R">K</i></div>
+  <div class="abs c f72 R" data-s="2" style="left:845px;top:120px">定数</div><div class="abs c f72 R" data-s="2" style="left:845px;top:555px">定数</div>
+  <div class="cap" data-s="2" data-hide="3">定数 ÷ 定数 だから <span class="mk">一定</span></div>
+  <div class="cap" data-s="3">この 一定の値を <span class="mk R"><i>K</i></span> とする</div>
+</section>
+
+<section id="tab1" data-max="2">
+  <div class="tag">本当に 一定？</div>
+  <div class="abs c" style="left:640px;top:135px;font-size:64px">酢酸＋エタノール<svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>酢酸エチル＋水</div>
+  <div class="tb" style="top:205px"></div>
+  <div class="cap" data-s="1" data-hide="2">はじめの濃度〔mol/L〕は <span class="mk">バラバラ</span></div>
+  <div class="cap" data-s="2">平衡のときの <i>K</i> は <span class="mk">どうなる？</span></div>
+</section>
+
+<section id="tab2" data-max="4">
+  <div class="tag" data-hide="4">平衡のとき</div><div class="tag ans" data-s="4">平衡定数</div>
+  <div class="eqn m" style="top:62px;font-size:50px"><span class="R" style="font-size:72px"><i>K</i> ＝</span><span class="fr"><span class="n">[酢酸エチル][水]</span><span class="d">[酢酸][エタノール]</span></span></div>
+  <div class="tb" style="top:205px"></div>
+  <div class="cap" data-s="4">温度が 同じなら <span class="mk"><i>K</i> は ほぼ同じ</span></div>
+</section>
+
+<section id="rule" data-max="3">
+  <div class="tag">式の作り方</div>
+  <div class="eqn m f128" style="top:88px"><span><i class="R" id="ca">a</i>A＋<i class="R" id="cb">b</i>B<svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg><i class="R" id="cc">c</i>C＋<i class="R" id="cd">d</i>D</span></div>
+  <div class="eqn m f128" style="top:245px"><span><i>K</i>＝</span><span class="fr"><span class="n"><span data-s="1" style="display:inline-block" class="G">[C]<sup class="x" id="xc"><i>c</i></sup>[D]<sup class="x" id="xd"><i>d</i></sup></span></span><span class="d"><span data-s="2" style="display:inline-block" class="O">[A]<sup class="x" id="xa"><i>a</i></sup>[B]<sup class="x" id="xb"><i>b</i></sup></span></span></span></div>
+  <div class="cap" data-s="1" data-hide="2"><span class="G">右辺</span> を 分子に</div>
+  <div class="cap" data-s="2" data-hide="3"><span class="O">左辺</span> を 分母に</div>
+  <div class="cap" data-s="3"><span class="R">係数</span>が そのまま <span class="mk R">指数</span>になる</div>
+</section>
+
+<section id="law" data-max="3">
+  <div class="abs c f72" data-s="3" style="left:640px;top:65px"><span class="mk">化学平衡の法則</span>（質量作用の法則）</div>
+  <div class="eqn" style="left:30px;top:145px;font-size:150px"><span><i>K</i>＝</span><span class="fr"><span class="n G">[C]<sup class="x"><i>c</i></sup>[D]<sup class="x"><i>d</i></sup></span><span class="d O">[A]<sup class="x"><i>a</i></sup>[B]<sup class="x"><i>b</i></sup></span></span></div>
+  <div class="abs f72 G" data-s="1" style="left:1005px;top:210px">生成物</div>
+  <div class="abs f72 O" data-s="2" style="left:1005px;top:430px">反応物</div>
+  <div class="cap" data-s="3"><span class="G">分子は 生成物</span>　<span class="O">分母は 反応物</span></div>
+</section>
+
+<section id="kc" data-max="4">
+  <div class="tag">K の名前</div>
+  <div class="abs" style="left:90px;top:130px;font-size:330px;font-weight:900;line-height:1.1"><i>K</i><span data-s="1" style="display:inline-block"><sub class="R">c</sub></span></div>
+  <div class="abs f96" data-s="1" style="left:475px;top:110px;font-size:100px"><span class="mk">濃度平衡定数</span></div>
+  <div class="abs f72" data-s="2" style="left:475px;top:265px"><span class="R">c</span> は 濃度の 頭文字</div>
+  <div class="abs f57" data-s="2" style="left:475px;top:360px"><span class="R">c</span>oncentration</div>
+  <div class="abs f72" data-s="3" style="left:475px;top:465px">[　] は <span class="R">平衡時の mol/L</span></div>
+  <div class="cap" data-s="4">ただ <i>K</i> と書けば ふつう <i>K</i><sub>c</sub></div>
+</section>
+
+<section id="only" data-max="5">
+  <div class="tag">K は 変わる？</div>
+  <div class="kc2" style="left:50px;top:110px"><b>濃度</b><span data-s="1">変わらない</span></div>
+  <div class="kc2" style="left:660px;top:110px"><b>圧力</b><span data-s="2">変わらない</span></div>
+  <div class="kc2" style="left:50px;top:360px"><b>触媒</b><span data-s="3">変わらない</span></div>
+  <div class="kc2" id="tcard" style="left:660px;top:360px"><b>温度</b><span data-s="4" class="R">変わる！</span></div>
+  <div class="cap" data-s="5"><i>K</i> を変えるのは <span class="mk R">温度だけ</span></div>
+</section>
+
+<section id="use" data-max="3">
+  <div class="tag">K の大きさ</div>
+  <div class="abs c f72" style="left:780px;top:60px">H<sub>2</sub>＋I<sub>2</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>2HI の形の反応</div>
+  <div class="abs c f128" style="left:640px;top:185px"><i>K</i> ＝ <span class="R" id="kv">1</span></div>
+  <div class="ui" style="left:260px;top:285px;width:760px"><input type="range" id="rk" min="-2" max="4" step="1" value="0" aria-label="Kの大きさ"></div>
+  <div class="abs f57" style="left:120px;top:272px">小</div><div class="abs f57" style="left:1100px;top:272px">大</div>
+  <div class="abs f72 O" style="left:60px;top:365px">反応物</div><div class="abs f72 G" style="right:60px;top:365px">生成物</div>
+  <div style="position:absolute;left:60px;top:470px;width:1160px;height:120px;border-radius:18px;background:var(--grn);overflow:hidden"><div id="kb" style="height:100%;background:var(--org);transition:width .9s cubic-bezier(.3,1,.4,1)"></div></div>
+  <div class="cap" data-s="1" data-hide="2"><i>K</i> が 小さい → <span class="O">反応物が 多い</span></div>
+  <div class="cap" data-s="2" data-hide="3"><i>K</i> が 大きい → <span class="G">生成物が 多い</span></div>
+  <div class="cap" data-s="3"><i>K</i> で <span class="mk">どこで つり合うか</span> 分かる</div>
+</section>
+
+<section id="q" data-max="2">
+  <div class="tag">問</div>
+  <div class="abs c f86" style="left:660px;top:70px"><i>K</i> の式と 単位は？</div>
+  <div class="abs f128" data-s="1" style="left:60px;top:170px;font-size:116px">(1) N<sub>2</sub>＋3H<sub>2</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>2NH<sub>3</sub></div>
+  <div class="abs f128" data-s="2" style="left:60px;top:390px;font-size:116px">(2) N<sub>2</sub>O<sub>4</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>2NO<sub>2</sub></div>
+  <div class="cap" data-s="2"><span class="R">係数</span>を <span class="R">指数</span>にする</div>
+</section>
+
+<section id="a1" data-max="3">
+  <div class="tag ans">(1)の答え</div>
+  <div class="eqn m f96" style="top:50px"><span>N<sub>2</sub>＋<span class="R" id="q3">3</span>H<sub>2</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg><span class="R" id="q2">2</span>NH<sub>3</sub></span></div>
+  <div class="eqn m f128" data-s="1" style="top:180px;font-size:116px"><span><i>K</i>＝</span><span class="fr"><span class="n">[NH<sub>3</sub>]<sup class="x" id="r2">2</sup></span><span class="d">[N<sub>2</sub>][H<sub>2</sub>]<sup class="x" id="r3">3</sup></span></span></div>
+  <div class="abs c f72" data-s="3" style="left:640px;top:578px">(mol/L)<sup class="x">2</sup> ÷ (mol/L)<sup class="x">4</sup> ＝ <span class="R">(mol/L)<sup class="x">−2</sup></span></div>
+  <div class="cap" data-s="3">単位は <span class="mk">式ごとに 変わる</span></div>
+</section>
+
+<section id="a2" data-max="3">
+  <div class="tag ans">(2)の答え</div>
+  <div class="eqn m f96" style="top:50px"><span>N<sub>2</sub>O<sub>4</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg><span class="R" id="u2">2</span>NO<sub>2</sub></span></div>
+  <div class="eqn m f128" data-s="1" style="top:180px;font-size:116px"><span><i>K</i>＝</span><span class="fr"><span class="n">[NO<sub>2</sub>]<sup class="x" id="w2">2</sup></span><span class="d">[N<sub>2</sub>O<sub>4</sub>]</span></span></div>
+  <div class="abs c f72" data-s="3" style="left:640px;top:578px">(mol/L)<sup class="x">2</sup> ÷ (mol/L) ＝ <span class="R">mol/L</span></div>
+  <div class="cap" data-s="3"><span class="R">2乗</span> ÷ <span class="R">1乗</span> ＝ <span class="mk">1乗</span></div>
+</section>
+
+<section id="solid" data-max="3">
+  <div class="tag">固体がある</div>
+  <div class="abs c f72" style="left:640px;top:155px;font-size:74px"><span class="R">C(固)</span>＋H<sub>2</sub>O(気)<svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>CO(気)＋H<sub>2</sub>(気)</div>
+  <div class="eqn m f128" data-s="1" style="top:235px"><span><i>K</i>＝</span><span class="fr"><span class="n">[CO][H<sub>2</sub>]</span><span class="d"><span id="solC" class="R">[C]</span>[H<sub>2</sub>O]</span></span></div>
+  <div class="cap" data-s="1" data-hide="2">[C] も <span class="mk">入れる？</span></div>
+  <div class="cap" data-s="3"><span class="R">固体</span>は <span class="mk">式に 入れない</span></div>
+</section>
+
+<section id="amount" data-max="2">
+  <div class="tag">固体の量</div>
+  <div class="ui" style="left:800px;top:16px;width:420px"><div class="f57 " style="margin-bottom:26px;line-height:1.2">C(固) の量</div><input type="range" id="rc" min="1" max="3" step="1" value="1" aria-label="固体の量"></div>
+  <svg class="layer"></svg>
+  <div class="cap" data-s="1" data-hide="2">固体を 増やしても…</div>
+  <div class="cap" data-s="2">気体の濃度は <span class="mk">変わらない</span></div>
+</section>
+
+<section id="kp" data-max="3">
+  <div class="tag" data-hide="2">気体の反応</div><div class="tag ans" data-s="2">圧平衡定数</div>
+  <div class="abs c f86" style="left:780px;top:60px"><i>x</i>A＋<i>y</i>B<svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg><i>z</i>C</div>
+  <div class="eqn m" data-hide="2" style="top:165px;font-size:150px"><span><i>K</i><sub>c</sub>＝</span><span class="fr"><span class="n">[C]<sup class="x"><i>z</i></sup></span><span class="d">[A]<sup class="x"><i>x</i></sup>[B]<sup class="x"><i>y</i></sup></span></span></div>
+  <div class="eqn m" data-s="2" style="top:165px;font-size:150px"><span class="R"><i>K</i><sub>p</sub></span><span>＝</span><span class="fr"><span class="n">(<i>p</i><sub>C</sub>)<sup class="x"><i>z</i></sup></span><span class="d">(<i>p</i><sub>A</sub>)<sup class="x"><i>x</i></sup>(<i>p</i><sub>B</sub>)<sup class="x"><i>y</i></sup></span></span></div>
+  <div class="cap" data-s="1" data-hide="2">気体は <span class="mk">圧力の方が 測りやすい</span></div>
+  <div class="cap" data-s="2" data-hide="3">濃度を <span class="mk">分圧 <i>p</i></span> に 入れかえる</div>
+  <div class="cap" data-s="3"><i>K</i><sub>p</sub> も <span class="mk">温度が同じなら 一定</span></div>
+</section>
+
+<section id="pv" data-max="3">
+  <div class="tag">濃度と 分圧</div>
+  <div class="eqn m" style="top:80px;font-size:140px"><span><i>PV</i>＝<i>nRT</i></span></div>
+  <div class="eqn" data-s="1" style="left:70px;top:290px;font-size:120px"><span class="fr"><span class="n"><i>n</i></span><span class="d"><i>V</i></span></span><span>＝</span><span class="fr"><span class="n"><i>P</i></span><span class="d"><i>RT</i></span></span></div>
+  <div class="abs f72 R" data-s="2" style="left:40px;top:215px;line-height:1">モル濃度</div>
+  <div class="eqn" data-s="3" style="left:690px;top:290px;font-size:120px"><span class="R">[A]</span><span>＝</span><span class="fr"><span class="n"><i>p</i><sub>A</sub></span><span class="d"><i>RT</i></span></span></div>
+  <div class="abs f72" data-s="3" style="left:575px;top:398px">➡</div>
+  <div class="cap" data-s="3">濃度 ＝ <span class="mk">分圧 ÷ <i>RT</i></span></div>
+</section>
+
+<section id="join" data-max="3">
+  <div class="tag">式を つなぐ</div>
+  <div class="eqn m" data-hide="1" style="top:150px;font-size:140px"><span><i>K</i><sub>c</sub>＝</span><span class="fr"><span class="n">[C]<sup class="x"><i>z</i></sup></span><span class="d">[A]<sup class="x"><i>x</i></sup>[B]<sup class="x"><i>y</i></sup></span></span></div>
+  <div class="eqn m" data-s="1" data-hide="2" style="top:95px;font-size:76px"><span style="font-size:128px"><i>K</i><sub>c</sub>＝</span><span class="fr"><span class="n" style="display:flex;align-items:center;padding-bottom:14px"><span class="pa">(</span><span class="fr in"><span class="n"><i>p</i><sub>C</sub></span><span class="d R"><i>RT</i></span></span><span class="pa">)</span><span class="ou">z</span></span><span class="d" style="display:flex;align-items:center;padding-top:14px"><span class="pa">(</span><span class="fr in"><span class="n"><i>p</i><sub>A</sub></span><span class="d R"><i>RT</i></span></span><span class="pa">)</span><span class="ou">x</span><span class="pa">(</span><span class="fr in"><span class="n"><i>p</i><sub>B</sub></span><span class="d R"><i>RT</i></span></span><span class="pa">)</span><span class="ou">y</span></span></span></div>
+  <div class="eqn m" data-s="2" style="top:175px;font-size:108px"><span><i>K</i><sub>c</sub>＝</span><span class="fr" id="kpf"><span class="n">(<i>p</i><sub>C</sub>)<sup class="x"><i>z</i></sup></span><span class="d">(<i>p</i><sub>A</sub>)<sup class="x"><i>x</i></sup>(<i>p</i><sub>B</sub>)<sup class="x"><i>y</i></sup></span></span><span>(<i class="R" style="margin-right:.1em">RT</i>)<sup class="x"><i>x</i>＋<i>y</i>−<i>z</i></sup></span></div>
+  <div class="abs f86 R" data-s="3" style="left:470px;top:480px"><i>K</i><sub>p</sub></div>
+  <div class="cap" data-hide="1">[　] に 分圧 ÷ <i>RT</i> を 入れる</div>
+  <div class="cap" data-s="1" data-hide="2">全部に <span class="R"><i>RT</i></span> が ついた</div>
+  <div class="cap" data-s="2" data-hide="3"><span class="R"><i>RT</i></span> を <span class="mk">まとめて 外へ</span></div>
+  <div class="cap" data-s="3">残りは <span class="mk R"><i>K</i><sub>p</sub></span> と 同じ形</div>
+</section>
+
+<section id="rel" data-max="4">
+  <div class="tag"><i>K</i><sub style="font-size:50px">c</sub> と <i>K</i><sub style="font-size:50px">p</sub></div>
+  <div class="eqn m" style="top:85px;font-size:140px"><span><i>K</i><sub>c</sub>＝<span class="R"><i>K</i><sub>p</sub></span>(<i style="margin-right:.1em">RT</i>)<sup class="x"><i>x</i>＋<i>y</i>−<i>z</i></sup></span></div>
+  <div class="abs c f72" data-s="1" style="left:640px;top:322px"><span class="R"><i>x</i>＋<i>y</i></span> 左辺の係数　<span class="R"><i>z</i></span> 右辺の係数</div>
+  <div class="abs c f72" data-s="2" style="left:640px;top:430px">H<sub>2</sub>＋I<sub>2</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>2HI は 1＋1−2＝<span class="R">0</span></div>
+  <div class="abs c f86" data-s="3" style="left:640px;top:545px">だから <span class="mk"><i>K</i><sub>c</sub>＝<i>K</i><sub>p</sub></span></div>
+  <div class="cap" data-s="4">指数は <span class="mk">左の係数 − 右の係数</span></div>
+</section>
+</div>
+<div id="notes"></div>
+<div id="hud"><span id="pg"></span><button id="prev">◀</button><button id="next">▶</button><button id="note">台本 (N)</button><button id="full">全画面 (F)</button></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const stage=$('#stage'), pages=$$('section');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const HOOK={}, LOOP={};
+let cur='', s=0, entered=true;
+const ORG='#d9590f',GRN='#17803d',RED='#d8202a';
+
+// ---------- H2 + I2 ⇄ 2HI の計算（全グラフ共通。はじめ 1・1・0、K＝9 → 平衡 0.4・0.4・1.2） ----------
+function kinetics(k1,K=9,T=8,dt=.005){let h=1,hi=0;const a=[];
+  for(let i=0;i<=T/dt;i++){const v1=k1*h*h,v2=k1/K*hi*hi;a.push({h,hi,v1,v2});h-=(v1-v2)*dt;hi+=2*(v1-v2)*dt}
+  return t=>a[Math.max(0,Math.min(a.length-1,Math.round(t/dt)))]}
+const M=kinetics(1), MC=kinetics(3), TE=4.6, TEC=TE/3, TM=7;
+
+// ---------- canvas と分子 ----------
+function cv(parent,x,y,w,h,first){
+  const c=document.createElement('canvas');c.width=w*2;c.height=h*2;
+  Object.assign(c.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  first?parent.prepend(c):parent.appendChild(c);const g=c.getContext('2d');g.scale(2,2);return g;
+}
+const PAL={O:['#e2504a','#7e1c18'],C:['#59625f','#1b211f'],H:['#35b4e0','#12607d'],I:['#9a4fb5','#4f1f63']};
+function ball(g,x,y,r,k){g.fillStyle=PAL[k][0];g.strokeStyle=PAL[k][1];g.lineWidth=4;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();
+  g.fillStyle='#ffffff88';g.beginPath();g.arc(x-r*.35,y-r*.35,r*.3,0,7);g.fill()}
+const ATOMS={WA:[['H',-20,17],['H',20,17],['O',0,-4]],CO:[['C',-20],['O',20]],HH:[['H',-18],['H',18]],II:[['I',-27],['I',27]],HI:[['I',-16],['H',30]]}, MR={WA:44,CO:44,HH:40,II:56,HI:50};
+function mol(g,t,x,y,a=0){const c=Math.cos(a),n=Math.sin(a);
+  if(t==='HI'){g.strokeStyle='#17803d55';g.lineWidth=86;g.lineCap='round';g.beginPath();g.moveTo(x-16*c,y-16*n);g.lineTo(x+26*c,y+26*n);g.stroke();g.lineCap='butt'}
+  for(const [k,d,o=0] of ATOMS[t])ball(g,x+d*c-o*n,y+d*n+o*c,k==='I'?30:k==='O'||k==='C'?26:21,k)}
+class Gas{
+  constructor(W,H,n){this.W=W;this.H=H;this.ms=[];this.fx=[];this.pair=[];this.sp=1;
+    for(const t in n)for(let i=0;i<n[t];i++)this.add(t)}
+  add(t){const r=MR[t];let x,y,k=0;do{x=rnd(r,this.W-r);y=rnd(r,this.H-r)}while(this.ms.some(q=>Math.hypot(q.x-x,q.y-y)<q.r+r)&&k++<300);
+    const a=rnd(0,6.28);this.ms.push({t,r,x,y,vx:Math.cos(a)*75,vy:Math.sin(a)*75,a:rnd(0,6.28),w:rnd(-1.2,1.2)})}
+  count(t){return this.ms.filter(q=>q.t===t).length}
+  start(dir){ // 'f'：H2+I2→2HI  'r'：2HI→H2+I2
+    const free=this.ms.filter(q=>!q.lock);let best=null,bd=1e9;
+    for(const a of free)for(const b of free){if(a===b)continue;
+      if(dir==='f'?!(a.t==='HH'&&b.t==='II'):!(a.t==='HI'&&b.t==='HI'))continue;
+      const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<bd){bd=d;best=[a,b]}}
+    if(!best)return false;best[0].lock=best[1].lock=1;this.pair.push({a:best[0],b:best[1],dir});return true}
+  step(dt,done){
+    const m=reduce?0:dt;
+    for(const P of [...this.pair]){const {a,b,dir}=P;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+      a.vx=dx/d*170;a.vy=dy/d*170;b.vx=-a.vx;b.vy=-a.vy;
+      if(this.sync&&d<74){P.ok=1;a.vx=a.vy=b.vx=b.vy=0;if(!this.pair.every(Q=>Q.ok))continue;for(const Q of this.pair)Q.go=1}
+      if(this.sync?P.go:(d<74||reduce)){const x=(a.x+b.x)/2,y=(a.y+b.y)/2;[a.t,b.t]=dir==='f'?['HI','HI']:['HH','II'];a.r=MR[a.t];b.r=MR[b.t];
+        a.vx=-dy/d*75;a.vy=dx/d*75;b.vx=-a.vx;b.vy=-a.vy;a.lock=b.lock=0;
+        this.fx.push({x,y,age:0,c:dir==='f'?GRN:ORG});this.pair.splice(this.pair.indexOf(P),1);done&&done(dir)}}
+    for(const q of this.ms){const k=q.lock?1:this.sp;q.x+=q.vx*m*k;q.y+=q.vy*m*k;q.a+=q.w*m*k;
+      if(q.x<q.r){q.x=q.r;q.vx=Math.abs(q.vx)}if(q.x>this.W-q.r){q.x=this.W-q.r;q.vx=-Math.abs(q.vx)}
+      if(q.y<q.r){q.y=q.r;q.vy=Math.abs(q.vy)}if(q.y>this.H-q.r){q.y=this.H-q.r;q.vy=-Math.abs(q.vy)}}
+    for(let i=0;i<this.ms.length;i++)for(let j=i+1;j<this.ms.length;j++){const a=this.ms[i],b=this.ms[j];if(a.lock||b.lock)continue;
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),R=a.r+b.r;if(d>0&&d<R){const nx=dx/d,ny=dy/d,ov=(R-d)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
+        const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx;a.vy+=rv*ny;b.vx-=rv*nx;b.vy-=rv*ny}}}
+    for(const q of this.ms)if(!q.lock){const v=Math.hypot(q.vx,q.vy)||1,k=v<50?50/v:v>110?110/v:1;q.vx*=k;q.vy*=k}
+    for(const f of this.fx)f.age+=dt;this.fx=this.fx.filter(f=>f.age<.9)}
+  draw(g){for(const q of this.ms)mol(g,q.t,q.x,q.y,q.a);
+    for(const f of this.fx){g.globalAlpha=1-f.age/.9;g.strokeStyle=f.c;g.lineWidth=11;g.beginPath();g.arc(f.x,f.y,50+f.age*70,0,7);g.stroke()}g.globalAlpha=1}
+}
+// 密閉容器（ふたつき）の枠。heat で下から熱する
+function vessel(g,W,H,heat,now){ // canvas は (W+40)×(H+70)、中身の原点 (20,20)
+  g.clearRect(0,0,W+40,H+80);
+  g.fillStyle=heat?'#fff4ea':'#f1f8f5';g.strokeStyle='#33413f';g.lineWidth=10;g.beginPath();g.roundRect(15,15,W+10,H+10,26);g.fill();g.stroke();
+  if(heat)for(let i=0;i<7;i++){const x=60+i*(W-40)/6,h=34+9*Math.sin(now*9+i*2);g.fillStyle='#f0801e';g.beginPath();g.moveTo(x-19,H+76);g.quadraticCurveTo(x-20,H+56,x,H+76-h);g.quadraticCurveTo(x+20,H+56,x+19,H+76);g.fill()}
+}
+
+// ---------- SVG の部品 ----------
+// 記法：_2 下付き、^2 上付き、~v 斜体。添え字は本体の0.7倍（本体は72px以上で使う）
+function T(x,y,str,fs=72,fill='#1d2b2a',anchor='middle',attr=''){
+  let o='',back=0;const cs=[...str];const D=d=>{const r=d+back;back=0;return r?` dy="${r.toFixed(1)}"`:''};
+  for(let i=0;i<cs.length;i++){const c=cs[i];
+    if(c==='_'){const d=fs*.2;o+=`<tspan${D(d)} font-size="${fs*.7}">${cs[++i]}</tspan>`;back=-d}
+    else if(c==='^'){const d=-fs*.36;o+=`<tspan${D(d)} font-size="${fs*.7}">${cs[++i]}</tspan>`;back=-d}
+    else if(c==='~')o+=`<tspan${D(0)} font-style="italic">${cs[++i]}</tspan>`;
+    else o+=`<tspan${D(0)}>${c}</tspan>`}
+  return `<text x="${x}" y="${y}" font-size="${fs}" fill="${fill}" text-anchor="${anchor}" ${attr}>${o}</text>`}
+function Graph(x0,y0,x1,yT,ymax,T_=TM){return{x0,y0,x1,yT,T:T_,X:t=>x0+(x1-x0-20)*t/T_,Y:v=>y0-(y0-yT-10)*v/ymax}}
+const axes=(G,yl,xl='時間')=>`<g stroke="#222" stroke-width="6" fill="none"><path d="M${G.x0} ${G.y0}H${G.x1}"/><path d="M${G.x0} ${G.y0+3}V${G.yT}"/></g>
+  <path d="M${G.x1+26} ${G.y0}l-30-16v32z M${G.x0} ${G.yT-26}l-16 30h32z" fill="#222"/>
+  ${xl?`<text x="${G.x1+10}" y="${G.y0+54}" font-size="50" text-anchor="end">${xl}</text>`:''}
+  <text x="${G.x0-42}" y="${(G.y0+G.yT)/2}" font-size="50" text-anchor="middle" style="writing-mode:vertical-rl;text-orientation:upright">${yl}</text>`;
+function curve(G,f,c,clip,w=10,extra=''){let d='';for(let i=0;i<=350;i++){const t=i/350*G.T;d+=(i?'L':'M')+G.X(t).toFixed(1)+' '+G.Y(f(t)).toFixed(1)}
+  return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${extra} ${clip?`clip-path="url(#${clip})"`:''}/>`}
+const clipDef=(id,G,t=0)=>`<clipPath id="${id}"><rect x="0" y="0" width="${G.X(t)}" height="720"/></clipPath>`;
+const setClip=(id,G,t)=>$('#'+id+' rect').setAttribute('width',t<=0?0:G.X(t)+2);
+const dash=(x1,y1,x2,y2,c='#555',w=5)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-dasharray="14 10" fill="none"/>`;
+const zone=(G,t,attr='')=>`<rect x="${G.X(t)}" y="${G.yT}" width="${G.x1-G.X(t)}" height="${G.y0-G.yT-3}" fill="#fff0a8" ${attr}/>`;
+const harrow=(x1,x2,y,c,w=10)=>{const k=x2>x1?1:-1;return `<path d="M${x1} ${y}H${x2-k*28}" stroke="${c}" stroke-width="${w}"/><path d="M${x2} ${y}l${-k*36}-22v44z" fill="${c}"/>`};
+// クリックで目標の時刻まで進める
+function prog(id,n,target,upd,speed=1.5){const v=Array(n).fill(0);let tg=v;
+  HOOK[id]=(sec,st)=>{tg=target(st);for(let i=0;i<n;i++)if(entered||reduce||tg[i]<v[i])v[i]=tg[i];upd(v,st)};
+  LOOP[id]=dt=>{let ch=0;for(let i=0;i<n;i++)if(v[i]<tg[i]){v[i]=Math.min(tg[i],v[i]+dt*speed);ch=1}if(ch)upd(v,s)}}
+// 係数が飛んで指数になる：from の文字を to（指数）の位置まで動かす
+function flyTo(sec,pairs,st,at){
+  const all=$$('.fly',sec);
+  if(st<at||entered||reduce){all.forEach(e=>e.remove());for(const [,t] of pairs)$(t).style.opacity=st>=at?1:0;return}
+  if(st>at||all.length)return;
+  const R=stage.getBoundingClientRect(),k=R.width/1280,pos=e=>{const r=e.getBoundingClientRect();return[(r.left-R.left)/k,(r.top-R.top)/k+(r.bottom-r.top)/k/2]};
+  pairs.forEach(([f,t],i)=>{const F=$(f),E=$(t),a=pos(F),b=pos(E),fa=parseFloat(getComputedStyle(F).fontSize),fb=parseFloat(getComputedStyle(E).fontSize),e=document.createElement('span');
+    e.className='fly';e.textContent=F.textContent;if(/\d/.test(e.textContent))e.style.fontStyle='normal';Object.assign(e.style,{left:a[0]+'px',top:a[1]-fa/2+'px',fontSize:fa+'px',transitionDelay:i*.25+'s'});sec.appendChild(e);void e.offsetWidth;
+    Object.assign(e.style,{left:b[0]+'px',top:b[1]-fb/2+'px',fontSize:fb+'px'});
+    setTimeout(()=>{if(e.isConnected){E.style.opacity=1;e.remove()}},950+i*250)});
+}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.mv{transition:left 1.1s cubic-bezier(.5,0,.2,1),top 1.1s cubic-bezier(.5,0,.2,1)}
+.tr{position:absolute;left:30px;width:1220px;height:98px;display:grid;grid-template-columns:130px 215px 270px 270px 165px 170px;align-items:center;text-align:center;font-size:64px;border-radius:16px;white-space:nowrap}
+.tr.h{font-size:50px;height:80px}.tr.r{background:var(--pale)}.tr b{font-weight:900;color:var(--red);font-size:72px}.tb{position:absolute;left:0}
+.kc2{position:absolute;width:570px;height:220px;border-radius:30px;border:7px solid var(--main);background:var(--pale);text-align:center;white-space:nowrap}
+.kc2 b{display:block;font-size:86px;font-weight:900;line-height:1.25}.kc2 span{display:block;font-size:72px;line-height:1.2}
+.kc2.hot{border-color:var(--red);background:#fff0ee}
+.fr.in{margin:0}.fr.in>.n{border-bottom-width:6px;line-height:1.15;padding-bottom:.1em}.fr.in>.d{padding-top:0;line-height:1.1}
+.ou{color:var(--red);font-style:italic;font-size:68px;align-self:flex-start;line-height:1;margin-right:8px}
+#solC{display:inline-block;transition:opacity .6s,max-width .8s .5s;max-width:260px;overflow:visible}
+#solC.off{opacity:0;max-width:0}
+#kpf{border-radius:20px;outline:8px solid transparent;transition:outline-color .4s}#kpf.on{outline-color:var(--red)}
+</style>`);
+// 表紙
+{const g=cv($('#cover'),0,0,1280,720,true),G=new Gas(1280,720,{HH:3,II:3,HI:8});let t=0;
+ LOOP.cover=dt=>{t+=dt;if(t>1.4){t=0;G.start('f');G.start('r')}G.step(dt);g.globalAlpha=1;g.clearRect(0,0,1280,720);G.draw(g);g.fillStyle='#0f8a72b8';g.fillRect(0,0,1280,720)}}
+const down=(x,y1,y2,c)=>`<path d="M${x} ${y1}V${y2-30}" stroke="${c}" stroke-width="13"/><path d="M${x} ${y2}l-26-40h52z" fill="${c}"/>`;
+$('#start svg').innerHTML=`<g data-s="1">${down(370,255,370,ORG)}</g><g data-s="2">${down(970,255,370,GRN)}</g>`;
+// 移項して分数に
+{const P={t1:[[180,320],[845,225]],t2:[[430,320],[310,415]],t3:[[700,320],[640,320]],t4:[[855,320],[845,420]],t5:[[1040,320],[310,225]]};
+ $('#move svg').innerHTML=`<g data-s="1"><path d="M90 320H530M755 320H935" stroke="#1d2b2a" stroke-width="10"/></g>`;
+ HOOK.move=(_,st)=>{for(const k in P){const [x,y]=P[k][st>=1?1:0],e=$('#'+k);e.style.left=x+'px';e.style.top=y+'px'}}}
+// 表（教科書 表1）
+{const H=['実験','酢酸','エタノール','酢酸エチル','水','<i>K</i>'],A=[['①','1.000','1.000','0','0'],['②','0.800','0.600','0','0'],['③','0','0','1.000','0.800']],B=[['①','0.342','0.342','0.658','0.658','3.70'],['②','0.352','0.152','0.448','0.448','3.75'],['③','0.305','0.305','0.695','0.495','3.70']];
+ const mk=(R,f)=>`<div class="tr h" style="top:0">${H.map(h=>`<span>${h}</span>`).join('')}</div>`+R.map((r,i)=>`<div class="tr r" style="top:${82+i*108}px">${r.map((v,j)=>j<5?`<span>${v}</span>`:f(v,i)).join('')}${r.length<6?'<b>？</b>':''}</div>`).join('');
+ $('#tab1 .tb').innerHTML=mk(A);$('#tab2 .tb').innerHTML=mk(B,(v,i)=>`<b data-s="${i+1}">${v}</b>`)}
+// 係数 → 指数
+HOOK.rule=(sec,st)=>flyTo(sec,[['#cc','#xc'],['#cd','#xd'],['#ca','#xa'],['#cb','#xb']],st,3);
+HOOK.a1=(sec,st)=>flyTo(sec,[['#q2','#r2'],['#q3','#r3']],st,2);
+HOOK.a2=(sec,st)=>flyTo(sec,[['#u2','#w2']],st,2);
+$('#law').insertAdjacentHTML('beforeend','<svg class="layer"></svg>');
+$('#law svg').innerHTML=`<g data-s="1">${harrow(990,905,255,GRN,12)}</g><g data-s="2">${harrow(990,905,475,ORG,12)}</g>`;
+HOOK.only=(_,st)=>$('#tcard').classList.toggle('hot',st>=4);
+// K の大きさ：はじめ 1・1・0、K＝(2x)²/(1−x)² → x＝√K/(2＋√K)
+{const r=$('#rk'),u=()=>{const K=10**r.value,q=Math.sqrt(K),x=q/(2+q);$('#kv').textContent=K>=1?K.toLocaleString('en').replace(',',''):K.toFixed(-r.value);$('#kb').style.width=(1-x)*100+'%'};
+ r.addEventListener('input',u);HOOK.use=(_,st)=>{r.value=[0,-2,4,0][st];if(st===3)r.value=2;u()}}
+HOOK.solid=(_,st)=>$('#solC').classList.toggle('off',st>=2);
+// 固体の量
+{const sec=$('#amount'),W=630,H=440,g=cv(sec,30,95,W+40,H+80),G=new Gas(W,H-130,{WA:3,CO:3,HH:3}),r=$('#rc');
+ $('#amount svg').innerHTML=`<path d="M725 570H1255" stroke="#222" stroke-width="6"/>`+[['[H_2O]',830],['[CO]',1010],['[H_2]',1170]].map(([t,x],i)=>`<rect x="${x-55}" y="330" width="110" height="237" rx="8" fill="${['#3d95d6','#59625f','#1a9cc7'][i]}"/>${T(x,295,t,72)}`).join('');
+ HOOK.amount=(_,st)=>{r.value=st>=1?3:1};
+ LOOP.amount=(dt,now)=>{G.step(dt);vessel(g,W,H,true,now);g.save();g.translate(20,20);
+  const n=+r.value;for(let k=0;k<n*5;k++){const row=Math.floor(k/5),x=W/2-200+(k%5)*95+(row%2)*18,y=H-26-row*38;g.fillStyle='#3a413f';g.strokeStyle='#111';g.lineWidth=4;g.beginPath();g.roundRect(x-44,y-18,88,40,10);g.fill();g.stroke()}
+  G.draw(g);g.restore()}}
+HOOK.join=(_,st)=>$('#kpf').classList.toggle('on',st>=3);
+
+const NOTES={
+cover:'化学平衡の第2部。平衡状態のとき、濃度の間にはどんなきまりがあるか。それを式にしたのが「平衡定数」です。',
+start:'第1部の復習から。平衡状態では v1＝v2。【クリック1】v1 は k1[H2][I2]。【クリック2】v2 は k2[HI]の2乗。【クリック3】平衡状態では、この2つが等しい。（速度式は実験で求められたもの）',
+move:'濃度を左に、速度定数を右に集めよう。【クリック1】HI の2乗が分子、H2 と I2 が分母にくる。【クリック2】右辺は定数÷定数だから一定。【クリック3】この一定の値を K とおく。（K＝k1/k2 と書けるのは、速度式が反応式の係数どおりになる場合。すべての反応でそうなるわけではないが、次の「化学平衡の法則」はどの平衡でも成り立つ）',
+tab1:'本当に一定なのか、別の反応で確かめる。酢酸とエタノールから酢酸エチルと水ができる反応（教科書 表1、温度は同じ、単位は mol/L）。【クリック1】はじめの濃度は3つの実験でバラバラ。③は右辺の物質から始めている。【クリック2】平衡になったとき、K はどうなるか予想しよう。',
+tab2:'平衡のときの濃度（mol/L）。分子に右辺、分母に左辺を入れて計算する。【クリック1】①は3.70。【クリック2】②は3.75。【クリック3】③も3.70。【クリック4】はじめの量に関係なく、温度が同じなら K はほぼ同じ値になる。この K を「平衡定数」という。（この水は溶媒ではなく生成物なので、式に入れる）',
+rule:'どんな反応でも使えるように、文字で表す。【クリック1】右辺の物質を分子に。【クリック2】左辺の物質を分母に。【クリック3】係数が、そのまま指数になる。ここがいちばん大事。',
+law:'平衡定数の式。これだけは覚えよう。【クリック1】分子は生成物。【クリック2】分母は反応物。【クリック3】この関係を「化学平衡の法則」、または「質量作用の法則」という。逆にしてしまう間違いが多いので注意。',
+kc:'K の名前の話。【クリック1】濃度で表した平衡定数を「濃度平衡定数」といい、Kc と書く。【クリック2】c は concentration（濃度）の頭文字。【クリック3】[ ] は平衡のときのモル濃度。物質量 mol ではなく mol/L を入れる。第3部の計算でとても大事。【クリック4】ただ K と書いてあれば、ふつうは Kc のこと。',
+only:'K は何によって変わるだろう。1つずつ予想させる。【クリック1】濃度を変えても、K は変わらない。【クリック2】圧力を変えても変わらない。【クリック3】触媒を加えても変わらない。平衡に早く着くだけだった。【クリック4】温度を変えると、変わる。【クリック5】K は温度だけで決まる。だから問題文の「一定温度で」「同じ温度で」が大事。',
+use:'K の大きさから何が分かるか。H2 と I2 を同じ量ずつ入れたとき、平衡で反応物と生成物がどんな割合になるか。【クリック1】K が小さいと、反応物が多く残る。【クリック2】K が大きいと、ほとんど生成物になる。【クリック3】K は、どこでつり合うかを表す数字。スライダーを動かして確かめよう。（係数の和が違う反応どうしで、K の数字をそのまま比べることはできない）',
+q:'確認問題（授業ノート 問1）。【クリック1】(1)アンモニアの生成。【クリック2】(2)四酸化二窒素の分解。K の式と単位を書こう。',
+a1:'【クリック1】右辺の NH3 が分子、左辺の N2 と H2 が分母。【クリック2】係数の2と3が指数になる。N2 の係数は1なので指数は書かない。【クリック3】単位は、分子が2乗、分母が1＋3で4乗。だから mol/L の −2乗。',
+a2:'【クリック1】右辺の NO2 が分子、左辺の N2O4 が分母。【クリック2】係数の2が指数になる。【クリック3】単位は2乗÷1乗で mol/L。H2＋I2 ⇄ 2HI のように左右の係数の和が同じときは、単位がなくなる。',
+solid:'固体が入っている反応。赤く熱したコークスに水蒸気を通すと、一酸化炭素と水素ができる。【クリック1】今までどおりなら C も分母に入る。本当に入れるのか？【クリック2】C を消す。【クリック3】固体は平衡定数の式に入れない。気体の濃度だけで表す。',
+amount:'なぜ固体は入れないのか。固体の量をスライダーで変えてみよう。【クリック1】固体を増やす。【クリック2】平衡のときの気体の濃度は変わらない。固体の量は平衡に影響しないので、式に入れない。（固体は気体と混じり合わず、表面で反応する）',
+kp:'全部が気体の反応。【クリック1】気体は、濃度より圧力の方が測りやすい。【クリック2】濃度のかわりに分圧 p を使う。これを「圧平衡定数」といい、Kp と書く。p は pressure（圧力）の頭文字。形は Kc とまったく同じ。【クリック3】Kp も、温度が同じなら一定の値になる。固体があるときは、Kp でも固体は入れない。',
+pv:'Kc と Kp をつなぐのは、気体の状態方程式。【クリック1】変形すると n/V＝P/RT。【クリック2】n/V は、1 L あたりの物質量だから、モル濃度。【クリック3】だから [A] は A の分圧を RT で割ったもの。',
+join:'Kc の式の濃度に、いまの式を入れる。【クリック1】全部に RT がつく。【クリック2】RT だけをまとめて外へ出す。分母の RT は x＋y 乗、分子の RT は z 乗なので、x＋y−z 乗になる。【クリック3】残った分数は Kp と同じ形。',
+rel:'だから Kc＝Kp(RT) の (x＋y−z) 乗。【クリック1】x＋y は左辺の係数の和、z は右辺の係数の和。【クリック2】H2＋I2 ⇄ 2HI なら 1＋1−2＝0。【クリック3】RT の0乗は1なので、Kc と Kp が同じ値になる。【クリック4】指数は「左の係数の和 − 右の係数の和」。教科書では Kp＝K(RT) の（右−左）乗と書いてあるが、同じことを言っている。第3部では、この K を使って計算する。',
+};
+// ---------- 進め方 ----------
+let p=0,lastP=-1;
+const max=i=>+(pages[i].dataset.max||0);
+function render(){
+  const sec=pages[p];
+  pages.forEach((e,i)=>e.classList.toggle('cur',i===p));
+  cur=sec.id;entered=p!==lastP;
+  if(entered){$$('[data-s]',sec).forEach(e=>e.classList.remove('on'));void sec.offsetWidth;lastP=p}
+  $$('[data-s]',sec).forEach(e=>e.classList.toggle('on',s>=+e.dataset.s));
+  $$('[data-hide]',sec).forEach(e=>e.classList.toggle('hide',s>=+e.dataset.hide));
+  HOOK[sec.id]?.(sec,s);
+  $('#pg').textContent=`${p+1} / ${pages.length}`;
+  $('#notes').textContent=`p${p+1}　`+NOTES[sec.id];
+  history.replaceState(null,'','#p'+(p+1)+(s?'-'+s:''));
+}
+function next(){if(s<max(p))s++;else if(p<pages.length-1){p++;s=0}else return;render()}
+function prev(){if(s>0)s--;else if(p>0){p--;s=max(p)}else return;render()}
+function full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+const notes=()=>{const n=$('#notes');n.style.display=n.style.display==='block'?'none':'block'};
+stage.addEventListener('click',e=>{if(e.target.closest('.ui'))return;next()});
+$('#next').onclick=next;$('#prev').onclick=prev;$('#full').onclick=full;$('#note').onclick=notes;
+for(const r of $$('input[type=range]'))r.addEventListener('change',()=>r.blur());
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='f'||e.key==='F')full();
+  else if(e.key==='n'||e.key==='N')notes();
+});
+let hudT;addEventListener('mousemove',()=>{$('#hud').classList.add('show');clearTimeout(hudT);hudT=setTimeout(()=>$('#hud').classList.remove('show'),1500)}); // ボタンはマウスを動かした時だけ出す
+const fit=()=>stage.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`;
+addEventListener('resize',fit);fit();
+function jump(){const [hp,hs]=location.hash.slice(2).split('-').map(Number);
+  p=Math.min(pages.length-1,Math.max(0,(hp||1)-1));s=Math.min(max(p),hs||0);render()}
+addEventListener('hashchange',jump);jump();
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;LOOP[cur]?.(dt,now/1000);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
