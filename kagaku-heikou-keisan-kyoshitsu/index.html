@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>化学平衡 第3部 平衡の計算（教室版）</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* 教室版（xl 基準・classroom-html-slides）：最小50px・本文72px。指数・添え字も50px以上（本体72px以上×0.7） */
+:root{--ink:#1d2b2a;--main:#0f8a72;--pale:#e3f4ef;--red:#d8202a;--mark:#ffe45c;--org:#d9590f;--grn:#17803d;--gray:#3d4a48}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#111}
+body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:700;color:var(--ink);user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff;overflow:hidden;cursor:pointer}
+section{position:absolute;inset:0;display:none}
+section.cur{display:block;animation:page .45s ease}
+@keyframes page{from{opacity:0}to{opacity:1}}
+sub,sup{font-size:.7em;line-height:0;font-style:normal}
+sub{vertical-align:-.28em}sup{vertical-align:.5em}
+sup.x{color:var(--red);font-weight:900}
+.abs{position:absolute;white-space:nowrap;line-height:1.25}
+.c{transform:translate(-50%,-50%)}
+.cap{position:absolute;left:640px;top:668px;transform:translate(-50%,-50%);font-size:72px;white-space:nowrap;line-height:1.2}
+.tag{position:absolute;left:24px;top:14px;background:var(--mark);border-radius:14px;padding:0 22px;font-size:50px;z-index:2;white-space:nowrap}
+.tag.ans{background:linear-gradient(90deg,#e2d3f8,#c6ecfb);color:var(--red)}
+.mk{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+.O{color:var(--org)}.G{color:var(--grn)}.R{color:var(--red)}
+.f72{font-size:72px}.f57{font-size:57px}.f86{font-size:86px;font-weight:900}.f96{font-size:96px;font-weight:900}.f128{font-size:128px;font-weight:900}
+.ar{display:inline-block;width:1.25em;height:.8em;vertical-align:-.08em;overflow:visible;margin:0 .12em}
+[data-s]{opacity:0;translate:0 26px;transition:opacity .55s,translate .55s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+[data-s].on{opacity:1;translate:0 0;pointer-events:auto}
+[data-hide]{transition:opacity .4s}
+[data-hide].hide{opacity:0!important}
+svg.layer{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;pointer-events:none}
+svg [data-s]{translate:none}
+svg text{font-family:inherit;font-weight:900}
+canvas{position:absolute}
+#cover{background:var(--main);color:#fff}
+#cover h1{position:absolute;left:0;right:0;top:130px;text-align:center;font-size:170px;font-weight:900;animation:rise 1s cubic-bezier(.2,1.3,.4,1) both;text-shadow:0 6px 0 #0a5e4e}
+#cover p{position:absolute;left:0;right:0;text-align:center;animation:rise 1s .35s both;white-space:nowrap}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.ui{position:absolute;cursor:default}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;border-radius:12px;background:#c9ddd7;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:76px;height:76px;border-radius:50%;background:var(--main);border:8px solid #fff;box-shadow:0 2px 10px #0006}
+input[type=range]::-moz-range-thumb{width:62px;height:62px;border-radius:50%;background:var(--main);border:8px solid #fff;box-shadow:0 2px 10px #0006}
+.cnt{position:absolute;left:740px;width:500px;height:200px;border-radius:26px;background:#fff;border:7px solid;text-align:center;line-height:1.2;white-space:nowrap}
+.cnt span{font-size:57px;display:block;margin-top:6px}.cnt i{font-size:72px;font-style:normal}.cnt b{font-size:96px;font-weight:900;line-height:1.05}
+.bar{position:absolute;height:84px;border-radius:14px;transition:width 1.2s cubic-bezier(.3,1.1,.4,1)}
+/* 式と分数 */
+.eqn{position:absolute;display:flex;align-items:center;white-space:nowrap;font-weight:900;line-height:1.25}
+.eqn.m{left:640px;transform:translateX(-50%)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;margin:0 .1em}
+.fr>.n{padding:0 .12em .04em;border-bottom:9px solid currentColor}.fr>.d{padding:.14em .12em 0}
+.n,.d{white-space:nowrap}
+.pa{display:inline-block;transform:scaleY(2.1);font-weight:700}
+.fly{position:absolute;color:var(--red);font-weight:900;font-style:italic;line-height:1;transition:left .9s cubic-bezier(.4,0,.3,1),top .9s cubic-bezier(.5,-.5,.4,1),font-size .9s;z-index:3}
+#hud{position:fixed;right:12px;bottom:10px;display:flex;gap:8px;align-items:center;color:#999;font:14px sans-serif;z-index:5;opacity:0;transition:opacity .3s}
+#hud.show,#hud:hover{opacity:1}
+#hud button{font:14px sans-serif;background:#333;color:#ddd;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}
+#notes{position:fixed;left:50%;bottom:50px;transform:translateX(-50%);width:min(900px,92vw);background:#222e;color:#fff;font:18px/1.7 sans-serif;padding:16px 22px;border-radius:12px;z-index:6;display:none;white-space:pre-wrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" data-max="0">
+  <h1>化学平衡</h1>
+  <p style="top:375px;font-size:86px">第3部　平衡の計算</p>
+  <p style="top:540px;font-size:72px">バランスシートで 解ける</p>
+</section>
+
+<section id="road" data-max="4">
+  <div class="tag">計算の道すじ</div>
+  <div class="stepb" data-s="1" style="left:35px"><b>シート</b><span>mol</span></div>
+  <div class="stepb" data-s="2" style="left:475px"><b>濃度</b><span class="R">mol/L</span></div>
+  <div class="stepb" data-s="3" style="left:915px"><b><i>K</i> の式</b><span>に 代入</span></div>
+  <svg class="layer"></svg>
+  <div class="abs c f72 R" data-s="2" style="left:420px;top:150px">÷ 体積</div>
+  <div class="cap" data-s="4">平衡の計算は <span class="mk">シートから</span></div>
+</section>
+
+<section id="ex" data-max="3"><div class="tag">例題</div><div class="pb"></div>
+  <div class="cap" data-s="3"><span class="mk">平衡定数 <i>K</i> は？</span></div></section>
+
+<section id="exS" data-max="5"><div class="tag">シートを書く</div>
+  <div class="cap" data-s="1" data-hide="2"><span class="R">①</span> 化学反応式を 書く</div>
+  <div class="cap" data-s="2" data-hide="3"><span class="R">②</span> 反応前の量を 書く</div>
+  <div class="cap" data-s="3" data-hide="4"><span class="R">③</span> 反応量：<span class="mk">分かる HI から</span></div>
+  <div class="cap" data-s="4" data-hide="5"><span class="R">③</span> <span class="mk">係数の比 1：1：2</span> を 使う</div>
+  <div class="cap" data-s="5"><span class="R">④</span> 平衡時の量 ＝ <span class="mk">上の2段の 和</span></div></section>
+
+<section id="exC" data-max="3">
+  <div class="tag">濃度にする</div>
+  <div class="abs c f72" style="left:500px;top:70px">[H<sub>2</sub>]</div><div class="abs c f72" style="left:780px;top:70px">[I<sub>2</sub>]</div><div class="abs c f72" style="left:1080px;top:70px">[HI]</div>
+  <div class="abs f72" style="left:40px;top:150px">平衡時</div>
+  <div class="abs c f96" style="left:500px;top:155px">0.5</div><div class="abs c f96" style="left:780px;top:155px">0.5</div><div class="abs c f96" style="left:1080px;top:155px">3.0</div>
+  <div class="abs f57" style="left:40px;top:230px">〔mol〕</div>
+  <div class="abs c divb" data-s="1" style="left:790px;top:287px">÷ <i>V</i>〔L〕</div>
+  <div class="abs f72" data-s="2" style="left:40px;top:425px">濃度</div><div class="abs f57 R" data-s="2" style="left:40px;top:510px">〔mol/L〕</div>
+  <div class="eqn m3" data-s="2" style="left:500px;top:392px;font-size:84px"><span class="fr"><span class="n">0.5</span><span class="d"><i>V</i></span></span></div>
+  <div class="eqn m3" data-s="2" style="left:780px;top:392px;font-size:84px"><span class="fr"><span class="n">0.5</span><span class="d"><i>V</i></span></span></div>
+  <div class="eqn m3" data-s="2" style="left:1080px;top:392px;font-size:84px"><span class="fr"><span class="n">3.0</span><span class="d"><i>V</i></span></span></div>
+  <div class="cap" data-s="3"><span class="R">⚠</span> 代入する前に <span class="mk R">必ず mol/L</span></div>
+</section>
+
+<section id="exK" data-max="3">
+  <div class="tag">K に代入</div>
+  <div class="eqn" style="left:35px;top:130px;font-size:90px"><span><i>K</i>＝</span><span class="fr"><span class="n">[HI]<sup class="x">2</sup></span><span class="d">[H<sub>2</sub>][I<sub>2</sub>]</span></span>
+   <span data-s="1" style="display:flex;align-items:center"><span>＝</span><span class="fr nest"><span class="n"><span class="pa">(</span><span class="fr in"><span class="n">3.0</span><span class="d"><i class="vv">V</i></span></span><span class="pa">)</span><span class="ou">2</span></span><span class="d"><span class="fr in"><span class="n">0.5</span><span class="d"><i class="vv">V</i></span></span><span>×</span><span class="fr in"><span class="n">0.5</span><span class="d"><i class="vv">V</i></span></span></span></span></span><span data-s="3" class="R" style="font-size:110px">＝36</span></div>
+  <div class="cap" data-s="1" data-hide="2">濃度を そのまま 入れる</div>
+  <div class="cap" data-s="2" data-hide="3"><i>V</i> は 上下で <span class="mk">消える</span></div>
+  <div class="cap" data-s="3">答え <span class="mk R"><i>K</i> ＝ 36</span>（単位なし）</div>
+</section>
+
+<section id="why" data-max="3">
+  <div class="tag">V が消えた理由</div>
+  <div class="eqn m" style="top:150px;font-size:140px"><span><span class="O">H<sub>2</sub>＋I<sub>2</sub></span><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg><span class="G">2HI</span></span></div>
+  <div class="abs c f96 O" data-s="1" style="left:370px;top:420px">1＋1＝2</div><div class="abs c f96" data-s="2" style="left:700px;top:420px">＝</div><div class="abs c f96 G" data-s="1" style="left:940px;top:420px">2</div>
+  <div class="abs c f72" data-s="2" style="left:640px;top:545px">分母も 分子も <i>V</i> が <span class="R">2個</span></div>
+  <div class="cap" data-s="3">消えるのは <span class="mk">係数の和が 同じとき</span></div>
+</section>
+
+<section id="noS" data-max="5"><div class="tag">V が 残る反応</div>
+  <div class="abs f57" style="left:465px;top:15px">1.0 mol を <span class="R">2.0 L</span> に → <span class="R">60％</span> 分解</div>
+  <div class="cap" data-s="2" data-hide="3">反応前は N<sub>2</sub>O<sub>4</sub> だけ</div>
+  <div class="cap" data-s="3" data-hide="4">1.0 の 60％ → <span class="mk">0.60 減る</span></div>
+  <div class="cap" data-s="4" data-hide="5">係数の比 1：2 → <span class="mk">1.2 ふえる</span></div>
+  <div class="cap" data-s="5">体積 <span class="mk R">2.0 L</span> で 割るのを 忘れずに</div></section>
+
+<section id="cmp" data-max="4">
+  <div class="tag">比べてみよう</div>
+  <div class="cp" data-s="1" style="left:35px;border-color:var(--org)"><b>mol のまま</b><div class="eqn" style="left:40px;top:110px;font-size:92px"><span class="fr"><span class="n">1.2<sup class="x">2</sup></span><span class="d">0.40</span></span><span>＝3.6</span></div></div>
+  <div class="cp" data-s="2" style="left:655px;border-color:var(--grn)"><b>mol/L</b><div class="eqn" style="left:40px;top:110px;font-size:92px"><span class="fr"><span class="n">0.60<sup class="x">2</sup></span><span class="d">0.20</span></span><span>＝1.8</span></div></div>
+  <div class="abs c f57" data-s="2" style="left:945px;top:560px">1.2 と 0.40 を ÷2.0</div>
+  <div class="abs R" data-s="3" style="left:465px;top:120px;font-size:150px;font-weight:900;line-height:1">✕</div>
+  <div class="abs G" data-s="3" style="left:1080px;top:120px;font-size:150px;font-weight:900;line-height:1">○</div>
+  <div class="cap" data-s="4"><span class="mk">mol のままでは 答えが変わる</span></div>
+</section>
+
+<section id="q2" data-max="3"><div class="tag">問2</div><div class="pb"></div>
+  <div class="cap" data-s="3"><i>K</i> と、H<sub>2</sub>・I<sub>2</sub> の <span class="mk">濃度は？</span></div></section>
+<section id="q2S" data-max="4"><div class="tag ans">問2 シート</div>
+  <div class="cap" data-s="2" data-hide="3">分かるのは <span class="mk">HI ＋8.0</span></div>
+  <div class="cap" data-s="3" data-hide="4">係数の比で <span class="mk">半分の 4.0 減る</span></div>
+  <div class="cap" data-s="4">次は <span class="mk R">÷ 5.0 L</span></div></section>
+<section id="q2K" data-max="3">
+  <div class="tag ans">問2 答え</div>
+  <div class="abs f72" data-s="1" style="left:60px;top:105px">[H<sub>2</sub>]＝[I<sub>2</sub>]＝1.0÷5.0＝<span class="R">0.20 mol/L</span></div>
+  <div class="abs f72" data-s="2" style="left:60px;top:215px">[HI]＝8.0÷5.0＝<span class="R">1.6 mol/L</span></div>
+  <div class="eqn m" data-s="3" style="top:325px;font-size:108px"><span><i>K</i>＝</span><span class="fr"><span class="n">1.6<sup class="x">2</sup></span><span class="d">0.20×0.20</span></span><span>＝<span class="R">64</span></span></div>
+  <div class="cap" data-s="3"><span class="mk">mol/L にしてから 代入</span></div>
+</section>
+
+<section id="q4" data-max="3"><div class="tag">K から 量へ</div><div class="pb"></div>
+  <div class="cap" data-s="3"><span class="mk">反応量が 分からない…</span></div></section>
+<section id="q4S" data-max="4"><div class="tag">x を使う</div>
+  <div class="cap" data-s="2" data-hide="3">減る量を <span class="mk R"><i>x</i> とおく</span></div>
+  <div class="cap" data-s="3" data-hide="4">HI は 係数2 だから <span class="mk R">＋2<i>x</i></span></div>
+  <div class="cap" data-s="4">平衡時を <span class="mk"><i>x</i> で 表せた</span></div></section>
+<section id="q4K" data-max="4">
+  <div class="tag">x を求める</div>
+  <div class="eqn m" data-hide="2" style="top:105px;font-size:110px"><span>64＝</span><span class="fr nest"><span class="n"><span class="pa">(</span><span class="fr in"><span class="n">2<i>x</i></span><span class="d"><i class="vv">V</i></span></span><span class="pa">)</span><span class="ou">2</span></span><span class="d"><span class="pa">(</span><span class="fr in"><span class="n">0.50−<i>x</i></span><span class="d"><i class="vv">V</i></span></span><span class="pa">)</span><span class="ou">2</span></span></span></div>
+  <div class="eqn m" data-s="2" data-hide="3" style="top:160px;font-size:140px"><span><span class="R">8</span>＝</span><span class="fr"><span class="n">2<i>x</i></span><span class="d">0.50−<i>x</i></span></span></div>
+  <div class="eqn m f96" data-s="3" style="top:115px"><span>8(0.50−<i>x</i>)＝2<i>x</i></span></div>
+  <div class="eqn m f96" data-s="3" style="top:260px"><span>4.0＝10<i>x</i></span></div>
+  <div class="eqn m" data-s="4" style="top:405px;font-size:150px"><span class="R"><i>x</i>＝0.40</span></div>
+  <div class="cap" data-hide="1">[H<sub>2</sub>] と [I<sub>2</sub>] が 同じ → <span class="mk">2乗</span></div>
+  <div class="cap" data-s="1" data-hide="2"><i>V</i> は 上下で <span class="mk">消える</span></div>
+  <div class="cap" data-s="2" data-hide="3">両辺の <span class="mk R">平方根</span> をとる</div>
+  <div class="cap" data-s="3" data-hide="4">分母を はらって 整理</div>
+  <div class="cap" data-s="4">0＜<i>x</i>＜0.50 に <span class="mk">合っている</span></div>
+</section>
+<section id="q4A" data-max="2">
+  <div class="tag ans">答え</div>
+  <div class="eqn m" style="top:130px;font-size:140px"><span>HI ＝ <span class="R">2<i>x</i></span></span></div>
+  <div class="eqn m" data-s="1" style="top:340px;font-size:110px"><span>2×0.40＝<span class="R mk">0.80 mol</span></span></div>
+  <div class="cap" data-s="2">答えは <i>x</i> ではなく <span class="mk R">2<i>x</i></span></div>
+</section>
+
+<section id="q3" data-max="4"><div class="tag">問3</div><div class="pb"></div>
+  <div class="cap" data-s="3" data-hide="4"><span class="mk">新しい平衡の 濃度は？</span></div>
+  <div class="cap" data-s="4">温度が同じ → <span class="mk"><i>K</i> は <span class="R">64</span> のまま</span></div></section>
+<section id="q3S" data-max="4"><div class="tag ans">問3 シート</div>
+  <div class="cap" data-s="1" data-hide="2">反応前 ＝ <span class="mk">加えた直後の量</span></div>
+  <div class="cap" data-s="2" data-hide="4">反応量を <span class="mk R"><i>x</i></span> で 表す</div>
+  <div class="cap" data-s="4">これを <i>K</i> ＝ 64 の式へ</div></section>
+<section id="q3K" data-max="3">
+  <div class="tag ans">問3 x</div>
+  <div class="eqn m" data-hide="2" style="top:160px;font-size:130px"><span><span class="R">8</span>＝</span><span class="fr"><span class="n">8.0＋2<i>x</i></span><span class="d">2.0−<i>x</i></span></span></div>
+  <div class="eqn m f96" data-s="2" style="top:115px"><span>8(2.0−<i>x</i>)＝8.0＋2<i>x</i></span></div>
+  <div class="eqn m f96" data-s="2" style="top:260px"><span>8.0＝10<i>x</i></span></div>
+  <div class="eqn m" data-s="3" style="top:405px;font-size:150px"><span class="R"><i>x</i>＝0.80</span></div>
+  <div class="cap" data-s="1" data-hide="2"><i>V</i> は消えて、<span class="mk R">平方根</span> をとる</div>
+  <div class="cap" data-s="2" data-hide="3">分母を はらって 整理</div>
+  <div class="cap" data-s="3">まだ 答えではない → <span class="mk">濃度へ</span></div>
+</section>
+<section id="q3A" data-max="3">
+  <div class="tag ans">問3 答え</div>
+  <div class="abs f72" data-s="1" style="left:50px;top:110px">H<sub>2</sub>・I<sub>2</sub>：2.0−0.80＝1.2 mol</div>
+  <div class="abs f86" data-s="1" style="left:130px;top:205px">1.2÷5.0＝<span class="R">0.24 mol/L</span></div>
+  <div class="abs f72" data-s="2" style="left:50px;top:360px">HI：8.0＋1.6＝9.6 mol</div>
+  <div class="abs f86" data-s="2" style="left:130px;top:455px">9.6÷5.0＝1.92 ≒ <span class="R">1.9 mol/L</span></div>
+  <div class="cap" data-s="3">最後に <span class="mk R">÷ 5.0 L</span> で mol/L</div>
+</section>
+
+<section id="pp" data-max="3">
+  <div class="tag">圧力で 計算</div>
+  <div class="eqn m f128" style="top:100px"><span>N<sub>2</sub>O<sub>4</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>2NO<sub>2</sub></span></div>
+  <div class="abs f72" style="left:60px;top:300px">平衡時</div>
+  <div class="abs f86" style="left:400px;top:290px"><span class="O">0.40</span> mol と <span class="G">1.2</span> mol</div>
+  <div class="abs f72" data-s="1" style="left:60px;top:415px">合計</div>
+  <div class="abs f86" data-s="1" style="left:400px;top:405px"><span class="R">1.6</span> mol</div>
+  <div class="abs f72" data-s="2" style="left:60px;top:530px">全圧</div>
+  <div class="abs f86" data-s="2" style="left:400px;top:520px">1.0×10<sup class="x">5</sup> Pa</div>
+  <div class="cap" data-s="3"><span class="mk">それぞれの 分圧は？</span></div>
+</section>
+<section id="pp2" data-max="2">
+  <div class="tag">分圧を 出す</div>
+  <div class="eqn" data-s="1" style="left:30px;top:115px;font-size:72px"><span class="O" style="width:215px">N<sub>2</sub>O<sub>4</sub></span><span>1.0×10<sup class="x">5</sup>×</span><span class="fr"><span class="n">0.40</span><span class="d">1.6</span></span><span>＝<span class="R">2.5×10<sup class="x">4</sup></span> Pa</span></div>
+  <div class="eqn" data-s="2" style="left:30px;top:370px;font-size:72px"><span class="G" style="width:215px">NO<sub>2</sub></span><span>1.0×10<sup class="x">5</sup>×</span><span class="fr"><span class="n">1.2</span><span class="d">1.6</span></span><span>＝<span class="R">7.5×10<sup class="x">4</sup></span> Pa</span></div>
+  <div class="cap">分圧 ＝ <span class="mk">全圧 × モル分率</span></div>
+</section>
+
+<section id="ppK" data-max="3">
+  <div class="tag">圧力で 計算</div>
+  <div class="eqn m" data-hide="1" style="top:150px;font-size:140px"><span><i>K</i><sub>p</sub>＝</span><span class="fr"><span class="n" style="padding-bottom:.16em">(<i>p</i><sub>NO<sub>2</sub></sub>)<sup class="x">2</sup></span><span class="d"><i>p</i><sub>N<sub>2</sub>O<sub>4</sub></sub></span></span></div>
+  <div class="eqn m" data-s="1" style="top:125px;font-size:110px"><span><i>K</i><sub>p</sub>＝</span><span class="fr"><span class="n">(7.5×10<sup class="x">4</sup>)<sup class="x">2</sup></span><span class="d">2.5×10<sup class="x">4</sup></span></span></div>
+  <div class="abs c f86" data-s="2" style="left:640px;top:525px">＝2.25×10<sup class="x">5</sup> ≒ <span class="R">2.3×10<sup class="x">5</sup> Pa</span></div>
+  <div class="cap" data-hide="1">係数を 指数にする</div>
+  <div class="cap" data-s="3" style="top:674px"><i>K</i><sub>p</sub> には <span class="mk">分圧を 代入する</span></div>
+</section>
+
+<section id="sum" data-max="4">
+  <div class="tag">手順の まとめ</div>
+  <div class="lst" style="top:100px"><div>① 反応式</div><div>② 反応前</div><div>③ 反応量</div><div>④ 平衡時</div></div>
+  <div class="abs c f72" data-s="1" style="left:290px;top:584px">シート〔mol〕</div>
+  <svg class="layer"></svg>
+  <div class="abs f86 R" data-s="2" style="left:640px;top:100px">÷ 体積</div>
+  <div class="bx" data-s="2" style="top:235px;border-color:var(--red)">濃度〔<span class="R">mol/L</span>〕</div>
+  <div class="bx" data-s="3" style="top:460px"><i>K</i> の式に 代入</div>
+  <div class="cap" data-s="4">シートは mol　<span class="mk R">代入は mol/L</span></div>
+</section>
+</div>
+<div id="notes"></div>
+<div id="hud"><span id="pg"></span><button id="prev">◀</button><button id="next">▶</button><button id="note">台本 (N)</button><button id="full">全画面 (F)</button></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const stage=$('#stage'), pages=$$('section');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const HOOK={}, LOOP={};
+let cur='', s=0, entered=true;
+const ORG='#d9590f',GRN='#17803d',RED='#d8202a';
+
+// ---------- H2 + I2 ⇄ 2HI の計算（全グラフ共通。はじめ 1・1・0、K＝9 → 平衡 0.4・0.4・1.2） ----------
+function kinetics(k1,K=9,T=8,dt=.005){let h=1,hi=0;const a=[];
+  for(let i=0;i<=T/dt;i++){const v1=k1*h*h,v2=k1/K*hi*hi;a.push({h,hi,v1,v2});h-=(v1-v2)*dt;hi+=2*(v1-v2)*dt}
+  return t=>a[Math.max(0,Math.min(a.length-1,Math.round(t/dt)))]}
+const M=kinetics(1), MC=kinetics(3), TE=4.6, TEC=TE/3, TM=7;
+
+// ---------- canvas と分子 ----------
+function cv(parent,x,y,w,h,first){
+  const c=document.createElement('canvas');c.width=w*2;c.height=h*2;
+  Object.assign(c.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  first?parent.prepend(c):parent.appendChild(c);const g=c.getContext('2d');g.scale(2,2);return g;
+}
+const PAL={O:['#e2504a','#7e1c18'],C:['#59625f','#1b211f'],H:['#35b4e0','#12607d'],I:['#9a4fb5','#4f1f63']};
+function ball(g,x,y,r,k){g.fillStyle=PAL[k][0];g.strokeStyle=PAL[k][1];g.lineWidth=4;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();
+  g.fillStyle='#ffffff88';g.beginPath();g.arc(x-r*.35,y-r*.35,r*.3,0,7);g.fill()}
+const ATOMS={WA:[['H',-20,17],['H',20,17],['O',0,-4]],CO:[['C',-20],['O',20]],HH:[['H',-18],['H',18]],II:[['I',-27],['I',27]],HI:[['I',-16],['H',30]]}, MR={WA:44,CO:44,HH:40,II:56,HI:50};
+function mol(g,t,x,y,a=0){const c=Math.cos(a),n=Math.sin(a);
+  if(t==='HI'){g.strokeStyle='#17803d55';g.lineWidth=86;g.lineCap='round';g.beginPath();g.moveTo(x-16*c,y-16*n);g.lineTo(x+26*c,y+26*n);g.stroke();g.lineCap='butt'}
+  for(const [k,d,o=0] of ATOMS[t])ball(g,x+d*c-o*n,y+d*n+o*c,k==='I'?30:k==='O'||k==='C'?26:21,k)}
+class Gas{
+  constructor(W,H,n){this.W=W;this.H=H;this.ms=[];this.fx=[];this.pair=[];this.sp=1;
+    for(const t in n)for(let i=0;i<n[t];i++)this.add(t)}
+  add(t){const r=MR[t];let x,y,k=0;do{x=rnd(r,this.W-r);y=rnd(r,this.H-r)}while(this.ms.some(q=>Math.hypot(q.x-x,q.y-y)<q.r+r)&&k++<300);
+    const a=rnd(0,6.28);this.ms.push({t,r,x,y,vx:Math.cos(a)*75,vy:Math.sin(a)*75,a:rnd(0,6.28),w:rnd(-1.2,1.2)})}
+  count(t){return this.ms.filter(q=>q.t===t).length}
+  start(dir){ // 'f'：H2+I2→2HI  'r'：2HI→H2+I2
+    const free=this.ms.filter(q=>!q.lock);let best=null,bd=1e9;
+    for(const a of free)for(const b of free){if(a===b)continue;
+      if(dir==='f'?!(a.t==='HH'&&b.t==='II'):!(a.t==='HI'&&b.t==='HI'))continue;
+      const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<bd){bd=d;best=[a,b]}}
+    if(!best)return false;best[0].lock=best[1].lock=1;this.pair.push({a:best[0],b:best[1],dir});return true}
+  step(dt,done){
+    const m=reduce?0:dt;
+    for(const P of [...this.pair]){const {a,b,dir}=P;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+      a.vx=dx/d*170;a.vy=dy/d*170;b.vx=-a.vx;b.vy=-a.vy;
+      if(this.sync&&d<74){P.ok=1;a.vx=a.vy=b.vx=b.vy=0;if(!this.pair.every(Q=>Q.ok))continue;for(const Q of this.pair)Q.go=1}
+      if(this.sync?P.go:(d<74||reduce)){const x=(a.x+b.x)/2,y=(a.y+b.y)/2;[a.t,b.t]=dir==='f'?['HI','HI']:['HH','II'];a.r=MR[a.t];b.r=MR[b.t];
+        a.vx=-dy/d*75;a.vy=dx/d*75;b.vx=-a.vx;b.vy=-a.vy;a.lock=b.lock=0;
+        this.fx.push({x,y,age:0,c:dir==='f'?GRN:ORG});this.pair.splice(this.pair.indexOf(P),1);done&&done(dir)}}
+    for(const q of this.ms){const k=q.lock?1:this.sp;q.x+=q.vx*m*k;q.y+=q.vy*m*k;q.a+=q.w*m*k;
+      if(q.x<q.r){q.x=q.r;q.vx=Math.abs(q.vx)}if(q.x>this.W-q.r){q.x=this.W-q.r;q.vx=-Math.abs(q.vx)}
+      if(q.y<q.r){q.y=q.r;q.vy=Math.abs(q.vy)}if(q.y>this.H-q.r){q.y=this.H-q.r;q.vy=-Math.abs(q.vy)}}
+    for(let i=0;i<this.ms.length;i++)for(let j=i+1;j<this.ms.length;j++){const a=this.ms[i],b=this.ms[j];if(a.lock||b.lock)continue;
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),R=a.r+b.r;if(d>0&&d<R){const nx=dx/d,ny=dy/d,ov=(R-d)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
+        const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx;a.vy+=rv*ny;b.vx-=rv*nx;b.vy-=rv*ny}}}
+    for(const q of this.ms)if(!q.lock){const v=Math.hypot(q.vx,q.vy)||1,k=v<50?50/v:v>110?110/v:1;q.vx*=k;q.vy*=k}
+    for(const f of this.fx)f.age+=dt;this.fx=this.fx.filter(f=>f.age<.9)}
+  draw(g){for(const q of this.ms)mol(g,q.t,q.x,q.y,q.a);
+    for(const f of this.fx){g.globalAlpha=1-f.age/.9;g.strokeStyle=f.c;g.lineWidth=11;g.beginPath();g.arc(f.x,f.y,50+f.age*70,0,7);g.stroke()}g.globalAlpha=1}
+}
+// 密閉容器（ふたつき）の枠。heat で下から熱する
+function vessel(g,W,H,heat,now){ // canvas は (W+40)×(H+70)、中身の原点 (20,20)
+  g.clearRect(0,0,W+40,H+80);
+  g.fillStyle=heat?'#fff4ea':'#f1f8f5';g.strokeStyle='#33413f';g.lineWidth=10;g.beginPath();g.roundRect(15,15,W+10,H+10,26);g.fill();g.stroke();
+  if(heat)for(let i=0;i<7;i++){const x=60+i*(W-40)/6,h=34+9*Math.sin(now*9+i*2);g.fillStyle='#f0801e';g.beginPath();g.moveTo(x-19,H+76);g.quadraticCurveTo(x-20,H+56,x,H+76-h);g.quadraticCurveTo(x+20,H+56,x+19,H+76);g.fill()}
+}
+
+// ---------- SVG の部品 ----------
+// 記法：_2 下付き、^2 上付き、~v 斜体。添え字は本体の0.7倍（本体は72px以上で使う）
+function T(x,y,str,fs=72,fill='#1d2b2a',anchor='middle',attr=''){
+  let o='',back=0;const cs=[...str];const D=d=>{const r=d+back;back=0;return r?` dy="${r.toFixed(1)}"`:''};
+  for(let i=0;i<cs.length;i++){const c=cs[i];
+    if(c==='_'){const d=fs*.2;o+=`<tspan${D(d)} font-size="${fs*.7}">${cs[++i]}</tspan>`;back=-d}
+    else if(c==='^'){const d=-fs*.36;o+=`<tspan${D(d)} font-size="${fs*.7}">${cs[++i]}</tspan>`;back=-d}
+    else if(c==='~')o+=`<tspan${D(0)} font-style="italic">${cs[++i]}</tspan>`;
+    else o+=`<tspan${D(0)}>${c}</tspan>`}
+  return `<text x="${x}" y="${y}" font-size="${fs}" fill="${fill}" text-anchor="${anchor}" ${attr}>${o}</text>`}
+function Graph(x0,y0,x1,yT,ymax,T_=TM){return{x0,y0,x1,yT,T:T_,X:t=>x0+(x1-x0-20)*t/T_,Y:v=>y0-(y0-yT-10)*v/ymax}}
+const axes=(G,yl,xl='時間')=>`<g stroke="#222" stroke-width="6" fill="none"><path d="M${G.x0} ${G.y0}H${G.x1}"/><path d="M${G.x0} ${G.y0+3}V${G.yT}"/></g>
+  <path d="M${G.x1+26} ${G.y0}l-30-16v32z M${G.x0} ${G.yT-26}l-16 30h32z" fill="#222"/>
+  ${xl?`<text x="${G.x1+10}" y="${G.y0+54}" font-size="50" text-anchor="end">${xl}</text>`:''}
+  <text x="${G.x0-42}" y="${(G.y0+G.yT)/2}" font-size="50" text-anchor="middle" style="writing-mode:vertical-rl;text-orientation:upright">${yl}</text>`;
+function curve(G,f,c,clip,w=10,extra=''){let d='';for(let i=0;i<=350;i++){const t=i/350*G.T;d+=(i?'L':'M')+G.X(t).toFixed(1)+' '+G.Y(f(t)).toFixed(1)}
+  return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${extra} ${clip?`clip-path="url(#${clip})"`:''}/>`}
+const clipDef=(id,G,t=0)=>`<clipPath id="${id}"><rect x="0" y="0" width="${G.X(t)}" height="720"/></clipPath>`;
+const setClip=(id,G,t)=>$('#'+id+' rect').setAttribute('width',t<=0?0:G.X(t)+2);
+const dash=(x1,y1,x2,y2,c='#555',w=5)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-dasharray="14 10" fill="none"/>`;
+const zone=(G,t,attr='')=>`<rect x="${G.X(t)}" y="${G.yT}" width="${G.x1-G.X(t)}" height="${G.y0-G.yT-3}" fill="#fff0a8" ${attr}/>`;
+const harrow=(x1,x2,y,c,w=10)=>{const k=x2>x1?1:-1;return `<path d="M${x1} ${y}H${x2-k*28}" stroke="${c}" stroke-width="${w}"/><path d="M${x2} ${y}l${-k*36}-22v44z" fill="${c}"/>`};
+// クリックで目標の時刻まで進める
+function prog(id,n,target,upd,speed=1.5){const v=Array(n).fill(0);let tg=v;
+  HOOK[id]=(sec,st)=>{tg=target(st);for(let i=0;i<n;i++)if(entered||reduce||tg[i]<v[i])v[i]=tg[i];upd(v,st)};
+  LOOP[id]=dt=>{let ch=0;for(let i=0;i<n;i++)if(v[i]<tg[i]){v[i]=Math.min(tg[i],v[i]+dt*speed);ch=1}if(ch)upd(v,s)}}
+// 係数が飛んで指数になる：from の文字を to（指数）の位置まで動かす
+function flyTo(sec,pairs,st,at){
+  const all=$$('.fly',sec);
+  if(st<at||entered||reduce){all.forEach(e=>e.remove());for(const [,t] of pairs)$(t).style.opacity=st>=at?1:0;return}
+  if(st>at||all.length)return;
+  const R=stage.getBoundingClientRect(),k=R.width/1280,pos=e=>{const r=e.getBoundingClientRect();return[(r.left-R.left)/k,(r.top-R.top)/k+(r.bottom-r.top)/k/2]};
+  pairs.forEach(([f,t],i)=>{const F=$(f),E=$(t),a=pos(F),b=pos(E),fa=parseFloat(getComputedStyle(F).fontSize),fb=parseFloat(getComputedStyle(E).fontSize),e=document.createElement('span');
+    e.className='fly';e.textContent=F.textContent;if(/\d/.test(e.textContent))e.style.fontStyle='normal';Object.assign(e.style,{left:a[0]+'px',top:a[1]-fa/2+'px',fontSize:fa+'px',transitionDelay:i*.25+'s'});sec.appendChild(e);void e.offsetWidth;
+    Object.assign(e.style,{left:b[0]+'px',top:b[1]-fb/2+'px',fontSize:fb+'px'});
+    setTimeout(()=>{if(e.isConnected){E.style.opacity=1;e.remove()}},950+i*250)});
+}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.stepb{position:absolute;top:205px;width:330px;height:300px;border-radius:30px;border:8px solid var(--main);background:var(--pale);text-align:center;white-space:nowrap}
+.stepb b{display:block;font-size:86px;font-weight:900;margin-top:38px;line-height:1.2}.stepb span{font-size:78px;line-height:1.2}
+.sh{position:absolute;white-space:nowrap;line-height:1.2;font-size:80px;font-weight:900;transform:translate(-50%,-50%)}
+.sh.l{transform:translate(0,-50%);font-size:72px}.band{position:absolute;left:24px;width:1232px;height:108px;border-radius:18px;background:#fff0a8}
+.vs{position:absolute;top:130px;width:530px;height:360px;border-radius:30px;border:9px solid #33413f;background:#f1f8f5;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:80px;font-weight:900;white-space:nowrap;line-height:1.3}
+.vs em{position:absolute;top:-74px;font-size:57px;font-style:normal;line-height:1.2}
+.divb{background:var(--red);color:#fff;border-radius:20px;padding:0 40px;font-size:78px;font-weight:900}
+.eqn.m3{transform:translateX(-50%)}
+.nest>.n,.nest>.d{display:flex;align-items:center;font-size:76px}.nest>.n{padding-bottom:14px}.nest>.d{padding-top:14px}
+.fr.in{margin:0 .05em}.fr.in>.n{border-bottom-width:6px;line-height:1.15;padding-bottom:.06em}.fr.in>.d{padding-top:0;line-height:1.1}
+.ou{color:var(--red);font-size:68px;align-self:flex-start;line-height:1;margin-right:8px}
+.vv{display:inline-block;position:relative;transition:color .5s}.vv::after{content:"";position:absolute;left:-12px;right:-12px;top:50%;height:9px;background:var(--red);rotate:-28deg;scale:0 1;transition:scale .5s}
+.cut .vv{color:#8a9694}.cut .vv::after{scale:1 1}
+.cp{position:absolute;top:110px;width:590px;height:400px;border-radius:30px;border:9px solid;background:#fff}
+.cp>b{position:absolute;left:40px;top:14px;font-size:78px;font-weight:900;line-height:1.2}
+.lst{position:absolute;left:40px;width:470px;border:8px solid var(--main);border-radius:28px;background:var(--pale);padding:10px 0 14px 55px}.lst div{font-size:78px;font-weight:900;line-height:1.3;white-space:nowrap}
+.bx{position:absolute;left:640px;width:600px;height:130px;border-radius:28px;border:8px solid var(--main);font-size:78px;font-weight:900;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+</style>`);
+{const g=cv($('#cover'),0,0,1280,720,true),G=new Gas(1280,720,{HH:3,II:3,HI:8});let t=0;
+ LOOP.cover=dt=>{t+=dt;if(t>1.4){t=0;G.start('f');G.start('r')}G.step(dt);g.globalAlpha=1;g.clearRect(0,0,1280,720);G.draw(g);g.fillStyle='#0f8a72b8';g.fillRect(0,0,1280,720)}}
+
+const EQ='<svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>';
+const fm=t=>t.replace(/_(\w)/g,'<sub>$1</sub>').replace(/~(\w)/g,'<i>$1</i>').replace('⇄',EQ);
+// ---------- バランスシート：全ページ同じ位置・大きさ ----------
+// eq：[文字, x]。rows：[段の名前, 出る番号, 値の列, 値ごとの出る番号]
+const H2X=[500,780,1080];
+function sheet(id,{eq,eqS=0,X=H2X,rows}){
+  const Y=[150,275,390,530],d=s=>s?` data-s="${s}"`:'';let o='';
+  const st=[eqS,...rows.map(r=>r[1])],mx=+$('#'+id).dataset.max;
+  for(let i=0;i<4;i++)if(st[i]){const end=st.slice(i+1).find(v=>v>st[i]);o+=`<div class="band" data-s="${st[i]}" ${end&&end<=mx?`data-hide="${end}"`:''} style="top:${Y[i]-54}px"></div>`}
+  o+=`<div class="sh l" style="left:40px;top:${Y[0]}px"${d(eqS)}><span style="font-size:57px">〔mol〕</span></div>`+eq.map(([t,x])=>`<div class="sh" style="left:${x}px;top:${Y[0]}px"${d(eqS)}>${fm(t)}</div>`).join('');
+  rows.forEach(([n,s,v,vs],i)=>{o+=`<div class="sh l" style="left:40px;top:${Y[i+1]}px"${d(s)}>${n}</div>`+v.map((t,j)=>`<div class="sh${i===1?(t[0]==='−'?' O':' G'):i===2?' R':''}" style="left:${X[j]}px;top:${Y[i+1]}px"${d(vs?vs[j]:s)}>${fm(t)}</div>`).join('')});
+  o+=`<div style="position:absolute;left:24px;width:1232px;top:457px;height:8px;background:#1d2b2a;border-radius:4px"${d(rows[0][1]||1)}></div>`;
+  $('#'+id).insertAdjacentHTML('beforeend',o)}
+const HIeq=[['H_2',500],['＋',640],['I_2',780],['⇄',925],['2HI',1080]];
+sheet('exS',{eq:HIeq,eqS:1,rows:[['反応前',2,['2.0','2.0','0']],['反応量',3,['−1.5','−1.5','＋3.0'],[4,4,3]],['平衡時',5,['0.5','0.5','3.0']]]});
+sheet('q2S',{eq:HIeq,rows:[['反応前',1,['5.0','5.0','0']],['反応量',2,['−4.0','−4.0','＋8.0'],[3,3,2]],['平衡時',4,['1.0','1.0','8.0']]]});
+sheet('q4S',{eq:HIeq,rows:[['反応前',1,['0.50','0.50','0']],['反応量',2,['−~x','−~x','＋2~x'],[2,2,3]],['平衡時',4,['0.50−~x','0.50−~x','2~x']]]});
+sheet('q3S',{eq:HIeq,rows:[['反応前',1,['2.0','2.0','8.0']],['反応量',2,['−~x','−~x','＋2~x'],[2,2,3]],['平衡時',4,['2.0−~x','2.0−~x','8.0＋2~x']]]});
+sheet('noS',{eq:[['N_2O_4',540],['⇄',770],['2NO_2',1010]],eqS:1,X:[540,1010],rows:[['反応前',2,['1.0','0']],['反応量',3,['−0.60','＋1.2'],[3,4]],['平衡時',5,['0.40','1.2']]]});
+
+// ---------- 問題の図：左の容器 → 右の容器 ----------
+function prob(id,{L,R,lt='はじめ',rt='平衡',mid='→',foot}){
+  $('#'+id+' .pb').innerHTML=`<div class="vs" style="left:60px;top:165px"><em>${lt}</em>${L.map(t=>`<div>${fm(t)}</div>`).join('')}</div>
+   <div class="vs" data-s="1" style="left:690px;top:165px"><em>${rt}</em>${R.map(t=>`<div>${fm(t)}</div>`).join('')}</div>
+   <div class="abs c f96 R" data-s="1" style="left:640px;top:345px">${mid==='→'?'<svg width="76" height="70" style="display:block"><path d="M4 35H46" stroke="currentColor" stroke-width="14"/><path d="M74 35L40 8V62z" fill="currentColor"/></svg>':mid}</div>
+   <div class="abs c f72" data-s="2" style="left:640px;top:578px">${fm(foot)}</div>`}
+prob('ex',{L:['H_2 2.0 mol','I_2 2.0 mol'],R:['HI 3.0 mol'],foot:'容器の体積 <span class="R">~V</span>〔L〕'});
+prob('q2',{L:['H_2 5.0 mol','I_2 5.0 mol'],R:['HI 8.0 mol'],foot:'容器の体積 <span class="R">5.0 L</span>'});
+prob('q4',{L:['H_2 0.50 mol','I_2 0.50 mol'],R:['HI <span class="R">？</span> mol'],foot:'問2と同じ温度 <span class="R">~K ＝ 64</span>'});
+prob('q3',{L:['H_2 1.0 mol','I_2 1.0 mol','HI 8.0 mol'],R:['H_2 1.0 mol','I_2 1.0 mol'],lt:'問2の 平衡',rt:'加える',mid:'＋',foot:'体積 <span class="R">5.0 L</span>・温度は 同じ'});
+
+$('#road svg').innerHTML=`<g data-s="2">${harrow(375,468,355,RED,14)}</g><g data-s="3">${harrow(815,908,355,RED,14)}</g>`;
+$('#sum svg').innerHTML=`<g data-s="2">${harrow(525,630,300,RED,14)}</g><g data-s="3"><path d="M940 375V425" stroke="${RED}" stroke-width="14"/><path d="M940 455l-28-42h56z" fill="${RED}"/></g>`;
+HOOK.exK=(sec,st)=>sec.classList.toggle('cut',st>=2);
+HOOK.q4K=(sec,st)=>sec.classList.toggle('cut',st>=1);
+
+const NOTES={
+cover:'化学平衡の第3部。いよいよ計算です。バランスシートという表を順番に書けば、必ず解けるようになります。',
+road:'計算の道すじ。【クリック1】まずバランスシートを mol で書く。【クリック2】体積で割って mol/L にする。【クリック3】平衡定数の式に代入する。【クリック4】どんな問題でも、この順番。',
+ex:'授業ノートの例題。H2 2.0 mol と I2 2.0 mol を入れた。【クリック1】平衡になったとき、HI が 3.0 mol できていた。【クリック2】容器の体積は V〔L〕。【クリック3】平衡定数 K を求めよう。',
+exS:'ノートに一緒に書こう。【クリック1】①化学反応式を書く。【クリック2】②反応前の量を書く。HI はまだないので0。【クリック3】③反応量。分かっているのは HI。0から3.0になったので ＋3.0。【クリック4】係数の比は 1：1：2。HI が3.0できたなら、H2 と I2 は半分の1.5ずつ減る。【クリック5】④反応前と反応量を足すと、平衡時の量。2.0−1.5＝0.5。',
+exC:'平衡時の量は mol のまま。【クリック1】体積 V〔L〕で割る。【クリック2】これでモル濃度 mol/L になった。【クリック3】平衡定数の式の [ ] は mol/L。代入する前に、必ず mol/L にする。',
+exK:'K の式を書く。分子が生成物、分母が反応物、係数は指数。【クリック1】さっきの濃度を代入する。【クリック2】分子に V が2個、分母にも V が2個あるので消える。【クリック3】3.0の2乗÷(0.5×0.5)＝9÷0.25＝36。単位もない。',
+why:'なぜ V が消えたのか。【クリック1】左辺の係数の和は2、右辺の係数も2。【クリック2】だから分母にも分子にも V が2個ずつある。【クリック3】消えるのは、左右の係数の和が同じときだけ。いつも消えるわけではない。',
+noS:'V が消えない反応。N2O4 1.0 mol を 2.0 L の容器に入れたら、60％が分解した。（物質量は教科書 例題2 の値。体積 2.0 L は説明のために決めた値）【クリック1】①反応式。【クリック2】②反応前。【クリック3】③1.0の60％、0.60減る。【クリック4】係数の比は1：2なので、NO2 は1.2増える。【クリック5】④平衡時は0.40と1.2。この次が大事。',
+cmp:'mol のまま代入した人と、mol/L にした人を比べよう。【クリック1】mol のままだと、1.2の2乗÷0.40＝3.6。【クリック2】2.0 L で割って mol/L にすると、0.60の2乗÷0.20＝1.8。【クリック3】正しいのは 1.8 mol/L。【クリック4】mol のままでは答えが変わってしまう。H2＋I2 ではたまたま同じになるだけ。いつも mol/L にする習慣をつけよう。',
+q2:'授業ノートの問2。H2 5.0 mol と I2 5.0 mol。【クリック1】平衡で HI が 8.0 mol。【クリック2】今度は体積が 5.0 L と決まっている。【クリック3】K と、H2・I2 のモル濃度を求める。ここで時間をとり、自分でシートを書かせる。',
+q2S:'【クリック1】反応前は 5.0、5.0、0。【クリック2】HI が8.0できたので ＋8.0。【クリック3】係数の比で半分、4.0ずつ減る。【クリック4】平衡時は 1.0、1.0、8.0。次は体積 5.0 L で割る。',
+q2K:'【クリック1】H2 と I2 は 1.0÷5.0＝0.20 mol/L。【クリック2】HI は 8.0÷5.0＝1.6 mol/L。【クリック3】代入して、1.6の2乗÷(0.20×0.20)＝2.56÷0.040＝64。',
+q4:'今度は逆に、K から量を求める（参考書の問題の後半）。H2 0.50 mol と I2 0.50 mol。【クリック1】HI は何 mol できるか。【クリック2】問2と同じ温度なので K＝64。体積は V〔L〕とする。【クリック3】今までとちがって、反応量が分からない。どうする？',
+q4S:'【クリック1】反応前は 0.50、0.50、0。【クリック2】分からないものは文字でおく。H2 と I2 が減る量を x とする。【クリック3】HI は係数が2だから ＋2x。x ではないので注意。【クリック4】平衡時は 0.50−x、0.50−x、2x。',
+q4K:'K＝64 の式に、濃度を代入する。H2 と I2 は同じ濃度なので、分母はまとめて2乗になる。【クリック1】V は上下で消える。【クリック2】両辺の平方根をとると、64は8になる。0＜x＜0.50 なので、マイナスの方は考えなくてよい。二次方程式を解かなくてすむ。【クリック3】分母をはらうと 8(0.50−x)＝2x、4.0＝10x。【クリック4】x＝0.40。0.50より小さいので合っている。',
+q4A:'聞かれているのは HI の物質量。シートの平衡時を見ると 2x。【クリック1】2×0.40＝0.80 mol。【クリック2】x を答えにしてしまうミスが多い。最後にシートへ戻って確かめよう。',
+q3:'授業ノートの問3。問2の平衡状態（H2 1.0、I2 1.0、HI 8.0 mol）から始める。【クリック1】H2 と I2 を 1.0 mol ずつ加える。【クリック2】体積 5.0 L、温度は同じ。【クリック3】平衡が移動して、新しい平衡になる。そのときの濃度は？【クリック4】温度が同じだから、K は64のまま。これがヒント。',
+q3S:'【クリック1】反応前には、加えた直後の量を書く。H2 は 1.0＋1.0＝2.0。HI は8.0のまま。0ではないので注意。【クリック2】H2 と I2 は −x。【クリック3】HI は ＋2x。【クリック4】平衡時は 2.0−x、2.0−x、8.0＋2x。',
+q3K:'64＝(8.0＋2x)の2乗÷(2.0−x)の2乗。【クリック1】V は消え、両辺の平方根をとると8。【クリック2】分母をはらうと 16−8x＝8.0＋2x、8.0＝10x。【クリック3】x＝0.80。0＜x＜2.0 に合っている。聞かれているのは濃度なので、まだ終わりではない。',
+q3A:'【クリック1】H2 と I2 は 2.0−0.80＝1.2 mol。5.0 L で割って 0.24 mol/L。【クリック2】HI は 8.0＋1.6＝9.6 mol。5.0 L で割って 1.92、有効数字2桁で 1.9 mol/L。【クリック3】最後に体積で割って mol/L にする。確かめ：1.92の2乗÷0.24の2乗＝64。',
+pp:'圧力で計算する問題（教科書 例題2）。N2O4 1.0 mol のうち60％が分解して平衡になった。シートはさっきと同じで、平衡時は 0.40 mol と 1.2 mol。【クリック1】合計 1.6 mol。【クリック2】全圧は 1.0×10の5乗 Pa。【クリック3】それぞれの分圧を求めよう。',
+pp2:'分圧は、全圧×モル分率。モル分率は、全体のうちのその気体の割合。【クリック1】N2O4 は 1.6 のうちの 0.40 なので 2.5×10の4乗 Pa。【クリック2】NO2 は 1.6 のうちの 1.2 なので 7.5×10の4乗 Pa。足すと全圧の 1.0×10の5乗 Pa になる。',
+ppK:'Kp の式。係数の2が指数になる。【クリック1】分圧を代入する。【クリック2】7.5の2乗÷2.5＝22.5、10の8乗÷10の4乗＝10の4乗。だから 2.25×10の5乗、約 2.3×10の5乗 Pa。【クリック3】Kc には mol/L、Kp には分圧 Pa を入れる。',
+sum:'手順のまとめ。①反応式、②反応前、③反応量、④平衡時。【クリック1】ここまでがバランスシート、単位は mol。【クリック2】体積で割って mol/L にする。【クリック3】K の式に代入する。【クリック4】シートは mol、代入は mol/L。これで平衡の計算ができる。',
+};
+// ---------- 進め方 ----------
+let p=0,lastP=-1;
+const max=i=>+(pages[i].dataset.max||0);
+function render(){
+  const sec=pages[p];
+  pages.forEach((e,i)=>e.classList.toggle('cur',i===p));
+  cur=sec.id;entered=p!==lastP;
+  if(entered){$$('[data-s]',sec).forEach(e=>e.classList.remove('on'));void sec.offsetWidth;lastP=p}
+  $$('[data-s]',sec).forEach(e=>e.classList.toggle('on',s>=+e.dataset.s));
+  $$('[data-hide]',sec).forEach(e=>e.classList.toggle('hide',s>=+e.dataset.hide));
+  HOOK[sec.id]?.(sec,s);
+  $('#pg').textContent=`${p+1} / ${pages.length}`;
+  $('#notes').textContent=`p${p+1}　`+NOTES[sec.id];
+  history.replaceState(null,'','#p'+(p+1)+(s?'-'+s:''));
+}
+function next(){if(s<max(p))s++;else if(p<pages.length-1){p++;s=0}else return;render()}
+function prev(){if(s>0)s--;else if(p>0){p--;s=max(p)}else return;render()}
+function full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+const notes=()=>{const n=$('#notes');n.style.display=n.style.display==='block'?'none':'block'};
+stage.addEventListener('click',e=>{if(e.target.closest('.ui'))return;next()});
+$('#next').onclick=next;$('#prev').onclick=prev;$('#full').onclick=full;$('#note').onclick=notes;
+for(const r of $$('input[type=range]'))r.addEventListener('change',()=>r.blur());
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='f'||e.key==='F')full();
+  else if(e.key==='n'||e.key==='N')notes();
+});
+let hudT;addEventListener('mousemove',()=>{$('#hud').classList.add('show');clearTimeout(hudT);hudT=setTimeout(()=>$('#hud').classList.remove('show'),1500)}); // ボタンはマウスを動かした時だけ出す
+const fit=()=>stage.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`;
+addEventListener('resize',fit);fit();
+function jump(){const [hp,hs]=location.hash.slice(2).split('-').map(Number);
+  p=Math.min(pages.length-1,Math.max(0,(hp||1)-1));s=Math.min(max(p),hs||0);render()}
+addEventListener('hashchange',jump);jump();
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;LOOP[cur]?.(dt,now/1000);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
