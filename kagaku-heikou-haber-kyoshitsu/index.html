@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>化学平衡 第5部 グラフとハーバー・ボッシュ法（教室版）</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* 教室版（xl 基準・classroom-html-slides）：最小50px・本文72px。指数・添え字も50px以上（本体72px以上×0.7） */
+:root{--ink:#1d2b2a;--main:#0f8a72;--pale:#e3f4ef;--red:#d8202a;--mark:#ffe45c;--org:#d9590f;--grn:#17803d;--gray:#3d4a48}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#111}
+body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:700;color:var(--ink);user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff;overflow:hidden;cursor:pointer}
+section{position:absolute;inset:0;display:none}
+section.cur{display:block;animation:page .45s ease}
+@keyframes page{from{opacity:0}to{opacity:1}}
+sub,sup{font-size:.7em;line-height:0;font-style:normal}
+sub{vertical-align:-.28em}sup{vertical-align:.5em}
+sup.x{color:var(--red);font-weight:900}
+.abs{position:absolute;white-space:nowrap;line-height:1.25}
+.c{transform:translate(-50%,-50%)}
+.cap{position:absolute;left:640px;top:668px;transform:translate(-50%,-50%);font-size:72px;white-space:nowrap;line-height:1.2}
+.tag{position:absolute;left:24px;top:14px;background:var(--mark);border-radius:14px;padding:0 22px;font-size:50px;z-index:2;white-space:nowrap}
+.tag.ans{background:linear-gradient(90deg,#e2d3f8,#c6ecfb);color:var(--red)}
+.mk{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+.O{color:var(--org)}.G{color:var(--grn)}.R{color:var(--red)}
+.f72{font-size:72px}.f57{font-size:57px}.f86{font-size:86px;font-weight:900}.f96{font-size:96px;font-weight:900}.f128{font-size:128px;font-weight:900}
+.ar{display:inline-block;width:1.25em;height:.8em;vertical-align:-.08em;overflow:visible;margin:0 .12em}
+[data-s]{opacity:0;translate:0 26px;transition:opacity .55s,translate .55s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+[data-s].on{opacity:1;translate:0 0;pointer-events:auto}
+[data-hide]{transition:opacity .4s}
+[data-hide].hide{opacity:0!important}
+svg.layer{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;pointer-events:none}
+svg [data-s]{translate:none}
+svg text{font-family:inherit;font-weight:900}
+canvas{position:absolute}
+#cover{background:var(--main);color:#fff}
+#cover h1{position:absolute;left:0;right:0;top:130px;text-align:center;font-size:170px;font-weight:900;animation:rise 1s cubic-bezier(.2,1.3,.4,1) both;text-shadow:0 6px 0 #0a5e4e}
+#cover p{position:absolute;left:0;right:0;text-align:center;animation:rise 1s .35s both;white-space:nowrap}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.ui{position:absolute;cursor:default}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;border-radius:12px;background:#c9ddd7;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:76px;height:76px;border-radius:50%;background:var(--main);border:8px solid #fff;box-shadow:0 2px 10px #0006}
+input[type=range]::-moz-range-thumb{width:62px;height:62px;border-radius:50%;background:var(--main);border:8px solid #fff;box-shadow:0 2px 10px #0006}
+.cnt{position:absolute;left:740px;width:500px;height:200px;border-radius:26px;background:#fff;border:7px solid;text-align:center;line-height:1.2;white-space:nowrap}
+.cnt span{font-size:57px;display:block;margin-top:6px}.cnt i{font-size:72px;font-style:normal}.cnt b{font-size:96px;font-weight:900;line-height:1.05}
+.bar{position:absolute;height:84px;border-radius:14px;transition:width 1.2s cubic-bezier(.3,1.1,.4,1)}
+/* 式と分数 */
+.eqn{position:absolute;display:flex;align-items:center;white-space:nowrap;font-weight:900;line-height:1.25}
+.eqn.m{left:640px;transform:translateX(-50%)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;margin:0 .1em}
+.fr>.n{padding:0 .12em .04em;border-bottom:9px solid currentColor}.fr>.d{padding:.14em .12em 0}
+.n,.d{white-space:nowrap}
+.pa{display:inline-block;transform:scaleY(2.1);font-weight:700}
+.fly{position:absolute;color:var(--red);font-weight:900;font-style:italic;line-height:1;transition:left .9s cubic-bezier(.4,0,.3,1),top .9s cubic-bezier(.5,-.5,.4,1),font-size .9s;z-index:3}
+#hud{position:fixed;right:12px;bottom:10px;display:flex;gap:8px;align-items:center;color:#999;font:14px sans-serif;z-index:5;opacity:0;transition:opacity .3s}
+#hud.show,#hud:hover{opacity:1}
+#hud button{font:14px sans-serif;background:#333;color:#ddd;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}
+#notes{position:fixed;left:50%;bottom:50px;transform:translateX(-50%);width:min(900px,92vw);background:#222e;color:#fff;font:18px/1.7 sans-serif;padding:16px 22px;border-radius:12px;z-index:6;display:none;white-space:pre-wrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.rl{position:absolute;height:150px;border-radius:26px;font-size:72px;font-weight:900;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.rl.a{left:50px;width:500px;background:#eef3f1;border:6px solid #3d4a48}
+.rl.b{left:720px;width:510px;background:#fff;border:8px solid var(--red);color:var(--red)}
+.leg{position:absolute;left:810px;font-size:72px;white-space:nowrap;line-height:1.2}
+.npt{position:absolute;left:690px;top:440px;width:540px;height:150px;border-radius:26px;border:7px solid var(--main);display:flex;align-items:center;justify-content:center;gap:18px;font-size:60px;white-space:nowrap}
+.npt b{font-size:110px;font-weight:900;color:var(--red);line-height:1;min-width:130px;text-align:right}
+.st4{position:absolute;left:690px;font-size:72px;white-space:nowrap;line-height:1.2}
+.tbl{position:absolute;left:40px;top:40px;width:1200px;display:grid;grid-template-columns:230px 485px 485px;grid-auto-rows:114px;font-size:64px;white-space:nowrap}
+.tbl>div{display:flex;align-items:center;justify-content:center;border:4px solid #9db5ae}
+.tbl .h{background:var(--pale)}
+.tbl .v{color:var(--red);font-weight:900}
+.qi{position:absolute;left:50px;font-size:60px;white-space:nowrap;line-height:1.2}
+.an{position:absolute;left:1120px;font-size:100px;font-weight:900;color:var(--red);line-height:1}
+.pill{position:absolute;width:250px;height:92px;border-radius:46px;font-size:66px;font-weight:900;color:#fff;background:var(--main);display:flex;align-items:center;justify-content:center}
+.tri{position:absolute;width:330px;height:205px;border-radius:34px;border:8px solid #3d4a48;background:#eef3f1;font-size:72px;font-weight:900;line-height:1.18;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+.tri.m{border-color:var(--main);background:#fff;color:#0a6b59}.tri.z{border-color:var(--red);background:#fff;color:var(--red)}
+.th{position:absolute;top:88px;width:330px;text-align:center;font-size:52px;white-space:nowrap;line-height:1.2}
+.cn{position:absolute;left:700px;font-size:72px;white-space:nowrap;line-height:1.2}.cn b{font-size:100px;font-weight:900;color:var(--red);display:inline-block;min-width:80px;text-align:right}
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" data-max="0">
+  <h1>化学平衡</h1>
+  <p style="top:375px;font-size:86px">第5部　グラフと 工業</p>
+  <p style="top:540px;font-size:72px">アンモニアを 多く つくるには？</p>
+</section>
+
+<section id="rec" data-max="0">
+  <div class="tbl">
+   <div class="h"></div><div class="h">増やす・上げる</div><div class="h">減らす・下げる</div>
+   <div class="h">温度</div><div class="v"><span>吸熱の 向き</span></div><div class="v"><span>発熱の 向き</span></div>
+   <div class="h">濃度</div><div class="v"><span>減る 向き</span></div><div class="v"><span>増える 向き</span></div>
+   <div class="h">圧力</div><div class="v"><span style="font-size:57px">粒が 減る 向き</span></div><div class="v"><span style="font-size:57px">粒が 増える 向き</span></div>
+   <div class="h">触媒</div><div class="v" style="grid-column:span 2"><span>移動しない（早く着くだけ）</span></div>
+  </div>
+  <div class="cap">いつも <span class="mk R">変化を やわらげる 向き</span></div>
+</section>
+
+<section id="c1" data-max="3"><div class="tag">濃度 ： 水素を 加える</div><svg class="layer"></svg>
+  <div class="cap" data-s="1" data-hide="2">平衡は 右？ 左？ <span class="mk">どちらへ</span></div>
+  <div class="cap" data-s="2" data-hide="3">H<sub>2</sub> が <span class="R">減る</span> 向き ＝ <span class="mk">右へ 移動</span></div>
+  <div class="cap" data-s="3">でも <span class="mk">もとの濃度には もどらない</span></div></section>
+
+<section id="c2" data-max="2"><div class="tag">濃度 ： HI を 取り除く</div><svg class="layer"></svg>
+  <div class="cap" data-s="1" data-hide="2">平衡は 右？ 左？ <span class="mk">どちらへ</span></div>
+  <div class="cap" data-s="2">HI が <span class="R">増える</span> 向き ＝ <span class="mk">右へ 移動</span></div></section>
+
+<section id="c4" data-max="3">
+  <div class="tag"><i>K</i> で 確かめる</div>
+  <div class="eqn" style="left:40px;top:190px;font-size:128px"><span class="fr"><span class="n G">[HI]<sup class="x">2</sup></span><span class="d O"><span id="kh" style="display:inline-block;transition:transform .7s">[H<sub>2</sub>]</span>[I<sub>2</sub>]</span></span><span>＝<i class="R">K</i></span></div>
+  <svg class="layer"></svg>
+  <div class="cap" data-hide="1">温度が 同じなら <span class="mk"><i>K</i> は 一定</span></div>
+  <div class="cap" data-s="1" data-hide="2">H<sub>2</sub> を加えると <span class="O">分母が 大きい</span></div>
+  <div class="cap" data-s="2" data-hide="3">分母を へらし <span class="G">分子を ふやす</span></div>
+  <div class="cap" data-s="3"><span class="mk">右へ 移動して</span> <i class="R">K</i> に もどる</div>
+</section>
+
+<section id="k1" data-max="3">
+  <div class="tag">触媒を 加える</div><svg class="layer"></svg>
+  <div class="abs f57" style="left:800px;top:120px">活性化エネルギー</div>
+  <div class="abs f72 O" data-s="2" style="left:790px;top:230px">正反応 小さく</div>
+  <div class="abs f72 G" data-s="2" style="left:790px;top:350px">逆反応 小さく</div>
+  <div class="cap" data-s="3"><span class="mk">正も 逆も 同じだけ 速くなる</span></div>
+</section>
+
+<section id="k2" data-max="2"><div class="tag">触媒と 2つの速さ</div><svg class="layer"></svg>
+  <div class="cap" data-s="1" data-hide="2">2つとも 同じだけ <span class="mk">はね上がる</span></div>
+  <div class="cap" data-s="2">つり合ったまま ＝ <span class="mk R">移動しない</span></div></section>
+
+<section id="k3" data-max="4"><div class="tag">触媒と 時間</div><svg class="layer"></svg>
+  <div class="cap" data-s="4">平衡に着く 時間が <span class="mk">短くなる</span></div></section>
+
+<section id="p5" data-max="3">
+  <div class="tag">粒の数が 同じ</div>
+  <div class="abs c f128" style="left:640px;top:175px">H<sub>2</sub>＋I<sub>2</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>2HI</div>
+  <div class="abs c f96" data-s="1" style="left:320px;top:545px"><span class="R">2</span> 粒</div><div class="abs c f96" data-s="1" style="left:980px;top:545px"><span class="R">2</span> 粒</div>
+  <div class="cap" data-s="2" data-hide="3">圧力を 上げると <span class="mk">どうなる？</span></div>
+  <div class="cap" data-s="3">圧力では 平衡は <span class="mk R">移動しない</span></div>
+</section>
+
+<section id="p7" data-max="2" class="pst"><div class="tag">Ar ： 体積が 一定</div>
+  <div class="cap" data-hide="1">反応しない Ar を <span class="mk">加えると？</span></div>
+  <div class="cap" data-s="1" data-hide="2">NO<sub>2</sub> も N<sub>2</sub>O<sub>4</sub> も <span class="mk">濃度は 同じ</span></div>
+  <div class="cap" data-s="2">平衡は <span class="mk R">移動しない</span></div></section>
+
+<section id="p8" data-max="2" class="pst"><div class="tag">Ar ： 圧力が 一定</div>
+  <div class="cap" data-hide="1">ピストンが 動けるなら <span class="mk">どうなる？</span></div>
+  <div class="cap" data-s="1" data-hide="2">広がって <span class="mk">うすまる</span>（減圧と同じ）</div>
+  <div class="cap" data-s="2">粒が <span class="R">増える</span> 向き ＝ <span class="mk">右へ 移動</span></div></section>
+
+<section id="q2" data-max="2">
+  <div class="tag">問</div>
+  <div class="abs c f96" style="left:680px;top:95px">2SO<sub>2</sub>＋O<sub>2</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>2SO<sub>3</sub></div>
+  <div class="abs f72" data-s="1" style="left:50px;top:225px">③ 温度・体積一定で Ar を 加える</div>
+  <div class="abs f72" data-s="2" style="left:50px;top:400px">④ 温度・圧力一定で Ar を 加える</div>
+  <div class="cap" style="font-size:57px"><span style="font-size:72px">SO<sub>3</sub></span> が ア 増える　イ 減る　ウ 移動しない</div>
+</section>
+
+<section id="a2" data-max="2">
+  <div class="tag ans">答え</div>
+  <div class="abs c f96" style="left:680px;top:95px">2SO<sub>2</sub>＋O<sub>2</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>2SO<sub>3</sub></div>
+  <div class="abs f72" style="left:50px;top:210px">③ 体積一定で Ar</div><div class="abs f72 R" data-s="1" style="left:140px;top:305px">濃度は 変わらない</div><div class="an" data-s="1" style="top:250px">ウ</div>
+  <div class="abs f72" style="left:50px;top:440px">④ 圧力一定で Ar</div><div class="abs f72 R" data-s="2" style="left:140px;top:535px">粒が 増える 左へ</div><div class="an" data-s="2" style="top:480px">イ</div>
+</section>
+
+<section id="h1" data-max="2">
+  <div class="tag">アンモニア</div>
+  <div class="abs c f128" style="left:640px;top:170px;font-size:120px">N<sub>2</sub>＋3H<sub>2</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>2NH<sub>3</sub></div>
+  <div class="abs c f86" data-s="1" style="left:640px;top:300px">Δ<i>H</i>＝−92 kJ（<span class="R">発熱</span>）</div>
+  <div class="cap" data-s="2">NH<sub>3</sub> は <span class="mk">肥料の 原料</span>になる</div>
+</section>
+
+<section id="h2" data-max="2">
+  <div class="tag">問</div>
+  <div class="abs c f86" style="left:680px;top:75px">N<sub>2</sub>＋3H<sub>2</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>2NH<sub>3</sub></div>
+  <div class="abs c f72" style="left:640px;top:185px">Δ<i>H</i>＝−92 kJ</div>
+  <div class="abs c f96" data-s="1" style="left:640px;top:330px">温度は　<span class="R">高く？</span>　<span style="color:#1767b0">低く？</span></div>
+  <div class="abs c f96" data-s="2" style="left:640px;top:490px">圧力は　<span class="R">高く？</span>　<span style="color:#1767b0">低く？</span></div>
+  <div class="cap">NH<sub>3</sub> を <span class="mk">多く つくるには？</span></div>
+</section>
+
+<section id="h3" data-max="5">
+  <div class="tag ans">答え</div>
+  <div class="abs c f86" style="left:680px;top:75px">N<sub>2</sub>＋3H<sub>2</sub><svg class="ar" viewBox="0 0 125 80"><path d="M4 26H92M33 58H121" stroke="currentColor" stroke-width="11"/><path d="M123 26L88 6V46zM2 58L37 38V78z" fill="currentColor"/></svg>2NH<sub>3</sub></div>
+  <div class="abs f72" data-s="1" style="left:60px;top:185px">右へ 進むと <span class="R">発熱</span></div>
+  <div class="abs f96" data-s="2" style="left:830px;top:168px"><span class="mk">→ 低温</span></div>
+  <div class="abs f72" data-s="3" style="left:60px;top:385px">粒は 4粒 → <span class="R">2粒</span></div>
+  <div class="abs f96" data-s="4" style="left:830px;top:368px"><span class="mk">→ 高圧</span></div>
+  <div class="cap" data-s="5"><span class="mk R">低温・高圧</span> ほど 多くできる</div>
+</section>
+
+<section id="h4" data-max="3"><div class="tag">圧力と 生成率</div><svg class="layer"></svg>
+  <div class="cap" data-s="3"><span class="mk">温度が 低い方が</span> 多くできる</div></section>
+
+<section id="h5" data-max="3"><div class="tag">温度と 生成率</div><svg class="layer"></svg>
+  <div class="cap" data-s="3"><span class="mk">圧力が 高い方が</span> 多くできる</div></section>
+
+<section id="h6" data-max="3"><div class="tag">時間と 生成率</div><svg class="layer"></svg>
+  <div class="cap" data-s="3">低温は 多いが <span class="mk R">時間が かかる</span></div></section>
+
+<section id="h7" data-max="3"><div class="tag">500℃ ＋ 触媒</div><svg class="layer"></svg>
+  <div class="cap" data-s="3">触媒で <span class="mk">早く 平衡に 着く</span></div></section>
+
+<section id="h8" data-max="4">
+  <div class="tag">温度の 決め方</div>
+  <div class="tbl" style="top:115px;grid-template-columns:400px 400px 400px;grid-auto-rows:118px">
+   <div class="h"></div><div class="h">生成率</div><div class="h">速さ</div>
+   <div class="h">高温</div><div><span data-s="1">✕ 低い</span></div><div><span data-s="1" class="R">◎ 速い</span></div>
+   <div class="h">低温</div><div><span data-s="2" class="R">◎ 高い</span></div><div><span data-s="2">✕ おそい</span></div>
+   <div class="h" style="background:#fff0a8">400〜600℃</div><div style="background:#fff9dd"><span data-s="3">○ 適度</span></div><div style="background:#fff9dd"><span data-s="3">○ やや不足</span></div>
+  </div>
+  <div class="cap" data-s="4">速さは <span class="mk">触媒と 高圧で 補う</span></div>
+</section>
+
+<section id="h9" data-max="4">
+  <div class="tag">⚠ 高圧の 問題</div>
+  <div class="abs f86" data-s="1" style="left:70px;top:135px"><span class="G">◎</span> 生成率が 高い</div>
+  <div class="abs f86" data-s="2" style="left:70px;top:265px"><span class="G">◎</span> 反応も 速い</div>
+  <div class="abs f86" data-s="3" style="left:70px;top:395px"><span class="R">✕</span> 水素が 鋼を 弱くする</div>
+  <div class="cap" data-s="4">ボッシュが <span class="mk">耐える装置を 開発</span></div>
+</section>
+
+<section id="h10" data-max="4">
+  <div class="tag" data-hide="4">工業での 条件</div>
+  <div class="abs c" data-s="4" style="left:640px;top:75px;font-size:104px;font-weight:900"><span class="mk R">ハーバー・ボッシュ法</span></div>
+  <div class="abs f86" data-s="1" style="left:70px;top:185px">温度　<span class="R">400〜600</span> ℃</div>
+  <div class="abs f86" data-s="2" style="left:70px;top:335px">圧力　<span class="R">2×10<sup>7</sup>〜1×10<sup>8</sup></span> Pa</div>
+  <div class="abs f86" data-s="3" style="left:70px;top:485px">触媒　<span class="R">Fe<sub>3</sub>O<sub>4</sub></span>（四酸化三鉄）</div>
+  <div class="cap" data-s="4">N<sub>2</sub> と H<sub>2</sub> から NH<sub>3</sub> を つくる</div>
+</section>
+
+<section id="h11" data-max="3">
+  <div class="tag">化学が 支える</div><svg class="layer"></svg>
+  <div class="cap" data-s="3">平衡の移動が <span class="mk">食糧を 支える</span></div>
+</section>
+</div>
+<div id="notes"></div>
+<div id="hud"><span id="pg"></span><button id="prev">◀</button><button id="next">▶</button><button id="note">台本 (N)</button><button id="full">全画面 (F)</button></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const stage=$('#stage'), pages=$$('section');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const HOOK={}, LOOP={};
+let cur='', s=0, entered=true;
+const ORG='#d9590f',GRN='#17803d',RED='#d8202a';
+
+// ---------- H2 + I2 ⇄ 2HI の計算（全グラフ共通。はじめ 1・1・0、K＝9 → 平衡 0.4・0.4・1.2） ----------
+function kinetics(k1,K=9,T=8,dt=.005){let h=1,hi=0;const a=[];
+  for(let i=0;i<=T/dt;i++){const v1=k1*h*h,v2=k1/K*hi*hi;a.push({h,hi,v1,v2});h-=(v1-v2)*dt;hi+=2*(v1-v2)*dt}
+  return t=>a[Math.max(0,Math.min(a.length-1,Math.round(t/dt)))]}
+const M=kinetics(1), MC=kinetics(3), TE=4.6, TEC=TE/3, TM=7;
+
+// ---------- canvas と分子 ----------
+function cv(parent,x,y,w,h,first){
+  const c=document.createElement('canvas');c.width=w*2;c.height=h*2;
+  Object.assign(c.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  first?parent.prepend(c):parent.appendChild(c);const g=c.getContext('2d');g.scale(2,2);return g;
+}
+const PAL={O:['#e2504a','#7e1c18'],C:['#59625f','#1b211f'],H:['#35b4e0','#12607d'],I:['#9a4fb5','#4f1f63']};
+function ball(g,x,y,r,k){g.fillStyle=PAL[k][0];g.strokeStyle=PAL[k][1];g.lineWidth=4;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();
+  g.fillStyle='#ffffff88';g.beginPath();g.arc(x-r*.35,y-r*.35,r*.3,0,7);g.fill()}
+const ATOMS={WA:[['H',-20,17],['H',20,17],['O',0,-4]],CO:[['C',-20],['O',20]],HH:[['H',-18],['H',18]],II:[['I',-27],['I',27]],HI:[['I',-16],['H',30]]}, MR={WA:44,CO:44,HH:40,II:56,HI:50};
+function mol(g,t,x,y,a=0){const c=Math.cos(a),n=Math.sin(a);
+  if(t==='HI'){g.strokeStyle='#17803d55';g.lineWidth=86;g.lineCap='round';g.beginPath();g.moveTo(x-16*c,y-16*n);g.lineTo(x+26*c,y+26*n);g.stroke();g.lineCap='butt'}
+  for(const [k,d,o=0] of ATOMS[t])ball(g,x+d*c-o*n,y+d*n+o*c,k==='I'?30:k==='O'||k==='C'?26:21,k)}
+class Gas{
+  constructor(W,H,n){this.W=W;this.H=H;this.ms=[];this.fx=[];this.pair=[];this.sp=1;
+    for(const t in n)for(let i=0;i<n[t];i++)this.add(t)}
+  add(t){const r=MR[t];let x,y,k=0;do{x=rnd(r,this.W-r);y=rnd(r,this.H-r)}while(this.ms.some(q=>Math.hypot(q.x-x,q.y-y)<q.r+r)&&k++<300);
+    const a=rnd(0,6.28);this.ms.push({t,r,x,y,vx:Math.cos(a)*75,vy:Math.sin(a)*75,a:rnd(0,6.28),w:rnd(-1.2,1.2)})}
+  count(t){return this.ms.filter(q=>q.t===t).length}
+  start(dir){ // 'f'：H2+I2→2HI  'r'：2HI→H2+I2
+    const free=this.ms.filter(q=>!q.lock);let best=null,bd=1e9;
+    for(const a of free)for(const b of free){if(a===b)continue;
+      if(dir==='f'?!(a.t==='HH'&&b.t==='II'):!(a.t==='HI'&&b.t==='HI'))continue;
+      const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<bd){bd=d;best=[a,b]}}
+    if(!best)return false;best[0].lock=best[1].lock=1;this.pair.push({a:best[0],b:best[1],dir});return true}
+  step(dt,done){
+    const m=reduce?0:dt;
+    for(const P of [...this.pair]){const {a,b,dir}=P;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+      a.vx=dx/d*170;a.vy=dy/d*170;b.vx=-a.vx;b.vy=-a.vy;
+      if(this.sync&&d<74){P.ok=1;a.vx=a.vy=b.vx=b.vy=0;if(!this.pair.every(Q=>Q.ok))continue;for(const Q of this.pair)Q.go=1}
+      if(this.sync?P.go:(d<74||reduce)){const x=(a.x+b.x)/2,y=(a.y+b.y)/2;[a.t,b.t]=dir==='f'?['HI','HI']:['HH','II'];a.r=MR[a.t];b.r=MR[b.t];
+        a.vx=-dy/d*75;a.vy=dx/d*75;b.vx=-a.vx;b.vy=-a.vy;a.lock=b.lock=0;
+        this.fx.push({x,y,age:0,c:dir==='f'?GRN:ORG});this.pair.splice(this.pair.indexOf(P),1);done&&done(dir)}}
+    for(const q of this.ms){const k=q.lock?1:this.sp;q.x+=q.vx*m*k;q.y+=q.vy*m*k;q.a+=q.w*m*k;
+      if(q.x<q.r){q.x=q.r;q.vx=Math.abs(q.vx)}if(q.x>this.W-q.r){q.x=this.W-q.r;q.vx=-Math.abs(q.vx)}
+      if(q.y<q.r){q.y=q.r;q.vy=Math.abs(q.vy)}if(q.y>this.H-q.r){q.y=this.H-q.r;q.vy=-Math.abs(q.vy)}}
+    for(let i=0;i<this.ms.length;i++)for(let j=i+1;j<this.ms.length;j++){const a=this.ms[i],b=this.ms[j];if(a.lock||b.lock)continue;
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),R=a.r+b.r;if(d>0&&d<R){const nx=dx/d,ny=dy/d,ov=(R-d)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
+        const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx;a.vy+=rv*ny;b.vx-=rv*nx;b.vy-=rv*ny}}}
+    for(const q of this.ms)if(!q.lock){const v=Math.hypot(q.vx,q.vy)||1,k=v<50?50/v:v>110?110/v:1;q.vx*=k;q.vy*=k}
+    for(const f of this.fx)f.age+=dt;this.fx=this.fx.filter(f=>f.age<.9)}
+  draw(g){for(const q of this.ms)mol(g,q.t,q.x,q.y,q.a);
+    for(const f of this.fx){g.globalAlpha=1-f.age/.9;g.strokeStyle=f.c;g.lineWidth=11;g.beginPath();g.arc(f.x,f.y,50+f.age*70,0,7);g.stroke()}g.globalAlpha=1}
+}
+// 密閉容器（ふたつき）の枠。heat で下から熱する
+function vessel(g,W,H,heat,now){ // canvas は (W+40)×(H+70)、中身の原点 (20,20)
+  g.clearRect(0,0,W+40,H+80);
+  g.fillStyle=heat?'#fff4ea':'#f1f8f5';g.strokeStyle='#33413f';g.lineWidth=10;g.beginPath();g.roundRect(15,15,W+10,H+10,26);g.fill();g.stroke();
+  if(heat)for(let i=0;i<7;i++){const x=60+i*(W-40)/6,h=34+9*Math.sin(now*9+i*2);g.fillStyle='#f0801e';g.beginPath();g.moveTo(x-19,H+76);g.quadraticCurveTo(x-20,H+56,x,H+76-h);g.quadraticCurveTo(x+20,H+56,x+19,H+76);g.fill()}
+}
+
+// ---------- SVG の部品 ----------
+// 記法：_2 下付き、^2 上付き、~v 斜体。添え字は本体の0.7倍（本体は72px以上で使う）
+function T(x,y,str,fs=72,fill='#1d2b2a',anchor='middle',attr=''){
+  let o='',back=0;const cs=[...str];const D=d=>{const r=d+back;back=0;return r?` dy="${r.toFixed(1)}"`:''};
+  for(let i=0;i<cs.length;i++){const c=cs[i];
+    if(c==='_'){const d=fs*.2;o+=`<tspan${D(d)} font-size="${fs*.7}">${cs[++i]}</tspan>`;back=-d}
+    else if(c==='^'){const d=-fs*.36;o+=`<tspan${D(d)} font-size="${fs*.7}">${cs[++i]}</tspan>`;back=-d}
+    else if(c==='~')o+=`<tspan${D(0)} font-style="italic">${cs[++i]}</tspan>`;
+    else o+=`<tspan${D(0)}>${c}</tspan>`}
+  return `<text x="${x}" y="${y}" font-size="${fs}" fill="${fill}" text-anchor="${anchor}" ${attr}>${o}</text>`}
+function Graph(x0,y0,x1,yT,ymax,T_=TM){return{x0,y0,x1,yT,T:T_,X:t=>x0+(x1-x0-20)*t/T_,Y:v=>y0-(y0-yT-10)*v/ymax}}
+const axes=(G,yl,xl='時間')=>`<g stroke="#222" stroke-width="6" fill="none"><path d="M${G.x0} ${G.y0}H${G.x1}"/><path d="M${G.x0} ${G.y0+3}V${G.yT}"/></g>
+  <path d="M${G.x1+26} ${G.y0}l-30-16v32z M${G.x0} ${G.yT-26}l-16 30h32z" fill="#222"/>
+  ${xl?`<text x="${G.x1+10}" y="${G.y0+54}" font-size="50" text-anchor="end">${xl}</text>`:''}
+  <text x="${G.x0-42}" y="${(G.y0+G.yT)/2}" font-size="50" text-anchor="middle" style="writing-mode:vertical-rl;text-orientation:upright">${yl}</text>`;
+function curve(G,f,c,clip,w=10,extra=''){let d='';for(let i=0;i<=350;i++){const t=i/350*G.T;d+=(i?'L':'M')+G.X(t).toFixed(1)+' '+G.Y(f(t)).toFixed(1)}
+  return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${extra} ${clip?`clip-path="url(#${clip})"`:''}/>`}
+const clipDef=(id,G,t=0)=>`<clipPath id="${id}"><rect x="0" y="0" width="${G.X(t)}" height="720"/></clipPath>`;
+const setClip=(id,G,t)=>$('#'+id+' rect').setAttribute('width',t<=0?0:G.X(t)+2);
+const dash=(x1,y1,x2,y2,c='#555',w=5)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-dasharray="14 10" fill="none"/>`;
+const zone=(G,t,attr='')=>`<rect x="${G.X(t)}" y="${G.yT}" width="${G.x1-G.X(t)}" height="${G.y0-G.yT-3}" fill="#fff0a8" ${attr}/>`;
+const harrow=(x1,x2,y,c,w=10)=>{const k=x2>x1?1:-1;return `<path d="M${x1} ${y}H${x2-k*28}" stroke="${c}" stroke-width="${w}"/><path d="M${x2} ${y}l${-k*36}-22v44z" fill="${c}"/>`};
+// クリックで目標の時刻まで進める
+function prog(id,n,target,upd,speed=1.5){const v=Array(n).fill(0);let tg=v;
+  HOOK[id]=(sec,st)=>{tg=target(st);for(let i=0;i<n;i++)if(entered||reduce||tg[i]<v[i])v[i]=tg[i];upd(v,st)};
+  LOOP[id]=dt=>{let ch=0;for(let i=0;i<n;i++)if(v[i]<tg[i]){v[i]=Math.min(tg[i],v[i]+dt*speed);ch=1}if(ch)upd(v,s)}}
+// 係数が飛んで指数になる：from の文字を to（指数）の位置まで動かす
+function flyTo(sec,pairs,st,at){
+  const all=$$('.fly',sec);
+  if(st<at||entered||reduce){all.forEach(e=>e.remove());for(const [,t] of pairs)$(t).style.opacity=st>=at?1:0;return}
+  if(st>at||all.length)return;
+  const R=stage.getBoundingClientRect(),k=R.width/1280,pos=e=>{const r=e.getBoundingClientRect();return[(r.left-R.left)/k,(r.top-R.top)/k+(r.bottom-r.top)/k/2]};
+  pairs.forEach(([f,t],i)=>{const F=$(f),E=$(t),a=pos(F),b=pos(E),fa=parseFloat(getComputedStyle(F).fontSize),fb=parseFloat(getComputedStyle(E).fontSize),e=document.createElement('span');
+    e.className='fly';e.textContent=F.textContent;if(/\d/.test(e.textContent))e.style.fontStyle='normal';Object.assign(e.style,{left:a[0]+'px',top:a[1]-fa/2+'px',fontSize:fa+'px',transitionDelay:i*.25+'s'});sec.appendChild(e);void e.offsetWidth;
+    Object.assign(e.style,{left:b[0]+'px',top:b[1]-fb/2+'px',fontSize:fb+'px'});
+    setTimeout(()=>{if(e.isConnected){E.style.opacity=1;e.remove()}},950+i*250)});
+}
+const BLU='#1767b0',BRN='#a8431a',PUR='#8a3fa6';
+PAL.N=['#4a6fd0','#1f3472'];PAL.A=['#8fa3a0','#3d4a48'];
+Object.assign(ATOMS,{NO2:[['O',-29,13],['O',29,13],['N',0,-9]],N2O4:[['O',-42,-28],['O',-42,28],['O',42,-28],['O',42,28],['N',-20,0],['N',20,0]],AR:[['A',0,0]]});
+const NR={NO2:40,N2O4:49,AR:27},NK=.72;
+// NO2・N2O4・Ar の分子（NO2 は赤褐色のふち）
+function nmol(g,t,x,y,a=0,k=NK){g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);
+  if(t==='NO2'){g.strokeStyle='#b4511fbb';g.lineWidth=86;g.lineCap='round';g.beginPath();g.moveTo(-26,8);g.lineTo(26,8);g.stroke();g.lineCap='butt'}
+  for(const [e,d,o] of ATOMS[t])ball(g,d,o,e==='A'?37:e==='N'?24:28,e);g.restore()}
+// N2O4 ⇄ 2NO2 の気体。goal＝N2O4 の数。つり合っている間も、くっつく・分かれるを1組ずつ同時に起こす
+class NGas{
+  constructor(W,H,n,goal){this.W=W;this.H=H;this.ms=[];this.fx=[];this.pair=null;this.t=0;this.sp=1;this.goal=goal??n.N2O4;for(const k in n)for(let i=0;i<n[k];i++)this.add(k)}
+  add(t,x,y){const r=NR[t];let k=0;if(x===undefined)do{x=rnd(r,this.W-r);y=rnd(r,this.H-r)}while(this.ms.some(q=>Math.hypot(q.x-x,q.y-y)<q.r+r)&&k++<400);
+    const a=rnd(0,6.28),m={t,r,x,y,vx:Math.cos(a)*70,vy:Math.sin(a)*70,a:rnd(0,6.28),w:rnd(-1,1)};this.ms.push(m);return m}
+  count(t){return this.ms.filter(q=>q.t===t).length}
+  del(m){this.ms.splice(this.ms.indexOf(m),1)}
+  join(ex){const f=this.ms.filter(q=>q.t==='NO2');let bd=1e9,best;for(let i=0;i<f.length;i++)for(let j=i+1;j<f.length;j++){const d=Math.hypot(f[i].x-f[j].x,f[i].y-f[j].y);if(d<bd){bd=d;best=[f[i],f[j]]}}
+    if(best){this.pair={a:best[0],b:best[1],ex};best[0].lock=best[1].lock=1}}
+  split(not){const f=this.ms.filter(q=>q.t==='N2O4'&&q!==not);if(!f.length)return;const m=f[Math.random()*f.length|0];this.del(m);
+    for(const s of [-1,1]){const n=this.add('NO2',m.x+s*34*Math.cos(m.a),m.y+s*34*Math.sin(m.a));n.vx=s*90*Math.cos(m.a);n.vy=s*90*Math.sin(m.a)}
+    this.fx.push({x:m.x,y:m.y,age:0,c:BRN})}
+  jump(){while(this.count('N2O4')<this.goal){const f=this.ms.filter(q=>q.t==='NO2');this.del(f[0]);this.del(f[1]);this.add('N2O4')}while(this.count('N2O4')>this.goal)this.split()}
+  step(dt){const n=this.count('N2O4');if(reduce){this.pair=null;this.jump();this.fx=[];return}
+    this.t+=dt;
+    if(!this.pair){if(n<this.goal&&this.t>.7){this.t=0;this.join()}else if(n>this.goal&&this.t>.9){this.t=0;this.split()}else if(n===this.goal&&this.t>2.6){this.t=0;this.join(true)}}
+    if(this.pair){const {a,b,ex}=this.pair,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;a.vx=dx/d*170;a.vy=dy/d*170;b.vx=-a.vx;b.vy=-a.vy;
+      if(d<58){this.del(a);this.del(b);const m=this.add('N2O4',(a.x+b.x)/2,(a.y+b.y)/2);this.fx.push({x:m.x,y:m.y,age:0,c:'#3d6b9c'});this.pair=null;this.t=0;if(ex)this.split(m)}}
+    for(const q of this.ms){const k=q.lock?1:this.sp;q.x+=q.vx*dt*k;q.y+=q.vy*dt*k;q.a+=q.w*dt*k;
+      if(q.x<q.r){q.x=q.r;q.vx=Math.abs(q.vx)}if(q.x>this.W-q.r){q.x=this.W-q.r;q.vx=-Math.abs(q.vx)}
+      if(q.y<q.r){q.y=q.r;q.vy=Math.abs(q.vy)}if(q.y>this.H-q.r){q.y=this.H-q.r;q.vy=-Math.abs(q.vy)}}
+    for(let i=0;i<this.ms.length;i++)for(let j=i+1;j<this.ms.length;j++){const a=this.ms[i],b=this.ms[j];if(a.lock||b.lock)continue;
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),R=a.r+b.r;if(d>0&&d<R){const nx=dx/d,ny=dy/d,o=(R-d)/2;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;
+        const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){a.vx+=v*nx;a.vy+=v*ny;b.vx-=v*nx;b.vy-=v*ny}}}
+    for(const q of this.ms)if(!q.lock){const v=Math.hypot(q.vx,q.vy)||1,k=v<45?45/v:v>100?100/v:1;q.vx*=k;q.vy*=k}
+    for(const f of this.fx)f.age+=dt;this.fx=this.fx.filter(f=>f.age<.9)}
+  draw(g,Y=y=>y){for(const q of this.ms)nmol(g,q.t,q.x,Y(q.y),q.a);
+    for(const f of this.fx){g.globalAlpha=1-f.age/.9;g.strokeStyle=f.c;g.lineWidth=10;g.beginPath();g.arc(f.x,Y(f.y),42+f.age*60,0,7);g.stroke()}g.globalAlpha=1}
+}
+const tint=c=>`rgba(176,74,22,${Math.min(.8,c/34).toFixed(3)})`; // 気体の色：NO2 の濃度で決める
+
+// 平衡（0.4・0.4・1.2）から、時刻 TS に条件を変えたあとの計算
+const TS=1.7;
+function sim(ev,K=9,dt=.005){const q={h:.4,i:.4,hi:1.2,k:1},a=[];for(let n=0;n<=TM/dt;n++){if(n===Math.round(TS/dt))ev(q);
+  const v1=q.k*q.h*q.i,v2=q.k/K*q.hi*q.hi;a.push({...q,v1,v2});q.h-=(v1-v2)*dt;q.i-=(v1-v2)*dt;q.hi+=2*(v1-v2)*dt}
+  return t=>a[Math.max(0,Math.min(a.length-1,Math.round(t/dt)))]}
+const SH=sim(q=>q.h+=.6),SR=sim(q=>q.hi-=.7),SK=sim(q=>q.k=3);
+// 点線が流れる矢印
+const flowArrow=(x1,x2,y,c,w=16)=>{const k=x2>x1?1:-1;return `<path d="M${x1} ${y}H${x2-k*36}" stroke="${c}" stroke-width="${w}" stroke-dasharray="34 14" class="fa"/><path d="M${x2} ${y}l${-k*46}-30v60z" fill="${c}"/>`};
+let faT=0;const runArrows=id=>{const o=LOOP[id];LOOP[id]=(dt,now)=>{o?.(dt,now);if(!reduce){faT-=dt*70;for(const e of $$('#'+id+' .fa'))e.setAttribute('stroke-dashoffset',faT.toFixed(1))}}};
+
+// 表紙
+{const g=cv($('#cover'),0,0,1280,720,true),G=new Gas(1280,720,{HH:3,II:3,HI:8});let t=0;
+ LOOP.cover=dt=>{t+=dt;if(t>1.4){t=0;G.start('f');G.start('r')}G.step(dt);g.clearRect(0,0,1280,720);G.draw(g);g.fillStyle='#0f8a72b8';g.fillRect(0,0,1280,720)}}
+
+// 凡例の粒
+function legend(sec,rows){for(const [t,y] of rows){const g=cv(sec,690,y,110,90);t==='HH'||t==='II'?mol(g,t,55,45):nmol(g,t,55,45,0,t==='N2O4'?.72:.86)}}
+// ピストン：st ごとに {v:体積, goal:N2O4の数, ar:Arの数, lock:固定}
+function piston(id,init,stages,o={}){const sec=$('#'+id),W=500,HM=430,X=60,Y0=HM+85,g=cv(sec,30,95,W+120,HM+110);
+ const el=document.createElement('div');el.innerHTML=`<div class="abs f86" style="left:690px;top:20px;font-size:80px">N<sub>2</sub>O<sub>4</sub>${$('.ar').outerHTML}2NO<sub>2</sub></div><div class="leg" style="top:135px">N<sub>2</sub>O<sub>4</sub> 無色</div><div class="leg" style="top:235px">NO<sub>2</sub> <span style="color:${BRN}">赤褐色</span></div>${o.ar?'<div class="leg" style="top:335px">Ar 反応なし</div>':''}<div class="npt" ${o.ar?'style="top:455px;height:135px;font-size:52px"':''}><span>${o.ar?'Ar以外':'気体'}の粒</span><b></b><span>個</span></div>`;while(el.firstChild)sec.appendChild(el.firstChild);
+ legend(sec,[['N2O4',137],['NO2',237],...(o.ar?[['AR',337]]:[])]);
+ let G,v,c,pv=0,S=stages[0];const num=$('.npt b',sec);
+ HOOK[id]=(_,st)=>{S=stages[Math.min(st,stages.length-1)];
+  if(entered||st<pv||reduce){v=S.v;G=new NGas(W,HM*v,init);if(S.ar)for(let i=0;i<S.ar;i++)G.add('AR');G.goal=S.goal;G.jump();c=G.count('NO2')/v}
+  else{G.goal=S.goal;const n=(S.ar||0)-G.count('AR');for(let i=0;i<n;i++)G.add('AR',60+i*95,G.H-30)}pv=st};
+ LOOP[id]=(dt,now)=>{v+=(S.v-v)*Math.min(1,dt*2.6);G.H=HM*v;G.step(dt);const w=G.count('NO2')/v;c+=(w-c)*Math.min(1,dt*3);num.textContent=G.count('NO2')+G.count('N2O4');
+  const top=Y0-G.H;g.clearRect(0,0,W+120,HM+110);g.fillStyle='#fff';g.fillRect(X,top,W,G.H);g.fillStyle=tint(c);g.fillRect(X,top,W,G.H);
+  g.save();g.beginPath();g.rect(X,top,W,G.H);g.clip();g.translate(X,0);G.draw(g,y=>Y0-y);g.restore();
+  g.fillStyle='#7d8785';g.strokeStyle='#33413f';g.lineWidth=6;g.fillRect(X+W/2-22,0,44,Math.max(0,top-34));g.beginPath();g.roundRect(X+3,top-38,W-6,36,8);g.fill();g.stroke();
+  g.lineWidth=12;g.beginPath();g.moveTo(X-6,20);g.lineTo(X-6,Y0+6);g.lineTo(X+W+6,Y0+6);g.lineTo(X+W+6,20);g.stroke();
+  if(o.lock){g.fillStyle=RED;for(const x of [X-6,X+W+6]){g.beginPath();g.arc(x,top-20,22,0,7);g.fill()}}
+  const d=S.v-v;if(Math.abs(d)>.012&&!o.lock){const k=d<0?1:-1,y=d<0?top-66:top-170;for(const x of [X+110,X+W-110]){g.fillStyle=g.strokeStyle=ORG;g.lineWidth=20;g.beginPath();g.moveTo(x,y-k*60);g.lineTo(x,y-k*20);g.stroke();g.beginPath();g.moveTo(x,y+k*12);g.lineTo(x-32,y-k*30);g.lineTo(x+32,y-k*30);g.fill()}}}}
+// 3段の考え方：何を変えた → やわらげる → 向き
+function tri(id,heads,rows){const sec=$('#'+id),X=[25,475,925];let h=heads.map((t,i)=>`<div class="th" style="left:${X[i]}px">${t}</div>`).join(''),v='';
+ rows.forEach((r,j)=>{const y=165+j*240;r.forEach((t,i)=>{const n=j*2+i;h+=`<div class="tri ${['','m','z'][i]}" ${i?`data-s="${n}"`:''} style="left:${X[i]}px;top:${y}px">${t}</div>`;if(i)v+=`<g data-s="${n}">${flowArrow(X[i]-102,X[i]-14,y+102,'#3d4a48',20)}</g>`})});
+ const c=$('.cap',sec);c.insertAdjacentHTML('beforebegin',h+`<svg class="layer">${v}</svg>`);runArrows(id)}
+// 濃度のグラフ
+function concG(id,S,labs,pts){const G=Graph(130,560,1200,130,1.72);
+ $('#'+id+' svg').innerHTML=`<defs>${clipDef(id+'c',G)}</defs>${axes(G,'濃度')}${curve(G,t=>S(t).i,PUR,id+'c',12)}${curve(G,t=>S(t).h,ORG,id+'c',12,'stroke-dasharray="40 16"')}${curve(G,t=>S(t).hi,GRN,id+'c',12)}
+ <g data-s="1">${dash(G.X(TS),G.yT,G.X(TS),G.y0,RED,6)}</g>${labs(G)}`;
+ prog(id,1,st=>[pts[st]],v=>setClip(id+'c',G,v[0]),1.3)}
+concG('c1',SH,G=>`${T(G.X(.65),G.Y(1.2)-26,'[HI]',72,GRN)}${T(G.X(.82),G.Y(.4)-26,'[H_2]',72,ORG)}${T(G.X(.82),G.Y(.4)+76,'[I_2]',72,PUR)}
+ <g data-s="1" data-hide="2">${T(G.X(TS)+30,G.Y(1)+78,'[H_2]',72,ORG,'start')}</g><g data-s="2">${T(G.X(4.7),G.Y(1.457)-26,'[HI] 増',72,GRN,'start')}${T(G.X(4.7),G.Y(.87)-26,'[H_2] 減',72,ORG,'start')}</g><g data-s="2" data-hide="3">${T(G.X(4.7),G.Y(.27)-28,'[I_2] 減',72,PUR,'start')}</g>
+ <g data-s="3">${dash(G.X(TS),G.Y(.4),G.x1,G.Y(.4),ORG,6)}<path d="M${G.X(4.3)} ${G.Y(.43)}V${G.Y(.84)}" stroke="${RED}" stroke-width="10"/><path d="M${G.X(4.3)} ${G.Y(.86)}l-20 34h40zM${G.X(4.3)} ${G.Y(.41)}l-20-34h40z" fill="${RED}"/></g>`,[TS-.08,TS+.03,TM,TM]);
+concG('c2',SR,G=>`${T(G.X(.65),G.Y(1.2)-26,'[HI]',72,GRN)}${T(G.X(.82),G.Y(.4)-26,'[H_2]',72,ORG)}${T(G.X(.82),G.Y(.4)+76,'[I_2]',72,PUR)}
+ <g data-s="2">${T(G.X(4.7),G.Y(.78)-34,'[HI] 増',72,GRN,'start')}${T(G.X(3.5),G.Y(.28)-24,'[H_2]・[I_2] 減',72,ORG,'start')}</g>`,[TS-.08,TS+.03,TM]);
+
+// K で確かめる：分数の値の棒
+{const Q=t=>{const q=SH(t);return q.hi*q.hi/q.h/q.i},y0=540,U=38;
+ $('#c4 svg').innerHTML=`<path d="M870 ${y0}H1240" stroke="#222" stroke-width="7"/><rect id="kb" x="940" width="170" rx="10" fill="${GRN}"/>${T(1025,y0+62,'分数の値',57)}
+ <path d="M880 ${y0-9*U}H1130" stroke="${RED}" stroke-width="9" stroke-dasharray="20 12"/>${T(1190,y0-9*U+26,'~K',86,RED)}<g data-s="1" data-hide="3"><path d="M1175 ${y0-3.8*U}V${y0-7.2*U}" stroke="${RED}" stroke-width="12"/><path d="M1175 ${y0-8*U}l-24 40h48z" fill="${RED}"/></g>`;
+ prog('c4',1,st=>[[0,TS+.02,TS+.02,TM][st]],v=>{const h=Q(v[0])*U;$('#kb').setAttribute('height',h);$('#kb').setAttribute('y',y0-3-h);$('#kb').setAttribute('fill',v[0]>TS&&h<8.7*U?ORG:GRN)},1.3);
+ const o=HOOK.c4;HOOK.c4=(a,st)=>{o(a,st);$('#kh').style.transform=st===1?'scale(1.25)':'none';$('#kh').style.transformOrigin='right center'}}
+
+{const g=cv($('#p5'),60,260,1160,230);LOOP.p5=(dt,now)=>{const m=reduce?0:1,b=Math.sin(now*2)*8*m,a=Math.sin(now)*.35*m;g.clearRect(0,0,1160,230);[['HH',170,b,a],['II',360,-b,-a],['HI',830,b,a],['HI',1020,-b,-a]].forEach(([t,x,y,r])=>{g.save();g.translate(x,115+y);g.scale(1.4,1.4);mol(g,t,0,0,r);g.restore()})}}
+piston('p7',{N2O4:3,NO2:6},[{v:.8,goal:3},{v:.8,goal:3,ar:4},{v:.8,goal:3,ar:4}],{ar:1,lock:1});
+piston('p8',{N2O4:4,NO2:6},[{v:.6,goal:4},{v:1,goal:4,ar:4},{v:1,goal:3,ar:4}],{ar:1});
+
+// 触媒：山が低くなる
+{const bump=u=>u<=0?0:u>=1?1:(1-Math.cos(Math.PI*u))/2,hill=y=>{let d='';for(let i=0;i<=120;i++){const t=i/120,Y=t<.5?430+(y-430)*bump((t-.1)/.4):510+(y-510)*(1-bump((t-.5)/.4));d+=(i?'L':'M')+(130+580*t)+' '+Y}return d};
+ $('#k1 svg').innerHTML=`<g stroke="#222" stroke-width="6" fill="none"><path d="M115 580H740M115 583V150"/></g><path d="M115 122l-16 30h32z M766 580l-30-16v32z" fill="#222"/><text x="66" y="355" font-size="50" text-anchor="middle" style="writing-mode:vertical-rl;text-orientation:upright">エネルギー</text>
+ <path d="${hill(170)}" fill="none" stroke="#9aa8a5" stroke-width="10" stroke-dasharray="22 14"/><path id="kh1" fill="none" stroke="${RED}" stroke-width="13"/><g id="kea"></g><g data-s="1">${T(420,150,'触媒なし',57,'#3d4a48')}</g>`;
+ const va=(x,a,b,c)=>`<path d="M${x} ${a}V${b+34}" stroke="${c}" stroke-width="14"/><path d="M${x} ${b}l-24 42h48z" fill="${c}"/>`;
+ prog('k1',1,st=>[st>=1?1:0],v=>{const y=170+140*bump(v[0]);$('#kh1').setAttribute('d',hill(y));$('#kea').innerHTML=dash(170,y,680,y,'#777',4)+va(215,428,y+6,ORG)+va(650,506,y+6,GRN)},.8)}
+// 触媒：v1・v2
+{const G=Graph(130,560,1200,130,.62),dy=7;$('#k2 svg').innerHTML=`<defs>${clipDef('k2c',G)}</defs>${axes(G,'反応速度')}<g transform="translate(0 ${-dy})">${curve(G,t=>SK(t).v1,ORG,'k2c',13)}</g><g transform="translate(0 ${dy})">${curve(G,t=>SK(t).v2,GRN,'k2c',13)}</g>
+ ${T(G.X(.72),G.Y(.16)-36,'~v_1＝~v_2',72)}<g data-s="1">${dash(G.X(TS),G.yT,G.X(TS),G.y0,RED,6)}${T(G.X(TS)+30,G.Y(.08),'触媒を 加えた',72,RED,'start')}</g><g data-s="2">${T(G.X(4.4),G.Y(.48)-38,'~v_1＝~v_2 のまま',86,RED)}</g>`;
+ prog('k2',1,st=>[st>=1?TM:TS-.08],v=>setClip('k2c',G,v[0]),1.8)}
+// 触媒：時間
+{const G=Graph(130,560,1200,130,1.35),y=G.Y(1.2);
+ $('#k3 svg').innerHTML=`<defs>${clipDef('k3a',G)}${clipDef('k3b',G)}</defs>${axes(G,'HIの生成量')}${curve(G,t=>M(t).hi,GRN,'k3a',12)}${curve(G,t=>MC(t).hi,RED,'k3b',12,'stroke-dasharray="30 9"')}
+ <g data-s="1">${T(G.X(2.1),G.Y(.86),'触媒なし',72,GRN,'start')}</g><g data-s="2">${T(G.X(1.35),G.Y(1.2)-24,'触媒あり',72,RED,'start')}</g><g data-s="3">${dash(G.x0,y,G.X(TEC),y,'#222',6)}${T(G.X(5.7),y-24,'同じ高さ',72)}</g>
+ <g data-s="4">${dash(G.X(TEC),y,G.X(TEC),G.y0,RED)}${dash(G.X(TE),y,G.X(TE),G.y0,GRN)}${harrow(G.X(TE)-8,G.X(TEC)+8,G.Y(.2),RED,12)}</g>`;
+ prog('k3',2,st=>[st>=1?TM:0,st>=2?TM:0],v=>{setClip('k3a',G,v[0]);setClip('k3b',G,v[1])},2.4)}
+
+// N2＋3H2 ⇄ 2NH3：原子が組みかわる
+{const g=cv($('#h1'),40,370,1200,240),e=k=>k<0?0:k>1?1:(1-Math.cos(Math.PI*k))/2;
+ const L=[['N',130,120],['N',192,120],...[340,460,580].flatMap(x=>[['H',x-20,120],['H',x+20,120]])],nh=x=>[['N',x,105],['H',x-52,142],['H',x+52,142],['H',x,172]],R0=[nh(820),nh(1030)],R=[R0[0][0],R0[1][0],...R0[0].slice(1),...R0[1].slice(1)];
+ let t=0;HOOK.h1=()=>{if(entered)t=0};LOOP.h1=(dt,now)=>{t+=dt;const u=t%7,k=reduce?1:e((u-1.3)/1.5)-e((u-5)/1.5),w=reduce?0:Math.sin(now*2.5)*5;g.clearRect(0,0,1200,240);
+  L.map((a,i)=>[a,R[i],i]).sort((p,q)=>(p[0][0]==='N')-(q[0][0]==='N')).forEach(([a,b,i])=>{const x=a[1]+(b[1]-a[1])*k,y=a[2]+(b[2]-a[2])*k-Math.sin(Math.PI*k)*(i%2?45:-25);ball(g,x,y+w,a[0]==='N'?44:31,a[0])})}}
+
+// ノートの図1・図2（形はノートの図を読み取った）
+const interp=P=>x=>{let i=0;while(i<P.length-2&&x>P[i+1][0])i++;const m=j=>j<=0?(P[1][1]-P[0][1])/(P[1][0]-P[0][0]):j>=P.length-1?(P.at(-1)[1]-P.at(-2)[1])/(P.at(-1)[0]-P.at(-2)[0]):(P[j+1][1]-P[j-1][1])/(P[j+1][0]-P[j-1][0]);
+ const [a,ya]=P[i],[b,yb]=P[i+1],h=b-a,t=Math.max(0,Math.min(1,(x-a)/h)),t2=t*t,t3=t2*t;return ya*(2*t3-3*t2+1)+h*m(i)*(t3-2*t2+t)+yb*(3*t2-2*t3)+h*m(i+1)*(t3-t2)};
+function yieldG(id,x0v,x1v,xt,xl,A,B,ask,la,lb){const G=Graph(230,480,810,110,105,1),X=x=>G.X((x-x0v)/(x1v-x0v)),fa=t=>A(x0v+t*(x1v-x0v)),fb=t=>B(x0v+t*(x1v-x0v));
+ $('#'+id+' svg').innerHTML=`<defs>${clipDef(id+'c',G)}</defs>${[20,40,60,80,100].map(v=>`<path d="M233 ${G.Y(v)}H790" stroke="#d5dfdc" stroke-width="4"/>`).join('')}${axes(G,'','')}${[0,20,40,60,80,100].map(v=>`<text x="212" y="${G.Y(v)+18}" font-size="50" text-anchor="end">${v}</text>`).join('')}
+ ${xt.map(v=>`<text x="${X(v)}" y="${G.y0+52}" font-size="50" text-anchor="middle">${v}</text>`).join('')}${T(520,G.y0+122,xl,72)}<text x="62" y="300" font-size="50" text-anchor="middle" style="writing-mode:vertical-rl;text-orientation:upright">生成率〔%〕</text>
+ ${curve(G,fa,ORG,id+'c',13)}${curve(G,fb,BLU,id+'c',13)}<g data-s="1">${T(id==='h5'?X(330):805,id==='h5'?G.Y(74):G.Y(fa(1))+22,'a',86,ORG,'start')}${T(id==='h5'?X(230):805,id==='h5'?G.Y(28):G.Y(fb(1))+22,'b',86,BLU,'start')}</g>
+ <g data-s="1">${ask.map((q,i)=>T(885,160+i*84,q,64,'#1d2b2a','start')).join('')}</g><g data-s="2">${T(885,G.y0-65,la,64,ORG,'start')}${T(885,G.y0+20,lb,64,BLU,'start')}</g>`;
+ prog(id,1,st=>[st>=1?1:0],v=>setClip(id+'c',G,v[0]*1.02),.6)}
+yieldG('h4',0,10,[2,4,6,8,10],'圧力〔×10^4 kPa〕',interp([[0,0],[.5,15],[1,23],[2,33],[4,43.5],[6,49],[8,51.5],[10,52]]),interp([[0,0],[.5,5],[1,8],[2,11],[4,14],[6,15],[8,16],[10,16.5]]),['700℃は','a？ b？'],'a：500℃','b：700℃');
+yieldG('h5',100,700,[200,400,600],'温度〔℃〕',interp([[100,95],[200,84],[300,69],[400,52],[500,35],[600,19],[680,9],[700,7]]),interp([[100,73],[200,58.5],[300,45],[400,31.5],[500,20],[600,10.5],[680,5],[700,4]]),['圧力が','高い方は','a？ b？'],'a：高圧','b：低圧');
+
+// 時間と生成率
+{const f=(y,k,p=1.2)=>t=>y*(1-Math.exp(-Math.pow(t/k,p))),lo=f(1,2.3,1.5),hi=f(.42,.5),mi=f(.7,1.25),mc=f(.7,.33);
+ const mk=(id,C,ex)=>{const G=Graph(130,560,1200,130,1.12);$('#'+id+' svg').innerHTML=`<defs>${C.map((c,i)=>clipDef(id+i,G)).join('')}</defs>${axes(G,'生成率')}${C.map((c,i)=>curve(G,c[0],c[1],id+i,c[2],c[3]||'')).join('')}${ex(G)}`;return G};
+ {const G=mk('h6',[[hi,RED,13],[lo,BLU,13]],G=>`<g data-s="1">${T(G.X(3.3),G.Y(.42)+76,'高温 700℃',72,RED)}</g><g data-s="2">${T(G.X(4.4),G.Y(1)-30,'低温 200℃',72,BLU)}</g><g data-s="3">${dash(G.X(1.35),G.Y(.42),G.X(1.35),G.y0,RED,6)}${dash(G.X(5.4),G.Y(1),G.X(5.4),G.y0,BLU,6)}${harrow(G.X(1.45),G.X(5.3),G.Y(.1),'#3d4a48',12)}</g>`);
+  prog('h6',2,st=>[st>=1?TM:0,st>=2?TM:0],v=>{setClip('h60',G,v[0]);setClip('h61',G,v[1])},2.2)}
+ {const G=mk('h7',[[mi,GRN,13],[mc,PUR,14,'stroke-dasharray="26 14"']],G=>`<g opacity=".3">${curve(G,hi,RED,'',9)}${curve(G,lo,BLU,'',9)}</g>${T(G.X(5.9),G.Y(1)-24,'200℃',62,BLU)}${T(G.X(5.9),G.Y(.42)+62,'700℃',62,RED)}
+   <g data-s="1">${T(G.X(5.2),G.Y(.7)+74,'500℃ 触媒なし',72,GRN)}</g><g data-s="2">${T(G.X(.35),G.Y(.7)-34,'触媒あり',72,PUR,'start')}</g><g data-s="3">${harrow(G.X(3),G.X(.95),G.Y(.1),PUR,14)}${dash(G.X(3.1),G.Y(.7),G.X(3.1),G.y0,GRN,6)}${dash(G.X(.85),G.Y(.7),G.X(.85),G.y0,PUR,6)}</g>`);
+  prog('h7',2,st=>[st>=1?TM:0,st>=2?TM:0],v=>{setClip('h70',G,v[0]);setClip('h71',G,v[1])},2.2)}}
+
+// 高圧の反応容器
+{const g=cv($('#h9'),985,95,260,510),W=140,H=390;let G;HOOK.h9=()=>{if(entered)G=new Gas(W,H,{HH:9})};
+ LOOP.h9=(dt,now)=>{G.step(dt*1.8);const w=s>=4?46:26;g.clearRect(0,0,260,510);g.fillStyle=s>=4?'#0f8a72':s>=3?'#b98a80':'#7d8785';g.strokeStyle='#33413f';g.lineWidth=6;g.beginPath();g.roundRect(60-w,55-w,W+w*2,H+w*2,60);g.fill();g.stroke();
+  g.fillStyle='#fff4ea';g.beginPath();g.roundRect(60,55,W,H,34);g.fill();g.save();g.translate(60,55);G.draw(g);g.restore();
+  if(s===3){g.strokeStyle=RED;g.lineWidth=9;g.lineJoin='round';for(const [x,y,k] of [[60,150,-1],[200,250,1],[60,360,-1]]){g.beginPath();g.moveTo(x,y);g.lineTo(x+k*10,y+22);g.lineTo(x+k*4,y+40);g.lineTo(x+k*26,y+62);g.stroke()}}}}
+// N2 → NH3 → 肥料 → 食糧
+{const B=[[30,'空気の','N_2',BLU],[350,'合成','NH_3',RED],[670,'窒素','肥料',GRN],[990,'食糧','','#a06a00']];
+ $('#h11 svg').innerHTML=`<path d="M160 330H1120" stroke="#cfdcd8" stroke-width="30"/><g id="hd"></g>`+B.map(([x,a,b,c],i)=>`<g ${i?`data-s="${i}"`:''}><rect x="${x}" y="190" width="260" height="280" rx="40" fill="#fff" stroke="${c}" stroke-width="10"/>${b?T(x+130,310,a,72)+T(x+130,415,b,86,c):T(x+130,360,a,86,c)}</g>`).join('');
+ let t=0;LOOP.h11=dt=>{t+=reduce?0:dt;const lim=[330,650,970,1120][s];let o='';for(let i=0;i<14;i++){const x=160+((t*110+i*70)%980);if(x<lim)o+=`<circle cx="${x}" cy="330" r="20" fill="${x<480?BLU:x<800?RED:GRN}"/>`}$('#hd').innerHTML=o}}
+
+const NOTES={
+cover:'化学平衡の第5部。第4部では「変化をやわらげる向き」で平衡の移動を判断した。今日は、それをグラフで確かめ、最後にアンモニアの工業的製法で使ってみる。',
+rec:'前回のまとめ。いつも「変化をやわらげる向き」。空欄にせず見せて、声に出して確認する。',
+c1:'第4部の濃度の例題を、グラフで見る。H2＋I2⇄2HI の平衡。【クリック1】H2 を加えると [H2] がはね上がる。平衡はどちらへ移動するか？【クリック2】H2 の増加をやわらげる向き、つまり H2 が減る右向き。[H2] と [I2] が減り、[HI] が増える。【クリック3】[H2] は減るが、加える前の濃度まではもどらない（点線がもとの濃度）。',
+c2:'今度は生成物 HI を取り除く。【クリック1】[HI] が下がった。平衡はどちらへ？【クリック2】HI の減少をやわらげる向き、つまり HI が増える右向き。生成物を取り除き続ければ、反応を右へ進め続けることができる。',
+c4:'第2部で学んだ平衡定数 K でも確かめられる。温度が同じなら K は一定。【クリック1】H2 を加えると分母が大きくなり、分数の値は K より小さくなる。【クリック2】K にもどすには、分母を小さく、分子を大きくすればよい。【クリック3】つまり右へ移動する。原理と同じ結論になる。',
+k1:'次は触媒。エネルギーの図で見る。【クリック1】触媒を加えると、山の低い別の道を通る。【クリック2】正反応の活性化エネルギーも、逆反応の活性化エネルギーも小さくなる。【クリック3】だから正反応も逆反応も、同じ割合で速くなる。',
+k2:'平衡状態のところに触媒を加えてみる。【クリック1】v1 も v2 も同じだけはね上がる。【クリック2】v1＝v2 のままなので、平衡は移動しない。第4部で見た、H2 を加えたときのグラフと比べさせる。',
+k3:'では触媒は何の役に立つのか。反応の始めから見たグラフ。【クリック1】触媒なし。【クリック2】触媒あり。【クリック3】平衡での量は同じ。【クリック4】平衡に達するまでの時間が短くなる。',
+p5:'圧力で、少し特別な反応。【クリック1】左は1＋1で2粒、右も2粒。【クリック2】圧力を上げるとどうなる？【クリック3】どちらへ進んでも粒の数が変わらないので、圧力を変えても平衡は移動しない。',
+p7:'反応しないアルゴン Ar を加える。まず体積が一定（ピストンを固定）の場合。【クリック1】Ar が入って全圧は上がるが、NO2 と N2O4 の濃度（分圧）は変わらない。【クリック2】だから平衡は移動しない。',
+p8:'次は全圧が一定（ピストンが自由に動く）の場合。【クリック1】Ar の分だけ体積が増え、NO2 と N2O4 はうすまる。分圧の和が下がるので、減圧したのと同じ。【クリック2】粒が増える向き＝右へ移動する。',
+q2:'ノートの問1の③④。【クリック1】③は体積一定（ピストン固定）。【クリック2】④は圧力一定（ピストンが動く）。前の2ページを思い出させる。',
+a2:'【クリック1】③体積一定なら、反応に関係する気体の濃度は変わらない。ウ。【クリック2】④圧力一定なら体積が増えてうすまるので、粒が増える左へ。SO3 は減る。イ。',
+h1:'ここからは、この原理が化学工業でどう使われているか。窒素と水素からアンモニアをつくる反応。【クリック1】正反応は発熱反応。【クリック2】アンモニアは窒素肥料などの原料になる、とても大切な物質。',
+h2:'もしあなたが工場の技術者なら、NH3 を多くつくるために、【クリック1】温度を高くするか、低くするか。【クリック2】圧力を高くするか、低くするか。理由もつけて考えさせる。',
+h3:'【クリック1】右向きは発熱。【クリック2】だから温度は低い方がよい。【クリック3】気体の粒は1＋3＝4粒から2粒に減る。【クリック4】だから圧力は高い方がよい。【クリック5】原理からは、低温・高圧ほど NH3 が多くできる。',
+h4:'ノートの大問2 問1(1)。平衡に達した後の生成率と圧力の関係。【クリック1】700℃の曲線は a と b のどちらか。【クリック2】発熱反応なので、温度が低いほど生成率は高い。だから a が500℃、b が700℃。【クリック3】どちらの曲線も、圧力が高いほど生成率が高いことも確認する。',
+h5:'ノートの大問2 問1(2)。平衡に達した後の生成率と温度の関係。【クリック1】圧力が高い方（5×10の4乗 kPa）の曲線は a と b のどちらか。【クリック2】圧力が高いほど、粒が減る右へ移動するので生成率は高い。a が高圧の5×10の4乗 kPa、b が低圧の1×10の4乗 kPa。【クリック3】どちらの曲線も、温度が高いほど生成率は低い。',
+h6:'では低温にすればよいのか？反応時間との関係を見る（圧力一定・触媒なし）。【クリック1】高温の700℃。すぐに平衡に達するが、生成率は低い。【クリック2】低温の200℃。生成率は高いが、なかなか平衡に達しない。【クリック3】低温では反応速度が小さく、時間がかかりすぎる。工場では困る。',
+h7:'ノートの大問2 問2。【クリック1】中間の500℃、触媒なし。生成率も時間も、200℃と700℃の間になる。【クリック2】同じ500℃で触媒を使うと、点線のようになる。【クリック3】平衡の生成率は変わらず、早く平衡に着く。ノートのグラフに、実線と点線を書きこませる。',
+h8:'温度をどう決めるか。【クリック1】高温は速いが、生成率が低い。【クリック2】低温は生成率が高いが、おそい。【クリック3】そこで中間の400〜600℃を選ぶ。【クリック4】やや足りない速さは、触媒と高圧で補う。高圧は生成率も高める。',
+h9:'圧力はどうか。【クリック1】高圧は生成率が高い。【クリック2】反応も速くなる。【クリック3】しかし、高圧の水素は反応容器の鋼の強度を低下させる。高圧に耐える設備も必要。【クリック4】この問題を解決したのがボッシュ。',
+h10:'現在の工業での条件。【クリック1】400〜600℃。【クリック2】2×10の7乗〜1×10の8乗 Pa。【クリック3】四酸化三鉄 Fe3O4 を主成分とする触媒（実際には H2 で還元されてできた Fe がはたらく。ミタッシュが鉄触媒の効果を発見）。【クリック4】この方法を、開発した2人の名前からハーバー・ボッシュ法という。',
+h11:'空気中にたくさんある窒素から、【クリック1】アンモニアを合成し、【クリック2】窒素肥料を大量につくれるようになった。【クリック3】それによって食糧の増産が可能になった。ルシャトリエの原理は、私たちの食べ物を支えている。',
+};
+// ---------- 進め方 ----------
+let p=0,lastP=-1;
+const max=i=>+(pages[i].dataset.max||0);
+function render(){
+  const sec=pages[p];
+  pages.forEach((e,i)=>e.classList.toggle('cur',i===p));
+  cur=sec.id;entered=p!==lastP;
+  if(entered){$$('[data-s]',sec).forEach(e=>e.classList.remove('on'));void sec.offsetWidth;lastP=p}
+  $$('[data-s]',sec).forEach(e=>e.classList.toggle('on',s>=+e.dataset.s));
+  $$('[data-hide]',sec).forEach(e=>e.classList.toggle('hide',s>=+e.dataset.hide));
+  HOOK[sec.id]?.(sec,s);
+  $('#pg').textContent=`${p+1} / ${pages.length}`;
+  $('#notes').textContent=`p${p+1}　`+NOTES[sec.id];
+  history.replaceState(null,'','#p'+(p+1)+(s?'-'+s:''));
+}
+function next(){if(s<max(p))s++;else if(p<pages.length-1){p++;s=0}else return;render()}
+function prev(){if(s>0)s--;else if(p>0){p--;s=max(p)}else return;render()}
+function full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+const notes=()=>{const n=$('#notes');n.style.display=n.style.display==='block'?'none':'block'};
+stage.addEventListener('click',e=>{if(e.target.closest('.ui'))return;next()});
+$('#next').onclick=next;$('#prev').onclick=prev;$('#full').onclick=full;$('#note').onclick=notes;
+for(const r of $$('input[type=range]'))r.addEventListener('change',()=>r.blur());
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='f'||e.key==='F')full();
+  else if(e.key==='n'||e.key==='N')notes();
+});
+let hudT;addEventListener('mousemove',()=>{$('#hud').classList.add('show');clearTimeout(hudT);hudT=setTimeout(()=>$('#hud').classList.remove('show'),1500)}); // ボタンはマウスを動かした時だけ出す
+const fit=()=>stage.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`;
+addEventListener('resize',fit);fit();
+function jump(){const [hp,hs]=location.hash.slice(2).split('-').map(Number);
+  p=Math.min(pages.length-1,Math.max(0,(hp||1)-1));s=Math.min(max(p),hs||0);render()}
+addEventListener('hashchange',jump);jump();
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;LOOP[cur]?.(dt,now/1000);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
